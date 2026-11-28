@@ -141,5 +141,38 @@ class TrackingSessions extends ModelManager
         $query->limit(10)->orderBy('created_at', 'desc');
         return $query->get()->toArray();
     }
+    public function getDataAllTracking($params)
+    {
+        $startDate = $params["startDate"];
+        $endDate = $params["endDate"];
+        $business_id = isset($params["business_id"]) ? $params["business_id"] : null;
+        $actionName = isset($params["actionName"]) ? $params["actionName"] : null;
 
+        $selectString = "ts.id ts_id,ts.token,ts.user_id,ts.business_id,ts.is_guest ,ts.source_id,ts.referer_url,ts.campaign_code,ts.device_agent,ts.ip_address,ts.country,ts.region,ts.city,ts.latitude,ts.longitude,ts.created_at,DATE_FORMAT(ts.created_at, '%d/%m/%Y %H:%i:%s') as createdAtFormatted";
+        $selectString .= ",te.click_type_id ,te.action_name,te.manager_click_type,te.url,te.section,te.count";
+        $selectString .= ",b.title as companyName,b.business_subcategories_id";
+        $selectString .= ",tct.uid tct_uid,tct.code tct_code";
+        $selectString .= ",tbs.uid tbs_uid,tbs.code tbs_code";
+        $select = DB::raw($selectString);
+        $query = DB::table('tracking_sessions as ts')
+            ->join('tracking_events as te', 'ts.id', '=', 'te.session_id')
+            ->join('business as b', 'ts.business_id', '=', 'b.id')
+            ->join('business_subcategories as bs', 'b.business_subcategories_id', '=', 'bs.id')
+            ->join('tracking_sources as tbs', 'ts.source_id', '=', 'tbs.id')
+            ->join('tracking_click_types as tct', 'te.click_type_id', '=', 'tct.id')
+            ->select(
+                $select
+            )
+            ->whereBetween('te.created_at', [$startDate, $endDate]);
+        if ($business_id !== null) {
+            $query->where('ts.business_id', '=', $business_id);
+
+        }
+        if ($actionName !== null) {
+            $query->where('te.action_name', '=', $actionName);
+
+        }
+        return $query->get()
+            ->toArray();
+    }
 }

@@ -210,166 +210,494 @@ business.id as business_id
     }
 
 //COUNTER-001
+    /**
+     * Verifica si existe una interacción registrada durante el día actual.
+     *
+     * Reglas de identificación:
+     *
+     * - Invitados: se identifican mediante el token del navegador.
+     * - Autenticados: se identifican únicamente mediante user_id,
+     *   independientemente del token, navegador, dispositivo o IP.
+     *
+     * La unicidad considera:
+     *
+     * - Empresa.
+     * - Acción.
+     * - Tipo de interacción.
+     * - Tipo e identificador de la entidad relacionada.
+     * - Identidad del usuario.
+     * - Día actual.
+     *
+     * Retorna el registro existente o null cuando no existe.
+     *
+     * @param array $params
+     * @return object|null
+     * @throws \InvalidArgumentException
+     */
     public function getCounterBusiness($params)
     {
+        $filters = $params['filters'];
 
-        $business_id = $params['filters']['business_id'];
-        $action_name = $params['filters']['action_name'];
-        $source_origin = $params['filters']['source_origin'];
-        $ip_address = $params['filters']['ip_address'];
-        $type_process = $params['filters']['type_process'];
-        $device_agent = $params['filters']['device_agent'];
-        $token = $params['filters']['token'];
-        $source_id = $params['filters']['source_id'];
-        $click_type_id = $params['filters']['click_type_id'];
+        $businessId = $filters['business_id'];
 
-        $is_guess = $params['filters']['is_guess'] ? 1 : 0;
-        $user_id = $params['filters']['user_id'];
-        $dateCurrent = date('Y-m-d');
+        $actionName = $filters['action_name'];
 
-        $tableMain = "tracking_events";
-        $query = DB::table($tableMain);
-        $joinOne = "tracking_sessions";
-        $joinOneRelationField = "session_id";
-        $joinTwo = "tracking_sources";
-        $joinTwoRelationField = "source_id";
-        $joinThree = "tracking_click_types";
-        $selectString = "$tableMain.id ,$tableMain.count,$joinOne.business_id ";
-        $select = DB::raw($selectString);
-        $query->select($select);
+        $clickTypeId = $filters['click_type_id'];
 
-        $joinThreeRelationField = "click_type_id";
-        $query->join($joinOne, $joinOne . '.id', '=', $tableMain . '.' . $joinOneRelationField);
-        $query->join($joinTwo, $joinTwo . '.id', '=', $joinOne . '.' . $joinTwoRelationField);
-        $query->join($joinThree, $joinThree . '.id', '=', $tableMain . '.' . $joinThreeRelationField);
-        $query->where($joinOne . '.business_id', '=', $business_id);
-        $query->where($tableMain . '.action_name', '=', $action_name);
-        $query->where($joinTwo . '.id', '=', $source_id);//CHANGE
-        $query->where($joinOne . '.ip_address', '=', $ip_address);
-        $query->where($joinThree . '.id', '=', $click_type_id);
-        $query->where($joinOne . '.user_id', '=', $user_id);
-        $query->where($joinOne . '.device_agent', '=', $device_agent);
-        $query->where($joinOne . '.token', '=', $token);
+        $managerClickId = $filters['manager_click_id'] ?? null;
 
-        $query->where(DB::raw("DATE($tableMain.created_at)"), '=', $dateCurrent);
-        $result = $query->first();
+        $managerClickType = $filters['manager_click_type'] ?? null;
 
-        return $result;
+        $userId = $filters['user_id'] ?? null;
 
-    }
+        $token = $filters['token'] ?? null;
 
-//COUNTER-001
-    public function managerCounter($params)//CMS TRACKING
-    {
+        $isGuest = !empty($filters['is_guess']);
 
 
-        $counterBusiness = $this->getCounterBusiness($params);
+        // ==========================================
+        // VALIDATE IDENTITY
+        // ==========================================
 
-        $is_guess = $params['filters']['is_guess'] ? 1 : 0;
-        if ($counterBusiness == null) {
-            $managerData = [
-                'attributesPost' => [
-                    'TrackingSessions' => [
-                        'token' => $params['filters']['token'],
-                        'user_id' => $params['filters']['user_id'],
-                        'business_id' => $params['filters']['business_id'],
-                        'business_by_counter_id' => 1,
-                        'is_guest' => $is_guess,
-                        'source_origin' => $params['filters']['source_origin'],
-                        'referer_url' => $params['filters']['referer_url'],
-                        'campaign_code' => $params['filters']['campaign_code'],
-                        'device_agent' => $params['filters']['device_agent'],//
-                        'ip_address' => $params['filters']['ip_address'],//
-                        "country" => $params['filters']['country'],
-                        "region" => $params['filters']['region'],
-                        "city" => $params['filters']['city'],
-                        "latitude" => $params['filters']['latitude'],
-                        "longitude" => $params['filters']['longitude'],
-                        'source_id' => $params['filters']['source_id'],
+        if ($isGuest && empty($token)) {
 
+            throw new \InvalidArgumentException(
+                'Guest tracking requires a valid token.'
+            );
 
-                    ],
-                    'TrackingEvents' => [
-                        'type_process' => $params['filters']['type_process'],
-                        'action_name' => $params['filters']['action_name'],
-                        'manager_click_id' => $params['filters']['manager_click_id'],
-                        'manager_click_type' => $params['filters']['manager_click_type'],
-                        'count' => 1,//
-                        'url' => $params['filters']['referer_url'],
-                        'section' => $params['filters']['action_name'],
-                        'click_type_id' => $params['filters']['click_type_id'],
-
-                    ],
-                ]];
-
-            $resultAll = $this->saveDataCounter($managerData);
-
-
-        } else {//
-            $modelCounter = \App\Models\Tracking\TrackingEvents::find($counterBusiness->id);
-            if ($modelCounter) {//only new user(anonymous or register)
-                $modelCounter->fill([
-                    'count' => $modelCounter->count + 1
-                ]);
-                $modelCounter->save();
-            }
         }
 
-        $modelLog = new \App\Models\CounterByLogUserToBusiness();
-        $resultSaveLog = $modelLog->saveData([
-            'attributesPost' => [
-                'CounterByLogUserToBusiness' => [
-                    'is_guess' => $is_guess,
-                    'token' => $params['filters']['token'],
-                    'business_id' => $params['filters']['business_id'],
-                    'user_id' => $params['filters']['user_id'],
-                    'manager_click_type' => $params['filters']['manager_click_type'],
-                    'manager_click_id' => $params['filters']['manager_click_id'],
-                    'action_name' => $params['filters']['action_name'],
-                    'source_origin' => $params['filters']['source_origin'],
-                    'referer_url' => $params['filters']['referer_url'],
-                    'campaign_code' => $params['filters']['campaign_code'],
-                    'device_agent' => $params['filters']['device_agent'],
-                    'ip_address' => $params['filters']['ip_address'],
-                    'type_process' => $params['filters']['type_process'],
+        if (!$isGuest && empty($userId)) {
+
+            throw new \InvalidArgumentException(
+                'Authenticated tracking requires a user ID.'
+            );
+
+        }
 
 
-                ]
-            ]
-        ]);
-        $location = [
-            "country" => $params['filters']['country'],
-            "region" => $params['filters']['region'],
-            "city" => $params['filters']['city'],
-            "latitude" => $params['filters']['latitude'],
-            "longitude" => $params['filters']['longitude']
-        ];
+        // ==========================================
+        // CURRENT DAY RANGE
+        // ==========================================
 
-        //SAVE DATA LOCATION
-        $modelLocation = new \App\Models\Tracking\CounterTrackingRegistry();
-        $attributesSetLocation = $location;
-        $attributesSetLocation['source_id'] = $resultSaveLog["model"]->id;
-        $attributesSetLocation['source_table'] = $modelLocation::TYPE_SOURCE_TABLE_CBLUTB;
-        $paramsValidateLocation = array(
-            'modelAttributes' => $attributesSetLocation,
-            'rules' => $modelLocation::getRulesModel(),
+        $now = now('America/Guayaquil');
 
-        );
-        $validateResultLocation = $modelLocation->validateModel($paramsValidateLocation);
-        $success = $validateResultLocation["success"];
-        if ($success) {
-            $modelLocation->fill($attributesSetLocation);
-            $success = $modelLocation->save();
+        $startDate = $now->copy()->startOfDay();
 
+        $endDate = $startDate->copy()->addDay();
+
+
+        // ==========================================
+        // BASE QUERY
+        // ==========================================
+
+        $query = DB::table('tracking_events as te')
+
+            ->join(
+                'tracking_sessions as ts',
+                'ts.id',
+                '=',
+                'te.session_id'
+            )
+
+            ->select([
+
+                'te.id',
+                'te.count',
+                'te.action_name',
+                'te.manager_click_id',
+                'te.manager_click_type',
+                'te.click_type_id',
+                'te.created_at',
+
+                'ts.id as session_id',
+                'ts.business_id',
+                'ts.user_id',
+                'ts.token',
+                'ts.is_guest'
+
+            ])
+
+            ->where('ts.business_id', $businessId)
+
+            ->where('te.action_name', $actionName)
+
+            ->where('te.click_type_id', $clickTypeId)
+
+            ->where(
+                'te.manager_click_id',
+                $managerClickId !== null
+                    ? (string) $managerClickId
+                    : null
+            )
+
+            ->where(
+                'te.manager_click_type',
+                $managerClickType
+            )
+
+            ->where('te.created_at', '>=', $startDate)
+
+            ->where('te.created_at', '<', $endDate);
+
+
+        // ==========================================
+        // USER IDENTIFICATION
+        // ==========================================
+
+        if ($isGuest) {
+
+            // GUEST USER: TOKEN
+
+            $query->where('ts.is_guest', 1);
+
+            $query->where('ts.token', $token);
 
         } else {
-            $success = false;
-            $msj = "Problemas al guardar Location BusinessByCounter.";
-            $errors = $validateResultLocation["errors"];
+
+            // AUTHENTICATED USER: USER ID
+
+            $query->where('ts.is_guest', 0);
+
+            $query->where('ts.user_id', $userId);
+
         }
+
+
+        return $query->first();
+
     }
+    /**
+     * Gestiona el registro único diario de interacciones de una empresa.
+     *
+     * Política de tracking:
+     *
+     * - UNIQUE_DAILY: una interacción por identidad, empresa,
+     *   acción, entidad y tipo de interacción durante el día.
+     *
+     * - Los invitados se identifican mediante su token.
+     * - Los autenticados se identifican mediante user_id.
+     * - No se incrementan contadores de registros existentes.
+     * - No se generan logs ni ubicaciones duplicadas.
+     *
+     * Procesos de persistencia:
+     *
+     * 1. TrackingSessions.
+     * 2. TrackingEvents.
+     * 3. CounterByLogUserToBusiness.
+     * 4. CounterTrackingRegistry.
+     *
+     * Todas las operaciones de escritura se ejecutan dentro
+     * de una transacción para garantizar la integridad de datos.
+     *
+     * Estados de respuesta:
+     *
+     * - REGISTERED: interacción registrada correctamente.
+     * - ALREADY_REGISTERED: interacción previamente registrada.
+     * - TRACKING_ERROR: error durante el proceso de registro.
+     *
+     * @param array $params
+     * @return array
+     */
+    public function managerCounter($params)
+    {
+        try {
+
+            return DB::transaction(function () use ($params) {
+
+                $filters = $params['filters'];
+
+                $isGuest = !empty($filters['is_guess']) ? 1 : 0;
 
 
+                // ==========================================
+                // 1. CHECK EXISTING TRACKING
+                // ==========================================
+
+                $counterBusiness = $this->getCounterBusiness(
+                    $params
+                );
+                if ($counterBusiness !== null) {
+
+                    return [
+
+                        'success' => true,
+
+                        'registered' => false,
+
+                        'status' => 'ALREADY_REGISTERED',
+
+                        'event_id' => $counterBusiness->id,
+
+                        'session_id' => $counterBusiness->session_id
+
+                    ];
+
+                }
+
+
+                // ==========================================
+                // 2. CREATE SESSION AND EVENT DATA
+                // ==========================================
+
+                $managerData = [
+
+                    'attributesPost' => [
+
+                        'TrackingSessions' => [
+
+                            'token' => $filters['token'],
+
+                            'user_id' => $filters['user_id'],
+
+                            'business_id' => $filters['business_id'],
+
+                            'business_by_counter_id' => 1,
+
+                            'is_guest' => $isGuest,
+
+                            'source_origin' => $filters['source_origin'],
+
+                            'referer_url' => $filters['referer_url'],
+
+                            'campaign_code' => $filters['campaign_code'],
+
+                            'device_agent' => $filters['device_agent'],
+
+                            'ip_address' => $filters['ip_address'],
+
+                            'country' => $filters['country'],
+
+                            'region' => $filters['region'],
+
+                            'city' => $filters['city'],
+
+                            'latitude' => $filters['latitude'],
+
+                            'longitude' => $filters['longitude'],
+
+                            'source_id' => $filters['source_id'],
+"created_at"=>    now('America/Guayaquil') ->toDateTimeString()
+
+
+                        ],
+
+                        'TrackingEvents' => [
+
+                            'type_process' => $filters['type_process'],
+
+                            'action_name' => $filters['action_name'],
+
+                            'manager_click_id' =>
+                                $filters['manager_click_id'],
+
+                            'manager_click_type' =>
+                                $filters['manager_click_type'],
+
+                            'count' => 1,
+
+                            'url' => $filters['referer_url'],
+
+                            'section' => $filters['action_name'],
+
+                            'click_type_id' => $filters['click_type_id'],
+                            "created_at"=>    now('America/Guayaquil') ->toDateTimeString()
+
+
+                        ]
+
+                    ]
+
+                ];
+
+
+                // ==========================================
+                // 3. SAVE TRACKING SESSION AND EVENT
+                // ==========================================
+
+                $resultAll = $this->saveDataCounter(
+                    $managerData
+                );
+
+                if (empty($resultAll['success'])) {
+
+                    throw new \RuntimeException(
+                        'Error saving tracking session and event.'
+                    );
+
+                }
+
+
+                // ==========================================
+                // 4. SAVE TRACKING LOG
+                // ==========================================
+
+                $modelLog =
+                    new \App\Models\CounterByLogUserToBusiness();
+
+                $resultSaveLog = $modelLog->saveData([
+
+                    'attributesPost' => [
+
+                        'CounterByLogUserToBusiness' => [
+
+                            'is_guess' => $isGuest,
+
+                            'token' => $filters['token'],
+
+                            'business_id' => $filters['business_id'],
+
+                            'user_id' => $filters['user_id'],
+
+                            'manager_click_type' =>
+                                $filters['manager_click_type'],
+
+                            'manager_click_id' =>
+                                $filters['manager_click_id'],
+
+                            'action_name' => $filters['action_name'],
+
+                            'source_origin' => $filters['source_origin'],
+
+                            'referer_url' => $filters['referer_url'],
+
+                            'campaign_code' => $filters['campaign_code'],
+
+                            'device_agent' => $filters['device_agent'],
+
+                            'ip_address' => $filters['ip_address'],
+
+                            'type_process' => $filters['type_process']
+
+                        ]
+
+                    ]
+
+                ]);
+
+                if (
+                    empty($resultSaveLog['success']) ||
+                    empty($resultSaveLog['model']->id)
+                ) {
+
+                    throw new \RuntimeException(
+                        'Error saving tracking log.'
+                    );
+
+                }
+
+
+                // ==========================================
+                // 5. BUILD LOCATION DATA
+                // ==========================================
+
+                $modelLocation =
+                    new \App\Models\Tracking\CounterTrackingRegistry();
+
+                $attributesSetLocation = [
+
+                    'country' => $filters['country'],
+
+                    'region' => $filters['region'],
+
+                    'city' => $filters['city'],
+
+                    'latitude' => $filters['latitude'],
+
+                    'longitude' => $filters['longitude'],
+
+                    'source_id' => $resultSaveLog['model']->id,
+
+                    'source_table' =>
+                        $modelLocation::TYPE_SOURCE_TABLE_CBLUTB
+
+                ];
+
+
+                // ==========================================
+                // 6. VALIDATE LOCATION
+                // ==========================================
+
+                $paramsValidateLocation = [
+
+                    'modelAttributes' => $attributesSetLocation,
+
+                    'rules' => $modelLocation::getRulesModel()
+
+                ];
+
+                $validateResultLocation = $modelLocation
+                    ->validateModel($paramsValidateLocation);
+
+                if (empty($validateResultLocation['success'])) {
+
+                    throw new \RuntimeException(
+                        'Invalid tracking location data.'
+                    );
+
+                }
+
+
+                // ==========================================
+                // 7. SAVE LOCATION
+                // ==========================================
+
+                $modelLocation->fill(
+                    $attributesSetLocation
+                );
+
+                if (!$modelLocation->save()) {
+
+                    throw new \RuntimeException(
+                        'Error saving tracking location.'
+                    );
+
+                }
+
+
+                // ==========================================
+                // 8. SUCCESS RESPONSE
+                // ==========================================
+
+                return [
+
+                    'success' => true,
+
+                    'registered' => true,
+
+                    'status' => 'REGISTERED',
+
+                    'log_id' => $resultSaveLog['model']->id,
+
+                    'location_id' => $modelLocation->id
+
+                ];
+
+            });
+
+        } catch (\Throwable $exception) {
+
+            // ==========================================
+            // EXCEPTION MANAGEMENT
+            // ==========================================
+
+            report($exception);
+
+            return [
+
+                'success' => false,
+
+                'registered' => false,
+
+                'status' => 'TRACKING_ERROR',
+
+                'message' => 'No se pudo registrar la interacción.'
+
+            ];
+
+        }
+
+    }
 //COUNTER-001
     public function saveDataCounter($params)
     {
@@ -458,329 +786,5 @@ business.id as business_id
         return ($result);
     }
 
-
-    //COUNTER-001
-    public function managerCounter2($params)
-    {
-
-
-        //is new
-        $counterBusiness = $this->getCounterBusiness($params);
-        $is_guess = $params['filters']['is_guess'] ? 1 : 0;
-
-        if ($counterBusiness == null) {
-            $managerData = [
-                'attributesPost' => [
-                    'BusinessByCounter' => [
-                        'count' => 1,
-                        'business_id' => $params['filters']['business_id'],
-                        'manager_click_type' => $params['filters']['manager_click_type'],
-                        'manager_click_id' => $params['filters']['manager_click_id'],
-                        'action_name' => $params['filters']['action_name'],
-                        'source_origin' => $params['filters']['source_origin'],
-                        'referer_url' => $params['filters']['referer_url'],
-                        'campaign_code' => $params['filters']['campaign_code'],
-                        'device_agent' => $params['filters']['device_agent'],
-                        'ip_address' => $params['filters']['ip_address'],
-                        'type_process' => $params['filters']['type_process'],
-                        "CounterTrackingRegistry" => [
-                            "country" => $params['filters']['country'],
-                            "region" => $params['filters']['region'],
-                            "city" => $params['filters']['city'],
-                            "latitude" => $params['filters']['latitude'],
-                            "longitude" => $params['filters']['longitude']
-                        ]
-                    ],
-                    'CounterByEntity' => [
-                        'is_guess' => $is_guess,
-                        'token' => $params['filters']['token'],
-                        'user_id' => $params['filters']['user_id'],
-                        'manager_click_type' => $params['filters']['manager_click_type'],
-                        'manager_click_id' => $params['filters']['manager_click_id'],
-                        'action_name' => $params['filters']['action_name'],
-                        'source_origin' => $params['filters']['source_origin'],
-                        'referer_url' => $params['filters']['referer_url'],
-                        'campaign_code' => $params['filters']['campaign_code'],
-                        'device_agent' => $params['filters']['device_agent'],
-                        'ip_address' => $params['filters']['ip_address'],
-                        'type_process' => $params['filters']['type_process'],
-                        "CounterTrackingRegistry" => [
-                            "country" => $params['filters']['country'],
-                            "region" => $params['filters']['region'],
-                            "city" => $params['filters']['city'],
-                            "latitude" => $params['filters']['latitude'],
-                            "longitude" => $params['filters']['longitude']
-                        ]
-
-                    ],
-                ]];
-            $resultAll = $this->saveDataCounter($managerData);
-
-        } else {//
-
-            $business_by_counter_id = $counterBusiness->id;
-            $modelEntity = new \App\Models\CounterByEntity();
-            $params['filters']['business_by_counter_id'] = $business_by_counter_id;
-            $resultEntity = $modelEntity->getAllowCounter($params);
-            if (!$resultEntity) {//only new user(anonymous or register)
-                $modelCounter = \App\Models\BusinessByCounter::find($counterBusiness->id);
-                $modelCounter->fill([
-                    'count' => $modelCounter->count + 1
-                ]);
-                $modelCounter->save();
-
-                $modelName = 'CounterByEntity';
-                $model = new \App\Models\CounterByEntity();
-                $attributesSet = [
-                    'is_guess' => $is_guess,
-                    'token' => $params['filters']['token'],
-                    'user_id' => $params['filters']['user_id'],
-                    'manager_click_type' => $params['filters']['manager_click_type'],
-                    'manager_click_id' => $params['filters']['manager_click_id'],
-                    'action_name' => $params['filters']['action_name'],
-                    'source_origin' => $params['filters']['source_origin'],
-                    'referer_url' => $params['filters']['referer_url'],
-                    'campaign_code' => $params['filters']['campaign_code'],
-                    'device_agent' => $params['filters']['device_agent'],
-                    'ip_address' => $params['filters']['ip_address'],
-                    'type_process' => $params['filters']['type_process'],
-                ];
-                $attributesSet['business_by_counter_id'] = $business_by_counter_id;
-                $paramsValidate = array(
-                    'modelAttributes' => $attributesSet,
-                    'rules' => $model::getRulesModel(),
-
-                );
-
-                $validateResult = $model->validateModel($paramsValidate);
-                $success = $validateResult["success"];
-                if ($success) {
-                    $model->fill($attributesSet);
-                    $success = $model->save();
-                } else {
-                    $success = false;
-                    $msj = "Problemas al guardar Counter Entity.";
-                    $errors = $validateResult["errors"];
-                }
-
-            }
-
-
-        }
-
-        $modelLog = new \App\Models\CounterByLogUserToBusiness();
-        $resultSaveLog = $modelLog->saveData([
-            'attributesPost' => [
-                'CounterByLogUserToBusiness' => [
-                    'is_guess' => $is_guess,
-                    'token' => $params['filters']['token'],
-                    'business_id' => $params['filters']['business_id'],
-                    'user_id' => $params['filters']['user_id'],
-                    'manager_click_type' => $params['filters']['manager_click_type'],
-                    'manager_click_id' => $params['filters']['manager_click_id'],
-                    'action_name' => $params['filters']['action_name'],
-                    'source_origin' => $params['filters']['source_origin'],
-                    'referer_url' => $params['filters']['referer_url'],
-                    'campaign_code' => $params['filters']['campaign_code'],
-                    'device_agent' => $params['filters']['device_agent'],
-                    'ip_address' => $params['filters']['ip_address'],
-                    'type_process' => $params['filters']['type_process'],
-
-
-                ]
-            ]
-        ]);
-        $location = [
-            "country" => $params['filters']['country'],
-            "region" => $params['filters']['region'],
-            "city" => $params['filters']['city'],
-            "latitude" => $params['filters']['latitude'],
-            "longitude" => $params['filters']['longitude']
-        ];
-
-        //SAVE DATA LOCATION
-        $modelLocation = new \App\Models\Tracking\CounterTrackingRegistry();
-        $attributesSetLocation = $location;
-        $attributesSetLocation['source_id'] = $resultSaveLog["model"]->id;
-        $attributesSetLocation['source_table'] = $modelLocation::TYPE_SOURCE_TABLE_CBLUTB;
-        $paramsValidateLocation = array(
-            'modelAttributes' => $attributesSetLocation,
-            'rules' => $modelLocation::getRulesModel(),
-
-        );
-        $validateResultLocation = $modelLocation->validateModel($paramsValidateLocation);
-        $success = $validateResultLocation["success"];
-        if ($success) {
-            $modelLocation->fill($attributesSetLocation);
-            $success = $modelLocation->save();
-
-
-        } else {
-            $success = false;
-            $msj = "Problemas al guardar Location BusinessByCounter.";
-            $errors = $validateResultLocation["errors"];
-        }
-    }
-
-    public function getCounterBusiness2($params)
-    {
-
-        $business_id = $params['filters']['business_id'];
-        $action_name = $params['filters']['action_name'];
-        $source_origin = $params['filters']['source_origin'];
-        $ip_address = $params['filters']['ip_address'];
-        $type_process = $params['filters']['type_process'];
-
-        $is_guess = $params['filters']['is_guess'] ? 1 : 0;
-        $query = DB::table($this->table);
-        $selectString = "$this->table.id ,$this->table.count";
-        $select = DB::raw($selectString);
-        $query->select($select);
-        $query->where($this->table . '.business_id', '=', $business_id);
-        $query->where($this->table . '.action_name', '=', $action_name);
-        $query->where($this->table . '.source_origin', '=', $source_origin);
-        $query->where($this->table . '.ip_address', '=', $ip_address);
-        $query->where($this->table . '.type_process', '=', $type_process);
-
-
-        $result = $query->first();
-        return $result;
-
-    }
-
-//COUNTER-001
-    public function saveDataCounter2($params)
-    {
-        $success = false;
-        $msj = "";
-        $result = array();
-        $attributesPost = $params["attributesPost"];
-        $errors = array();
-        DB::beginTransaction();
-        try {
-            $modelName = 'BusinessByCounter';
-            $model = new BusinessByCounter();
-            $businessByCounterData = $attributesPost[$modelName];
-
-            $attributesSet = $businessByCounterData;
-            $paramsValidate = array(
-                'modelAttributes' => $attributesSet,
-                'rules' => self::getRulesModel(),
-
-            );
-            $validateResult = $this->validateModel($paramsValidate);
-            $success = $validateResult["success"];
-            if ($success) {
-                $model->fill($attributesSet);
-                $success = $model->save();
-                $business_by_counter_id = $model->id;
-
-                //SAVE DATA LOCATION
-                $modelLocation = new \App\Models\Tracking\CounterTrackingRegistry();
-                $attributesSetLocation = $attributesPost[$modelName]["CounterTrackingRegistry"];
-                $attributesSetLocation['source_id'] = $business_by_counter_id;
-                $attributesSetLocation['source_table'] = $modelLocation::TYPE_SOURCE_TABLE_BC;
-                $paramsValidateLocation = array(
-                    'modelAttributes' => $attributesSetLocation,
-                    'rules' => $modelLocation::getRulesModel(),
-
-                );
-                $validateResultLocation = $modelLocation->validateModel($paramsValidateLocation);
-                $success = $validateResultLocation["success"];
-                if ($success) {
-                    $modelLocation->fill($attributesSetLocation);
-                    $success = $modelLocation->save();
-
-
-                } else {
-                    $success = false;
-                    $msj = "Problemas al guardar Location BusinessByCounter.";
-                    $errors = $validateResultLocation["errors"];
-                }
-
-
-                $modelName = 'CounterByEntity';
-                $model = new \App\Models\CounterByEntity();
-                $attributesSet = $attributesPost[$modelName];
-                $attributesSet['business_by_counter_id'] = $business_by_counter_id;
-                $paramsValidate = array(
-                    'modelAttributes' => $attributesSet,
-                    'rules' => $model::getRulesModel(),
-
-                );
-                $validateResult = $model->validateModel($paramsValidate);
-
-
-                //SAVE DATA LOCATION
-
-                $success = $validateResult["success"];
-                if ($success) {
-                    $model->fill($attributesSet);
-                    $success = $model->save();
-                    $source_id = $model->id;
-
-
-                    //SAVE DATA LOCATION
-                    $modelLocation = new \App\Models\Tracking\CounterTrackingRegistry();
-                    $attributesSetLocation = $attributesPost[$modelName]["CounterTrackingRegistry"];
-                    $attributesSetLocation['source_id'] = $source_id;
-                    $attributesSetLocation['source_table'] = $modelLocation::TYPE_SOURCE_TABLE_CBE;
-                    $paramsValidateLocation = array(
-                        'modelAttributes' => $attributesSetLocation,
-                        'rules' => $modelLocation::getRulesModel(),
-
-                    );
-                    $validateResultLocation = $modelLocation->validateModel($paramsValidateLocation);
-                    $success = $validateResultLocation["success"];
-                    if ($success) {
-                        $modelLocation->fill($attributesSetLocation);
-                        $success = $modelLocation->save();
-
-
-                    } else {
-                        $success = false;
-                        $msj = "Problemas al guardar Location BusinessByCounter.";
-                        $errors = $validateResultLocation["errors"];
-                    }
-
-
-                } else {
-                    $success = false;
-                    $msj = "Problemas al guardar Counter Entity.";
-                    $errors = $validateResult["errors"];
-                }
-
-
-            } else {
-                $success = false;
-                $msj = "Problemas al guardar  BusinessByCounter.";
-                $errors = $validateResult["errors"];
-            }
-            if (!$success) {
-                DB::rollBack();
-
-            } else {
-                DB::commit();
-            }
-            $result = [
-                "errors" => $errors,
-                "msj" => $msj,
-                "success" => $success
-            ];
-
-
-            return ($result);
-        } catch (Exception $e) {
-
-            $msj = $e->getMessage();
-            $result = array(
-                "success" => $success,
-                "msj" => $msj,
-                "errors" => $errors
-            );
-            return ($result);
-        }
-
-    }
 
 }

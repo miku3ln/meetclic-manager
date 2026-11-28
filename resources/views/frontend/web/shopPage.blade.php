@@ -1776,6 +1776,484 @@ $urlRouteRateBusiness = route('rate-register-business', $params);
         div#business-information {
             margin-bottom: 23px;
         }
+
+        /* =====================================================
+   BUSINESS ASIDE - COMMUNITY STATISTICS
+===================================================== */
+
+        .shop-business-aside__statistics {
+
+            --sbs-primary: var(--mc-azulClic, #4955e8);
+            --sbs-yellow: var(--mc-amarilloVital, #ffcc00);
+
+            --sbs-text: #151644;
+            --sbs-muted: #64748b;
+
+            --sbs-background: #f5f6ff;
+            --sbs-border: #dfe4ff;
+
+            --sbs-padding: 10px;
+            --sbs-gap: 7px;
+            --sbs-radius: 14px;
+
+            --sbs-icon-size: 38px;
+            --sbs-value-size: 23px;
+            --sbs-label-size: 10px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 12px;
+
+            width: 100%;
+            min-width: 0;
+
+            padding: var(--sbs-padding);
+
+            margin: 0;
+
+            border: 1px solid var(--sbs-border);
+
+            border-radius: var(--sbs-radius);
+
+            background: var(--sbs-background);
+
+            box-sizing: border-box;
+
+            flex-shrink: 0;
+
+        }
+
+
+        /* =====================================================
+           STATISTICS HEADER
+        ===================================================== */
+
+        .shop-business-aside__statistics-header {
+
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            width: 100%;
+
+            min-width: 0;
+
+        }
+
+
+        /* HEADER ICON */
+
+        .shop-business-aside__statistics-icon {
+
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            flex-shrink: 0;
+
+            color: var(--sbs-primary);
+
+            font-size: 20px;
+
+            line-height: 1;
+
+        }
+
+
+        /* HEADER TITLE */
+
+        .shop-business-aside__statistics-title {
+
+            display: block;
+
+            flex: 1;
+
+            min-width: 0;
+
+            margin: 0 !important;
+            padding: 0 !important;
+
+            color: var(--sbs-text);
+
+            font-family: inherit;
+
+            font-size: 14px;
+
+            font-weight: 800;
+
+            line-height: 1.3;
+
+            text-align: left !important;
+
+            float: none !important;
+
+        }
+
+
+        /* =====================================================
+           STATISTICS GRID
+        ===================================================== */
+
+        .shop-business-aside__statistics-grid {
+
+            display: grid;
+
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+
+            align-items: stretch;
+
+            gap: var(--sbs-gap);
+
+            width: 100%;
+
+            min-width: 0;
+
+        }
+
+
+        /* =====================================================
+           STATISTIC CARD
+        ===================================================== */
+
+        .shop-business-aside__statistic {
+
+            --sbs-statistic-color: var(--sbs-primary);
+            --sbs-statistic-background: #eef0ff;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+            justify-content: flex-start;
+
+            gap: 8px;
+
+            width: 100%;
+
+            min-width: 0;
+
+            min-height: 118px;
+
+            padding: 12px 5px;
+
+            margin: 0;
+
+            border: 1px solid #e1e5ef;
+
+            border-radius: 12px;
+
+            background: #ffffff;
+
+            box-sizing: border-box;
+
+            text-align: center;
+
+            float: none;
+
+        }
+
+
+        /* =====================================================
+           STATISTIC MODIFIERS
+        ===================================================== */
+
+        /* VISITS */
+
+        .shop-business-aside__statistic--visits {
+
+            --sbs-statistic-color: var(--sbs-primary);
+
+            --sbs-statistic-background: #eef0ff;
+
+        }
+
+
+        /* SATISFIED CUSTOMERS */
+
+        .shop-business-aside__statistic--customers {
+
+            --sbs-statistic-color: #168b56;
+
+            --sbs-statistic-background: #e6f7ee;
+
+        }
+
+
+        /* PRIZES */
+
+        .shop-business-aside__statistic--prizes {
+
+            --sbs-statistic-color: #b88600;
+
+            --sbs-statistic-background: #fff4cc;
+
+        }
+
+
+        /* =====================================================
+           STATISTIC ICON
+        ===================================================== */
+
+        .shop-business-aside__statistic-icon {
+
+            display: inline-flex;
+
+            align-items: center;
+            justify-content: center;
+
+            width: var(--sbs-icon-size);
+            height: var(--sbs-icon-size);
+
+            flex-shrink: 0;
+
+            border-radius: 50%;
+
+            background: var(--sbs-statistic-background);
+
+            color: var(--sbs-statistic-color);
+
+            font-size: 19px;
+
+            line-height: 1;
+
+        }
+
+
+        /* =====================================================
+           STATISTIC VALUE
+        ===================================================== */
+
+        .shop-business-aside__statistic-value {
+
+            display: block;
+
+            max-width: 100%;
+
+            margin: 0;
+
+            padding: 0;
+
+            color: var(--sbs-statistic-color);
+
+            font-size: var(--sbs-value-size);
+
+            font-weight: 800;
+
+            line-height: 1.2;
+
+            font-variant-numeric: tabular-nums;
+
+            text-align: center !important;
+
+            overflow-wrap: anywhere;
+
+        }
+
+
+        /* =====================================================
+           STATISTIC LABEL
+        ===================================================== */
+
+        .shop-business-aside__statistic-label {
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            width: 100%;
+
+            min-height: 28px;
+
+            margin: 0;
+
+            padding: 0;
+
+            color: var(--sbs-muted);
+
+            font-size: var(--sbs-label-size);
+
+            font-weight: 500;
+
+            line-height: 1.4;
+
+            text-align: center !important;
+
+            white-space: normal;
+
+            overflow-wrap: anywhere;
+
+        }
+
+
+        /* =====================================================
+           STATISTICS DESCRIPTION
+        ===================================================== */
+
+        .shop-business-aside__statistics-description {
+
+            display: block;
+
+            width: 100%;
+
+            margin: 0;
+
+            padding: 0 2px;
+
+            color: var(--sbs-muted);
+
+            font-size: 10px;
+
+            font-weight: 400;
+
+            line-height: 1.4;
+
+            text-align: center !important;
+
+        }
+
+
+        /* =====================================================
+           SMALL MOBILE
+        ===================================================== */
+
+        @media (max-width: 359.98px) {
+
+            .shop-business-aside__statistics {
+
+                --sbs-padding: 7px;
+
+                --sbs-gap: 5px;
+
+                --sbs-icon-size: 32px;
+
+                --sbs-value-size: 20px;
+
+                --sbs-label-size: 9px;
+
+            }
+
+            .shop-business-aside__statistics-title {
+
+                font-size: 12px;
+
+            }
+
+            .shop-business-aside__statistic {
+
+                min-height: 105px;
+
+                padding: 9px 3px;
+
+                gap: 6px;
+
+            }
+
+            .shop-business-aside__statistic-icon {
+
+                font-size: 17px;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           MOBILE
+           360px - 767.98px
+        ===================================================== */
+
+        @media (min-width: 360px) and (max-width: 767.98px) {
+
+            .shop-business-aside__statistics {
+
+                --sbs-padding: 10px;
+
+                --sbs-gap: 7px;
+
+                --sbs-icon-size: 38px;
+
+                --sbs-value-size: 23px;
+
+                --sbs-label-size: 10px;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           TABLET
+           768px - 1199.98px
+        ===================================================== */
+
+        @media (min-width: 768px) and (max-width: 1199.98px) {
+
+            .shop-business-aside__statistics {
+
+                --sbs-padding: 12px;
+
+                --sbs-gap: 8px;
+
+                --sbs-icon-size: 42px;
+
+                --sbs-value-size: 25px;
+
+                --sbs-label-size: 11px;
+
+            }
+
+            .shop-business-aside__statistic {
+
+                min-height: 132px;
+
+            }
+
+        }
+
+
+        /* =====================================================
+           DESKTOP
+           1200px+
+        ===================================================== */
+
+        @media (min-width: 1200px) {
+
+            .shop-business-aside__statistics {
+
+                --sbs-padding: 14px;
+
+                --sbs-gap: 9px;
+
+                --sbs-icon-size: 44px;
+
+                --sbs-value-size: 27px;
+
+                --sbs-label-size: 11px;
+
+            }
+
+            .shop-business-aside__statistic {
+
+                min-height: 140px;
+
+                padding: 14px 6px;
+
+            }
+
+            .shop-business-aside__statistics-title {
+
+                font-size: 16px;
+
+            }
+
+        }
     </style>
     <style id="row-grids-product">
         /* =====================================================
@@ -1890,20 +2368,99 @@ $urlRouteRateBusiness = route('rate-register-business', $params);
 
         }
 
-        .shop-product-card__image {
+        /* =====================================================
+           MEDIA - CROSS BROWSER SUPPORT
+        ===================================================== */
+
+        .shop-product-card__media {
+
+            position: relative;
+
+            display: block;
+
+            width: 100%;
+
+            min-width: 0;
+
+            aspect-ratio: var(--spc-image-ratio);
+
+            flex: 0 0 auto;
+
+            background: #f1f5f9;
+
+            border-radius: var(--spc-media-radius);
+
+            overflow: hidden;
+
+        }
+
+
+        /* =====================================================
+           MEDIA ACTION
+        ===================================================== */
+
+        .shop-product-card__media-action {
+
+            -webkit-appearance: none;
+            appearance: none;
+
+            position: absolute;
+
+            inset: 0;
 
             display: block;
 
             width: 100%;
             height: 100%;
 
-            max-width: none;
+            min-width: 0;
+            min-height: 0;
+
+            padding: 0;
+            margin: 0;
+
+            border: 0;
+            border-radius: inherit;
+
+            background: transparent;
+
+            overflow: hidden;
+
+            cursor: pointer;
+
+            touch-action: manipulation;
+
+        }
+
+
+        /* =====================================================
+           PRODUCT IMAGE
+        ===================================================== */
+
+        .shop-product-card__image {
+
+            position: absolute;
+
+            inset: 0;
+
+            display: block;
+
+            width: 100%;
+            height: 100%;
+
+            max-width: 100%;
+            max-height: 100%;
 
             padding: 0;
             margin: 0;
 
             object-fit: cover;
-            object-position: center;
+
+            object-position: center center;
+
+            border-radius: inherit;
+
+            box-sizing: border-box;
 
         }
 

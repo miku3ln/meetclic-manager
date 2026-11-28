@@ -103,7 +103,95 @@
 
         </section>
 
+        <!-- ======================================
+             COMMUNITY IMPACT - STATISTICS
+        ======================================= -->
 
+        <section
+            class="shop-business-aside__statistics"
+            v-if="
+        shopManager.businessAside.config.showStatistics &&
+        shopManager.businessAside.data.statistics &&
+        shopManager.businessAside.data.statistics.length
+    "
+        >
+
+            <!-- HEADER -->
+
+            <div class="shop-business-aside__statistics-header">
+
+        <span class="shop-business-aside__statistics-icon">
+
+            <i class="bi bi-graph-up-arrow"></i>
+
+        </span>
+
+                <h3
+                    class="shop-business-aside__statistics-title"
+                    v-text="
+                shopManager.businessAside.translations.statisticsTitle
+            "
+                ></h3>
+
+            </div>
+
+
+            <!-- STATISTICS GRID -->
+
+            <div class="shop-business-aside__statistics-grid">
+
+                <div
+                    class="shop-business-aside__statistic"
+                    v-for="statistic in shopManager.businessAside.data.statistics"
+                    v-bind:key="statistic.id"
+                    v-bind:class="
+                'shop-business-aside__statistic--' +
+                statistic.type
+            "
+                >
+
+                    <!-- ICON -->
+
+                    <span class="shop-business-aside__statistic-icon">
+
+                <i
+                    v-bind:class="statistic.icon"
+                    aria-hidden="true"
+                ></i>
+
+            </span>
+
+
+                    <!-- VALUE -->
+
+                    <strong
+                        class="shop-business-aside__statistic-value"
+                        v-text="formatShopBusinessStatistic(statistic.value)"
+                    ></strong>
+
+
+                    <!-- LABEL -->
+
+                    <span
+                        class="shop-business-aside__statistic-label"
+                        v-text="statistic.label"
+                    ></span>
+
+                </div>
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+
+            <div
+                class="shop-business-aside__statistics-description"
+                v-text="
+            shopManager.businessAside.translations.statisticsDescription
+        "
+            ></div>
+
+        </section>
         <!-- ======================================
              BUSINESS DETAILS
         ======================================= -->

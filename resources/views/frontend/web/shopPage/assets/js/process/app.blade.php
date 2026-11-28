@@ -332,6 +332,19 @@
                         data: null,
 
                         config: {
+                            showStatistics: true,
+
+                            statistics: {
+
+                                useMockData: false,
+
+                                showVisits: true,
+
+                                showCustomers: true,
+
+                                showPrizes: true
+
+                            },
                             showShare: true,
                             showSchedule: true,
                             showLocation: true,
@@ -344,6 +357,16 @@
                         },
 
                         translations: {
+                            statisticsTitle: 'Impacto en la comunidad',
+
+                            statisticsDescription: 'Conectando negocios y comunidad',
+
+                            statisticsVisits: 'Visitas esta semana',
+
+                            statisticsCustomers: 'Clientes satisfechos',
+
+                            statisticsPrizes: 'Premios ganados',
+
                             whatsapp: 'Contactar por WhatsApp',
                             whatsappDescription: 'Conversa directamente con el negocio',
                             share: 'Compartir',
@@ -573,6 +596,135 @@
             methods: {
                 ...ShopCartMethods,
                 ...ShopProductMethods,
+                normalizeShopBusinessStatistic(value) {
+
+                    if (
+                        value === null ||
+                        value === undefined ||
+                        value === ''
+                    ) {
+                        return null;
+                    }
+
+                    const number = Number(value);
+
+                    if (
+                        !Number.isSafeInteger(number) ||
+                        number < 0
+                    ) {
+                        return null;
+                    }
+
+                    return number;
+
+                },
+                getShopBusinessStatistics(data = {}) {
+
+                    const aside = this.shopManager.businessAside;
+
+                    const config = aside.config.statistics;
+
+                    const translations = aside.translations;
+
+                    let source = data || {};
+
+                    // OPTIONAL MOCK DATA
+
+                    if (config.useMockData) {
+
+                        source = {
+
+                            weekly_visits: 128,
+                            satisfied_customers: 86,
+                            prizes_won: 24
+
+                        };
+
+                    }
+
+                    // STATISTICS CONFIGURATION
+
+                    const statistics = [
+
+                        // WEEKLY VISITS
+
+                        {
+                            id: 'weekly-visits',
+
+                            type: 'visits',
+
+                            icon: 'bi bi-person-walking',
+
+                            value: source.weekly_visits,
+
+                            label: translations.statisticsVisits,
+
+                            enabled: config.showVisits
+
+                        },
+
+                        // SATISFIED CUSTOMERS
+
+                        {
+                            id: 'satisfied-customers',
+
+                            type: 'customers',
+
+                            icon: 'bi bi-emoji-smile',
+
+                            value: source.satisfied_customers,
+
+                            label: translations.statisticsCustomers,
+
+                            enabled: config.showCustomers
+
+                        },
+
+                        // PRIZES WON
+
+                        {
+                            id: 'prizes-won',
+
+                            type: 'prizes',
+
+                            icon: 'bi bi-trophy-fill',
+
+                            value: source.prizes_won,
+
+                            label: translations.statisticsPrizes,
+
+                            enabled: config.showPrizes
+
+                        }
+
+                    ];
+
+                    return statistics
+
+                        .filter(statistic => statistic.enabled)
+
+                        .map(statistic => ({
+
+                            ...statistic,
+
+                            value: this.normalizeShopBusinessStatistic(
+                                statistic.value
+                            )
+
+                        }));
+
+                },
+                formatShopBusinessStatistic(value) {
+
+                    const number = this.normalizeShopBusinessStatistic(value);
+
+                    if (number === null) {
+                        return '—';
+                    }
+
+                    return new Intl.NumberFormat('es-EC').format(number);
+
+                },
                 managerAside: function () {
                     this.$nextTick(() => {
                         this.mountShopBusinessAside();
@@ -1191,7 +1343,6 @@
                 getShopShareData: function () {
 
                     const business = this.businessInformation.information;
-
                     const translations =
                         this.shopManager.businessAside.translations;
 
@@ -1315,6 +1466,7 @@
 
                     const businessData =
                         $dataManagerPage.dataBusinessInformation.businessData || {};
+                    const dataStatistics=$dataManagerPage.dataBusinessInformation.statistics;
 
                     const schedule = this.shopManager.header.schedule;
 
@@ -1483,9 +1635,8 @@
                     // ==========================================
                     // FINAL DATA
                     // ==========================================
-
                     return {
-
+                        statistics: this.getShopBusinessStatistics(dataStatistics),
                         business: {
 
                             id: businessInformation.information.id,

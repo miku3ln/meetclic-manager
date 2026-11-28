@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\Session;
 
 class TrackingUtil
 {
-    const ROUTE_BUSINESS_DETAILS="business-details";
+    const ROUTE_BUSINESS_DETAILS = "business-details";
     const TASK_TOAST = [
         -2 => [
             'type' => 'error',
@@ -197,13 +197,13 @@ class TrackingUtil
             }
 
             if (!empty($errors)) {
-                $message=
+                $message =
                     "No existen datos de tracking: " .
                     implode(", ", $errors);
                 $result["success"] = false;
                 $result["type"] = -420;
                 $result["message"] = $message;
-            }else{
+            } else {
                 $result["success"] = true;
                 $result["type"] = 420;
             }
@@ -494,7 +494,7 @@ class TrackingUtil
         $businessIdCurrent = null;
         $business_id = null;
         $allowManagerProcess = false;
-
+        $routeName = $params['data']["routeName"];
         // -------------------------
         // DETERMINAR NEGOCIO
         // -------------------------
@@ -505,15 +505,22 @@ class TrackingUtil
             $allowManagerProcess = !empty($business_id);
 
             if ($allowManagerProcess) {
-                $business_id = (int) $business_id;
+                $business_id = (int)$business_id;
             }
 
+        } else if ($routeName == "shop-business") {
+            $paramsFilters = $params['data']["urlSegments"];
+            if (count($paramsFilters) < 4) {
+
+            } else {
+                $business_id = $paramsFilters[3];
+                $businessIdCurrent=$business_id;
+            }
         } else {
             $modelBusiness = new \App\Models\Business();
             $business_id = $modelBusiness::BUSINESS_MAIN_ID;
             $businessIdCurrent = $business_id;
         }
-
         $modelBusiness = new \App\Models\Business();
         $information = $modelBusiness->getDetailsBee([
             'filters' => [
@@ -715,7 +722,7 @@ class TrackingUtil
                 }
             }
         }
-
+        $routeName = $request->route()?->getName();
         $data = [
             'url' => $actionCurrent,
             'params' => $params,
@@ -723,6 +730,7 @@ class TrackingUtil
             'urlSegments' => $url,
             'user' => $user,
             'managerClick' => $managerClick,
+            "routeName" => $routeName,
         ];
 
         return [
@@ -779,6 +787,7 @@ class TrackingUtil
         $id = $request->route('id');
 
         $actionCurrent = $routeName ?: $actionMethod ?: 'homeInit';
+        $routeName = $request->route()?->getName();
 
         $data = [
             'url' => $actionCurrent,
@@ -789,8 +798,10 @@ class TrackingUtil
             'urlSegments' => $url,
             'user' => $user,
             'managerClick' => $managerClick,
-        ];
+            "routeName" => $routeName,
 
+
+        ];;
         return [
             'success' => $success,
             'typeRender' => $typeRender,

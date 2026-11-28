@@ -8,6 +8,7 @@ use App\Models\Business;
 use App\Models\FrontendManager;
 use App;
 use App\Models\Products\Product;
+use App\Models\Tracking\TrackingSessions;
 use App\Utils\YapitaJsonLdUtil;
 use Auth;
 use App\Models\TemplateInformation;
@@ -18,6 +19,7 @@ use App\Utils\FrontendMenu;
 
 use App\Components\EmailUtil;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\SendMailContactUs;
@@ -135,12 +137,39 @@ class FrontendController extends FrontendBaseController
 
             ]);
 
+            $trackingSessions = new TrackingSessions();
+            $now = Carbon::now('America/Guayaquil');
+            $startDate = $now->copy()
+                ->startOfWeek(Carbon::MONDAY)
+                ->format('Y-m-d H:i:s');
+
+// CURRENT DATE AND TIME
+            $endDate = $now->format('Y-m-d H:i:s');
+
+// GET TRACKING DATA
+            $dataAllTracking = $trackingSessions->getDataAllTracking([
+                'startDate' => $startDate,
+                'endDate' => $endDate,
+                'business_id' => $id,
+                "actionName"=>"shop"
+            ]);
+            $totalVisits = $this->mapTrackingTotalCount($dataAllTracking);
+            $paramsSend["dataManagerPage"]["dataBusinessInformation"]["statistics"] = [
+                "weekly_visits"=>$totalVisits,
+                "satisfied_customers"=>0,
+                "prizes_won"=>0,
+                'server_now' => Carbon::now()->toDateTimeString(),
+                'ecuador_now' => $now->toDateTimeString(),
+            ];
             return view($renderView, $paramsSend);
         }
 
 
     }
-
+    public function mapTrackingTotalCount(array $data): int
+    {
+        return (int) collect($data)->sum('count');
+    }
     public function aboutUs($language = 'es')
     {
 
