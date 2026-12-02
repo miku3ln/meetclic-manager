@@ -29,6 +29,167 @@
         rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
     >
+    <style>
+        .business-detail__route-badge{
+            display:none !important;
+        }
+
+        /* ==========================================
+           BUSINESS DETAIL - SHOP
+           ========================================== */
+
+        .business-detail__shop {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+
+            margin: 22px 0;
+            padding: 20px;
+
+            background: linear-gradient(
+                135deg,
+                #f0f7ff 0%,
+                #e2efff 100%
+            );
+
+            border: 1px solid #d9e8ff;
+            border-radius: 20px;
+        }
+
+        .business-detail__shop-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .business-detail__shop-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            flex: 0 0 68px;
+            width: 68px;
+            height: 68px;
+
+            color: #345cf4;
+            font-size: 36px;
+
+            background: #ffffff;
+            border-radius: 18px;
+        }
+
+        .business-detail__shop-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .business-detail__shop-title {
+            margin: 0 0 6px;
+
+            color: #15254b;
+            font-size: 18px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .business-detail__shop-description {
+            margin: 0;
+
+            color: #65738b;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .business-detail__shop-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+
+            width: 100%;
+            min-height: 52px;
+            padding: 12px 18px;
+
+            background: #ffcf16;
+            border: 1px solid #f6bd00;
+            border-radius: 30px;
+
+            color: #15254b;
+            font-size: 16px;
+            font-weight: 800;
+            text-decoration: none;
+
+            box-shadow: 0 5px 12px rgba(246, 189, 0, 0.18);
+
+            transition:
+                background 0.2s ease,
+                transform 0.2s ease;
+        }
+
+        .business-detail__shop-button:hover {
+            background: #ffdc42;
+            color: #15254b;
+            transform: translateY(-2px);
+        }
+
+        .business-detail__shop-button:focus-visible {
+            outline: 3px solid #345cf4;
+            outline-offset: 3px;
+        }
+
+        .business-detail__shop-button .bi-arrow-right {
+            font-size: 19px;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 575.98px) {
+
+            .business-detail__shop {
+                padding: 16px;
+                gap: 14px;
+                border-radius: 17px;
+            }
+
+            .business-detail__shop-header {
+                gap: 12px;
+            }
+
+            .business-detail__shop-icon {
+                flex-basis: 54px;
+                width: 54px;
+                height: 54px;
+                font-size: 28px;
+                border-radius: 14px;
+            }
+
+            .business-detail__shop-title {
+                font-size: 16px;
+            }
+
+            .business-detail__shop-description {
+                font-size: 12px;
+            }
+
+            .business-detail__shop-button {
+                min-height: 48px;
+                font-size: 15px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .business-detail__shop-button {
+                transition: none;
+            }
+        }
+
+        .business-detail__community-card{
+            display:none !important;
+        }
+        .business-map-aside--detail {
+            padding-bottom: 20px;
+        }
+    </style>
     @include('cityBook.web.shop-business.partials.style-manager-maps')
     @include('partials.custom.map-business.assets.css.marker-manager')
 
@@ -38,7 +199,6 @@
 @endsection
 @section('additional-scripts')
     @include('cityBook.web.shop-business.partials.yapita.register.assets.util-social-network-authentication')
-
 
     @php
         $maskanaTranslations = [
@@ -73,7 +233,15 @@
         var $categories = <?php echo json_encode($categories) ?>;
 
         var $isLoggedIn = @json(auth()->check());
-
+        const $messageWhatsapp = [
+            '¡Hola! 👋',
+            '',
+            'Encontré a *{businessName}* a través de su tienda virtual en *Yapita*. 🛍️',
+            '',
+            'Me gustaría conocer más información sobre sus productos, servicios, precios y disponibilidad.',
+            '',
+            '¡Muchas gracias!'
+        ];
     </script>
     <script>
         const YapitaMapConfig = {
@@ -634,13 +802,69 @@
 
 @section('content')
 
+    <!-- ======================================
+                 DETALLE DE EMPRESA
+            ====================================== -->
+
+    <aside
+        id="businessDetailAside"
+        class="business-map-aside business-map-aside--detail"
+        aria-label=" {{ __('frontend.maskana.business.detail') }}"
+        aria-hidden="true"
+        inert
+    >
+
+        <button
+            type="button"
+            class="business-map-aside__close"
+            data-business-aside-close
+            aria-label="{{ __('frontend.maskana.business.close_detail') }}"
+        >
+            &times;
+        </button>
+
+        <div
+            class="business-map-aside__content"
+            data-business-detail-content
+        ></div>
+
+    </aside>
+
+    <!-- ======================================
+         EMPRESAS AGRUPADAS
+    ====================================== -->
+
+    <aside
+        id="businessGroupAside"
+        class="business-map-aside business-map-aside--group"
+        aria-label="{{ __('frontend.maskana.businesses.at_location') }}"
+        aria-hidden="true"
+        inert
+    >
+
+        <button
+            type="button"
+            class="business-map-aside__close"
+            data-business-aside-close
+            aria-label="{{ __('frontend.maskana.businesses.close_list') }}"
+        >
+            &times;
+        </button>
+
+        <div
+            class="business-map-aside__content"
+            data-business-group-content
+        ></div>
+
+    </aside>
+
     <div id="app-management" class="manager-map">
 
 
         <input
             type="hidden"
             id="route-business-action"
-            value="{{ route('searchNearbyBusinesses') }}"
+            value="{{ route('searchNearbyBusinessesShopManager') }}"
         >
         <input
             type="hidden"
@@ -701,62 +925,6 @@
                 </span>
                 </div>
             </div>
-
-            <!-- ======================================
-                 DETALLE DE EMPRESA
-            ====================================== -->
-
-            <aside
-                id="businessDetailAside"
-                class="business-map-aside business-map-aside--detail"
-                aria-label=" {{ __('frontend.maskana.business.detail') }}"
-                aria-hidden="true"
-                inert
-            >
-
-                <button
-                    type="button"
-                    class="business-map-aside__close"
-                    data-business-aside-close
-                    aria-label="{{ __('frontend.maskana.business.close_detail') }}"
-                >
-                    &times;
-                </button>
-
-                <div
-                    class="business-map-aside__content"
-                    data-business-detail-content
-                ></div>
-
-            </aside>
-
-            <!-- ======================================
-                 EMPRESAS AGRUPADAS
-            ====================================== -->
-
-            <aside
-                id="businessGroupAside"
-                class="business-map-aside business-map-aside--group"
-                aria-label="{{ __('frontend.maskana.businesses.at_location') }}"
-                aria-hidden="true"
-                inert
-            >
-
-                <button
-                    type="button"
-                    class="business-map-aside__close"
-                    data-business-aside-close
-                    aria-label="{{ __('frontend.maskana.businesses.close_list') }}"
-                >
-                    &times;
-                </button>
-
-                <div
-                    class="business-map-aside__content"
-                    data-business-group-content
-                ></div>
-
-            </aside>
 
         </div>
 

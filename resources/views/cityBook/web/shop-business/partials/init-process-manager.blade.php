@@ -175,7 +175,15 @@
         );
 
         const businessResponseData = new window.BusinessResponseData();
+        window.addEventListener(
+            'yapita:map:ready',
+            function (event) {
+                loadBusinesses();
+
+            }
+        );
         initManager();
+
         initManagerFilters({
             onApply: function (params) {
                 console.log(params);

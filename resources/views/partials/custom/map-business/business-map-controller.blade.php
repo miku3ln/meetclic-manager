@@ -5,14 +5,14 @@
 
             document.dispatchEvent(
                 new CustomEvent(eventName, {
-                    detail
+                    detail,   bubbles: true
                 })
             );
 
         }
 
         static on(eventName, callback) {
-
+            window.addEventListener(eventName, callback);
             document.addEventListener(
                 eventName,
                 callback
@@ -26,7 +26,11 @@
         }
 
         static off(eventName, callback) {
-
+            window.addEventListener(
+                eventName,
+                callback,
+                { once: true }
+            );
             document.removeEventListener(
                 eventName,
                 callback
@@ -223,6 +227,7 @@
     };
 
     let radiusKmInit = 6;
+    let allowLocation = false;
     let latitude = 0.2343;
     let longitude = -78.2625;
 
@@ -301,9 +306,25 @@
         });
         registerBusinessMapEvents();
         registerBusinessFilterEvents();
-        loadBusinesses();
+        // loadBusinesses();
+
+        initMap();
     }
 
+    var businesses = [];
+
+    function initMap(data=[]) {
+
+        if (!businessMapInitialized) {
+            mapController.init(data);
+            businessMapInitialized = true;
+
+        } else {
+            mapController.setBusinesses([]);
+            mapController.setBusinesses(data);
+
+        }
+    }
 
     /**
      * Registrar eventos del mapa.
@@ -460,8 +481,14 @@
 
         mapController.on('marker:group', ({businesses}) => {
             console.log('Empresas agrupadas:', businesses);
+            $(managerOptions.viewBusiness.join(","))
+                .toggleClass("not-view", true);
         });
+        mapController.on('marker:group:close', () => {
 
+            $(managerOptions.viewBusiness.join(","))
+                .toggleClass("not-view", false);
+        });
         mapController.on('business:selected', ({business}) => {
             console.log('Empresa seleccionada:', business);
         });
@@ -519,6 +546,7 @@
     function buildBusinessRequestParams() {
 
         return {
+            allowLocation: allowLocation,
             latitude: businessFilters.latitude,
             longitude: businessFilters.longitude,
             radiusKm: businessFilters.radiusKm,
@@ -620,20 +648,9 @@
                     businesses
                 );
 
-                if (!businessMapInitialized) {
-
-                    mapController.init(businesses);
-
-                    businessMapInitialized = true;
-
-                } else {
-
-                    mapController.setBusinesses(businesses);
-
-                }
-
+                clearBusinessMessage();
                 if (businesses.length === 0) {
-
+                    initMap([]);
                     showBusinessMessage(
                         'No se encontraron empresas.',
                         'info'
@@ -641,8 +658,8 @@
 
                 } else {
 
-                    clearBusinessMessage();
 
+                    initMap(businesses);
                 }
 
                 document.dispatchEvent(

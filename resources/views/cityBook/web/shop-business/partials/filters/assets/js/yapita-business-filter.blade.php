@@ -1,4 +1,5 @@
 <script>
+    var allowInitLoad = false;
     const YapitaBusinessFilterConfigVersion = {
         select2: {
             enabled: true,
@@ -176,69 +177,68 @@
             const self = this;
 
 
+            // Ignore outdated filters
+            if (
+                self.isDestroyed ||
+                metadata.revision !== self.revision
+            ) {
+                return;
+            }
 
-                // Ignore outdated filters
-                if (
-                    self.isDestroyed ||
-                    metadata.revision !== self.revision
-                ) {
-                    return;
-                }
+            console.log('ACTION:', metadata.action);
 
-                console.log('ACTION:', metadata.action);
+            console.log('FILTERS:', filters);
 
-                console.log('FILTERS:', filters);
+            console.log('METADATA:', metadata)
 
-                console.log('METADATA:', metadata);
 
-                // =============================================
-                // DATA FOR BACKEND
-                // =============================================
+            // =============================================
+            // DATA FOR BACKEND
+            // =============================================
 
-                const params = {
+            const params = {
+                searchQuery: filters.searchQuery,
+                type: filters.businessType,
+                categoryId: filters.categoryId,
+                onlyPromotions: filters.extra.onlyPromotions,
+                radiusKm: filters.extra.radius,
+                subcategoryIds: filters.subcategoryIds,
 
-                    searchQuery: filters.searchQuery,
+            };
 
-                    businessType: filters.businessType,
+            console.log('PARAMS:', params);
+            if (allowInitLoad) {
+                updateBusinessFilters(params);
+            }else{
+                allowInitLoad=true;
+            }
+            // =============================================
+            // LEAFLET INFORMATION
+            // =============================================
 
-                    categoryId: filters.categoryId,
+            const radiusKm = filters.extra.radius;
 
-                    subcategoryIds: filters.subcategoryIds,
+            const radiusMeters = radiusKm * 1000;
 
-                    onlyPromotions: filters.extra.onlyPromotions,
+            const diameterKm = radiusKm * 2;
 
-                    radius: filters.extra.radius
-                };
+            const diameterMeters = radiusMeters * 2;
 
-                console.log('PARAMS:', params);
+            console.log({
+                radiusKm,
+                radiusMeters,
+                diameterKm,
+                diameterMeters
+            });
 
-                // =============================================
-                // LEAFLET INFORMATION
-                // =============================================
+            // =============================================
+            // YOUR BUSINESS REQUEST
+            // =============================================
 
-                const radiusKm = filters.extra.radius;
+            // searchNearbyBusinesses(params);
 
-                const radiusMeters = radiusKm * 1000;
-
-                const diameterKm = radiusKm * 2;
-
-                const diameterMeters = radiusMeters * 2;
-
-                console.log({
-                    radiusKm,
-                    radiusMeters,
-                    diameterKm,
-                    diameterMeters
-                });
-
-                // =============================================
-                // YOUR BUSINESS REQUEST
-                // =============================================
-
-                // searchNearbyBusinesses(params);
-
-                // After receiving results:
-                // self.setResults(total, metadata.revision);
+            // After receiving results:
+            // self.setResults(total, metadata.revision);
 
 
         }
@@ -296,6 +296,7 @@
 
             return this;
         }
+
         constructor(config) {
             this.config = config;
             this.namespace = '.yapitaBusinessFilter';
@@ -1504,6 +1505,7 @@
                 filter.unit || ''
             ].filter(item => item !== '').join(' ');
         }
+
 // =====================================================
 // CHILD EVENTS - LIVE FILTERS
 // =====================================================
@@ -1837,6 +1839,7 @@
                 }
             );
         }
+
         // =====================================================
         // CHILD EVENTS
         // =====================================================
@@ -2355,7 +2358,7 @@
 
         YapitaMapEvents.on(
             YapitaMapEventTypes.BUSINESSES_RENDERED,
-            ({ detail }) => {
+            ({detail}) => {
 
                 const {
                     total,

@@ -2,6 +2,57 @@
 
 
     class BusinessMapHtmlUtil {
+
+        static renderDetailShop(data) {
+            const businessId = Number(data.business?.id);
+
+            if (!Number.isSafeInteger(businessId) || businessId <= 0) {
+                return '';
+            }
+
+            const shopUrl ="{{route('shop-business', app()->getLocale())}}"+ `/${businessId}`;
+
+            return `
+        <section class="business-detail__shop">
+
+            <div class="business-detail__shop-header">
+
+                <div class="business-detail__shop-icon">
+                    <i class="bi bi-shop-window" aria-hidden="true"></i>
+                </div>
+
+                <div class="business-detail__shop-content">
+
+                    <h3 class="business-detail__shop-title">
+                        Descubre lo que tenemos para ti
+                    </h3>
+
+                    <p class="business-detail__shop-description">
+                        Explora productos, servicios y promociones
+                        disponibles en nuestra tienda digital.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <a
+target="_blank"
+                href="${shopUrl}"
+                class="business-detail__shop-button"
+                aria-label="Ir a la tienda de ${escapeHtml(data.name)}"
+            >
+                <i class="bi bi-cart3" aria-hidden="true"></i>
+
+                <span>Ir a la tienda</span>
+
+                <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+
+        </section>
+    `;
+        }
+
         static getBusinessNewsState(business = {}) {
 
             business = business || {};
@@ -815,9 +866,11 @@
 
             <!-- CONTACTOS -->
             ${this.renderDetailContacts(data)}
-
+      ${this.renderDetailShop(data)}
             <!-- DIRECCIÓN -->
             ${this.renderDetailLocation(data)}
+
+
 
             <!-- PESTAÑAS -->
             ${this.renderDetailTabs(data)}
@@ -2873,6 +2926,10 @@
                 const previousBusiness =
                     this.selectedBusiness;
 
+                const wasGroupOpen =
+                    this.groupAside?.classList.contains(
+                        'business-map-aside--open'
+                    ) || false;
                 const wasDetailOpen =
                     this.detailAside?.classList.contains(
                         'business-map-aside--open'
@@ -2895,6 +2952,10 @@
                     this.emit('business:details:close', {
                         business: previousBusiness
                     });
+                }
+                if (wasGroupOpen) {
+
+                    this.emit('marker:group:close');
                 }
 
                 return this;

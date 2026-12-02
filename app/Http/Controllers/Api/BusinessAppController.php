@@ -52,13 +52,65 @@ class BusinessAppController extends Controller
             $subcategoryIds = $request->input('subcategoryIds'); // Array o vacío
             $type = $request->input('type'); // Array o vacío
 
-            $onlyWithRedeemableRewards = $request->input('onlyWithRedeemableRewards',null);
-            $onlyWithGamesActive = $request->input('onlyWithGamesActive',null);
-            $onlyAlliedCompanies = $request->input('onlyAlliedCompanies',null);
+            $onlyWithRedeemableRewards = $request->input('onlyWithRedeemableRewards', null);
+            $onlyWithGamesActive = $request->input('onlyWithGamesActive', null);
+            $onlyAlliedCompanies = $request->input('onlyAlliedCompanies', null);
 
-            $searchQuery = $request->input('searchQuery','');
+            $searchQuery = $request->input('searchQuery', '');
 
-            $data = $this->serviceUser->searchNearbyBusinesses($latitude, $longitude, $radiusKm, $subcategoryIds,$onlyWithRedeemableRewards,$onlyWithGamesActive,$onlyAlliedCompanies,$searchQuery,$type);
+            $data = $this->serviceUser->searchNearbyBusinesses($latitude, $longitude, $radiusKm, $subcategoryIds, $onlyWithRedeemableRewards, $onlyWithGamesActive, $onlyAlliedCompanies, $searchQuery, $type);
+            return Response::json([
+                "type" => $type,
+                'success' => true,
+                'message' => 'Inicio de sesión correcto.',
+                'data' => $data,
+            ]);
+
+
+        } catch (\Throwable $e) {
+            return Response::json([
+                "type" => $type,
+                'success' => false,
+                "data" => [
+                    "errors" => $e->getMessage()
+                ],
+                'message' => 'Error interno del servidor.',
+            ], 500);
+        }
+    }
+
+    public function searchNearbyBusinessesShopManager(Request $request)
+    {
+        try {
+            $type = $request->input('businessType', null);
+
+            $latitude = $request->input('latitude');
+            $longitude = $request->input('longitude');
+            $radiusKm = $request->input('radius_km', 6); // Por defecto 10 km
+            $subcategoryIds = $request->input('subcategoryIds'); // Array o vacío
+
+            $onlyWithRedeemableRewards = $request->input('onlyWithRedeemableRewards', null);
+            $onlyWithGamesActive = $request->input('onlyWithGamesActive', null);
+            $onlyAlliedCompanies = $request->input('onlyAlliedCompanies', null);
+            $onlyPromotions = $request->input('onlyPromotions', false);
+
+            $searchQuery = $request->input('searchQuery', '');
+            $allowLocation = $request->input('allowLocation', false);
+
+            $paramsSend = [
+                "latitude" => $latitude,
+                "longitude" => $longitude,
+                "radiusKm" => $radiusKm,
+                "subcategoryIds" => $subcategoryIds,
+                "onlyWithRedeemableRewards" => $onlyWithRedeemableRewards,
+                "onlyWithGamesActive" => $onlyWithGamesActive,
+                "onlyAlliedCompanies" => $onlyAlliedCompanies,
+                "searchQuery" => $searchQuery,
+                "type" => $type,
+                "onlyPromotions" => $onlyPromotions
+            ];
+            $data = $this->serviceUser->searchNearbyBusinessesShopManager(
+                $paramsSend);
             return Response::json([
                 "type" => $type,
                 'success' => true,

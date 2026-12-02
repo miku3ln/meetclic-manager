@@ -51,8 +51,21 @@
          * Build a customer-friendly WhatsApp message.
          */
         static getWhatsAppMessage(businessName = '') {
+
             const name = String(businessName || 'su empresa').trim();
 
+            // CUSTOM MESSAGE
+            if (
+                typeof $messageWhatsapp !== 'undefined' &&
+                Array.isArray($messageWhatsapp) &&
+                $messageWhatsapp.length > 0
+            ) {
+                return $messageWhatsapp
+                    .join('\n')
+                    .replaceAll('{businessName}', name);
+            }
+
+            // DEFAULT MESSAGE
             return [
                 '¡Hola! 👋',
                 '',

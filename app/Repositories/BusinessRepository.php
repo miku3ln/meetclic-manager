@@ -329,6 +329,7 @@ class BusinessRepository
             return [];
         }
     }
+
     public static function getUploadUrl(?string $path): string
     {
         $path = ltrim($path ?? '', '/');
@@ -341,21 +342,18 @@ class BusinessRepository
 
         return asset('public/uploads/' . $path);
     }
+
     public function searchNearbyBusinessPromotion(
         $latitude = null,
         $longitude = null,
         $radiusKm = 5,
         $subcategoryIds = null,
         array $excludeBusinessIds = [],
-        $searchQuery = "",
+        $searchQuery,
 
     )
     {
-        /*
-         * =====================================================
-         * 1. VALIDAR UBICACIÓN DEL USUARIO
-         * =====================================================
-         */
+
 
         $hasLocation = (
             is_numeric($latitude) &&
@@ -480,12 +478,10 @@ class BusinessRepository
         if (!empty($excludeBusinessIds)) {
 
 
-
-
-                $query->whereIn(
-                    'b.id',
-                    $excludeBusinessIds
-                );
+            $query->whereIn(
+                'b.id',
+                $excludeBusinessIds
+            );
 
         }
         if ($hasLocation) {
@@ -514,11 +510,9 @@ class BusinessRepository
                 ->orderBy('b.business_name', 'asc');
         }
 
-
-
         if ($searchQuery !== '') {
             $query->when(
-                $searchQuery !== '',
+                $searchQuery,
                 function ($q) use ($searchQuery) {
 
                     $q->where(function ($sub) use ($searchQuery) {
@@ -530,11 +524,6 @@ class BusinessRepository
                         )
                             ->orWhere(
                                 'b.title',
-                                'LIKE',
-                                "%{$searchQuery}%"
-                            )
-                            ->orWhere(
-                                'b.description',
                                 'LIKE',
                                 "%{$searchQuery}%"
                             );
@@ -575,17 +564,17 @@ class BusinessRepository
             ->groupBy('id')
             ->map(function ($rows) {
                 $business = clone $rows->first();
-                $business->is_route=false;
+                $business->is_route = false;
                 $business->source = $this->getUploadUrl($business->source);
                 $business->distance_km = $business->distance !== null
-                    ? round((float) $business->distance, 2) . ' km'
+                    ? round((float)$business->distance, 2) . ' km'
                     : null;
 
                 $business->promotions = $rows
                     ->filter(fn($row) => $row->bbp_id !== null)
                     ->unique('bbp_id')
                     ->map(function ($row) {
-                      $source=$this->getUploadUrl($row->bbp_source);
+                        $source = $this->getUploadUrl($row->bbp_source);
                         return [
                             'id' => $row->bbp_id,
                             'start_time' => $row->bbp_start_time,
@@ -617,6 +606,393 @@ class BusinessRepository
             ->all();
 
         return $businesses;
+    }
+
+    public function searchNearbyBusinessesShopManager(
+        $latitude = null,
+        $longitude = null,
+        $radiusKm = 5,
+        $subcategoryIds = null,
+        $onlyWithRedeemableRewards = null,
+        $onlyWithGamesActive = null,
+        $onlyAlliedCompanies = null,
+        $searchQuery ,
+        $businessType=null
+    )
+    {
+        /*
+         * =====================================================
+         * 1. VALIDAR UBICACIÓN DEL USUARIO
+         * =====================================================
+         */
+
+        $hasLocation = (
+            is_numeric($latitude) &&
+            is_numeric($longitude) &&
+            is_finite((float)$latitude) &&
+            is_finite((float)$longitude) &&
+            (float)$latitude >= -90 &&
+            (float)$latitude <= 90 &&
+            (float)$longitude >= -180 &&
+            (float)$longitude <= 180
+        );
+        if ($hasLocation) {
+            $latitude = (float)$latitude;
+            $longitude = (float)$longitude;
+        }
+
+        $radiusKm = (
+            is_numeric($radiusKm) &&
+            is_finite((float)$radiusKm) &&
+            (float)$radiusKm > 0
+        ) ? (float)$radiusKm : 10;
+
+        /*
+         * =====================================================
+         * 2. FÓRMULA HAVERSINE
+         * =====================================================
+         */
+
+        $haversine = "(6371 * acos(
+        LEAST(1, GREATEST(-1,
+            cos(radians(?)) *
+            cos(radians(b.street_lat)) *
+            cos(radians(b.street_lng) - radians(?)) +
+            sin(radians(?)) *
+            sin(radians(b.street_lat))
+        ))
+    ))";
+
+        /*
+         * =====================================================
+         * 3. COLUMNAS EXISTENTES
+         * =====================================================
+         */
+
+        $select = [
+            'b.id',
+            'b.title',
+            'b.description',
+            'b.source',
+            'b.business_name',
+            'b.email',
+            'b.phone_value',
+            'b.page_url',
+            'b.street_1 as business_street_1',
+            'b.street_2 as business_street_2',
+            'b.street_1',
+            'b.street_2',
+            'b.street_lat as business_street_lat',
+            'b.street_lng as business_street_lng',
+            'b.street_lng',
+            'b.street_lat',
+            'b.status',
+            'b.qualification',
+            'b.business_subcategories_id',
+            'bs.name as subcategory_name',
+            'epf.value as fiscal_position',
+            'bg.id as gamification_config_id',
+            'bg.gamification_id',
+            'bg.allow_exchange',
+            'bg.allow_exchange_business',
+            'bg.state as gamification_state',
+        ];
+
+        /*
+         * =====================================================
+         * 4. CONSULTA BASE
+         * =====================================================
+         */
+
+        $query = DB::table('business as b')
+            ->leftJoin(
+                'entity_position_fiscal as epf',
+                'epf.id',
+                '=',
+                'b.entity_position_fiscal_id'
+            )
+            ->leftJoin(
+                'business_subcategories as bs',
+                'bs.id',
+                '=',
+                'b.business_subcategories_id'
+            )
+            ->leftJoin(
+                'business_by_gamification as bg',
+                function ($join) {
+                    $join->on('bg.business_id', '=', 'b.id')
+                        ->where('bg.state', '=', 'ACTIVE');
+                }
+            )
+            ->select($select)
+            ->where('b.status', 'ACTIVE');
+
+
+        if ($hasLocation) {
+
+            // Comportamiento original:
+            // calcular distancia y filtrar por radio.
+
+            $query
+                ->selectRaw(
+                    "$haversine as distance",
+                    [$latitude, $longitude, $latitude]
+                )
+                ->whereNotNull('b.street_lat')
+                ->whereNotNull('b.street_lng')
+                ->whereRaw(
+                    "$haversine <= ?",
+                    [
+                        $latitude,
+                        $longitude,
+                        $latitude,
+                        $radiusKm
+                    ]
+                )
+                ->orderBy('distance', 'asc');
+
+        } else {
+            $query
+                ->selectRaw('NULL as distance')
+                ->orderBy('b.business_name', 'asc');
+        }
+
+        /*
+         * =====================================================
+         * 6. NORMALIZAR FILTROS EXISTENTES
+         * =====================================================
+         */
+
+        $onlyWithRedeemableRewards =
+            $this->normalizeBool($onlyWithRedeemableRewards);
+
+        $onlyWithGamesActive =
+            $this->normalizeBool($onlyWithGamesActive);
+
+        $onlyAlliedCompanies =
+            $this->normalizeBool($onlyAlliedCompanies);
+        if ($searchQuery !== '') {
+            $query->when(
+                $searchQuery ,
+                function ($q) use ($searchQuery) {
+
+                    $q->where(function ($sub) use ($searchQuery) {
+
+                        $sub->where(
+                            'b.business_name',
+                            'LIKE',
+                            "%{$searchQuery}%"
+                        )
+                            ->orWhere(
+                                'b.title',
+                                'LIKE',
+                                "%{$searchQuery}%"
+                            )
+                            ->orWhere(
+                                'b.description',
+                                'LIKE',
+                                "%{$searchQuery}%"
+                            );
+                    });
+                }
+            );
+        }
+
+        /*
+         * =====================================================
+         * 8. FILTROS DE GAMIFICACIÓN
+         * =====================================================
+         */
+
+        if ($onlyWithRedeemableRewards) {
+            $query->where('bg.allow_exchange', 1);
+        }
+
+        if ($onlyAlliedCompanies) {
+            $query->where('bg.allow_exchange_business', 1);
+        }
+
+        if ($onlyWithGamesActive) {
+            $query->whereNotNull('bg.gamification_id');
+        }
+
+        /*
+         * =====================================================
+         * 9. FILTRO POR SUBCATEGORÍAS
+         * =====================================================
+         */
+        if (!empty($subcategoryIds)) {
+
+            if (is_string($subcategoryIds)) {
+
+                $subcategoryIds = array_filter(
+                    array_map(
+                        'intval',
+                        explode(',', $subcategoryIds)
+                    ),
+                    fn($id) => $id > 0
+                );
+            }
+
+            if (is_array($subcategoryIds)) {
+
+                $subcategoryIds = array_filter(
+                    array_map('intval', $subcategoryIds),
+                    fn($id) => $id > 0
+                );
+            }
+
+            if (!empty($subcategoryIds)) {
+
+                $query->whereIn(
+                    'b.business_subcategories_id',
+                    $subcategoryIds
+                );
+            }
+        }
+
+        /*
+         * =====================================================
+         * 10. EJECUTAR CONSULTA
+         * =====================================================
+         */
+
+        $results = $query->get();
+
+        /*
+         * =====================================================
+         * 11. PROCESAR INFORMACIÓN DE CADA NEGOCIO
+         * =====================================================
+         */
+        $allowDataBusiness = false;
+        foreach ($results as $business) {
+
+            // Compatible con el funcionamiento anterior.
+            // Si no hay ubicación, no inventar distancia.
+            $business->is_route = true;
+
+            $business->distance_km = $business->distance !== null
+                ? round((float)$business->distance, 2) . " km"
+                : null;
+
+            $source = $this->getUploadUrl($business->source);
+
+            $business->source = $source;
+
+            $business_id = $business->id;
+            $socialNetworksData = [];
+            $schedules = [];
+            if ($allowDataBusiness) {
+                $weekVisit = $this->getCountersBusiness([
+                    'filters' => [
+                        'business_id' => $business_id,
+                        'isWeek' => true,
+                    ]
+                ]);
+
+                $reputationData =
+                    $this->getReputationLogForBusiness($business_id);
+
+                $reputationCustomer =
+                    $this->getReputationLogForClient(1);
+
+                $socialFollowDataCustomer =
+                    $this->getSocialFollowLogForClient(1);
+
+                $getRatingSummaryForClientData =
+                    $this->getRatingSummaryForClient(1);
+
+                $getRatingSummaryForBusiness =
+                    $this->getRatingSummaryForBusiness($business_id);
+
+
+                $reputationScore =
+                    $reputationData["summary"]["total_reputation"];
+
+                $totalTrophies = 0;
+                $totalVisits = 0;
+                $positiveClients = 0;
+
+                $averageStars =
+                    $getRatingSummaryForBusiness["average_stars"];
+
+                $communityScore = 0;
+
+                $totalEntradaYapitas = 0;
+                $totalSalidaYapitas = 0;
+                $balance_available_bee = 0;
+
+                $totalEntradaYapitasPremium = 0;
+                $totalSalidaYapitasPremium = 0;
+                $balance_available_queen = 0;
+
+                $summary = new GamificationSummary(
+                    new Yapitas(
+                        $totalEntradaYapitas,
+                        $totalSalidaYapitas,
+                        $balance_available_bee
+                    ),
+
+                    new Yapitas(
+                        $totalEntradaYapitasPremium,
+                        $totalSalidaYapitasPremium,
+                        $balance_available_queen
+                    ),
+
+                    new Reputation($reputationScore),
+
+                    new Trophies($totalTrophies),
+
+                    new Visits($totalVisits),
+
+                    new Rating(
+                        $positiveClients,
+                        $averageStars,
+                        $communityScore
+                    )
+                );
+
+
+                $business->summary = $summary;
+
+                $business->schedules = $schedules;
+
+                $business->reputationData = $reputationData;
+
+                $business->reputationDataCustomer =
+                    $reputationCustomer;
+
+                $business->socialFollowDataCustomer =
+                    $socialFollowDataCustomer;
+
+                $business->getRatingSummaryForClientData =
+                    $getRatingSummaryForClientData;
+
+                $business->getRatingSummaryForBusiness =
+                    $getRatingSummaryForBusiness;
+
+                $socialNetworksData = $this->getSocialNetwork([
+                    "filters" => [
+                        "business_id" => $business_id
+                    ]
+                ]);
+            }
+
+            $schedules = $this->getShedulingByBusinessData([
+                'business_id' => $business_id,
+            ]);
+            $business->schedules=$schedules;
+            $business->socialNetworksData =
+                $socialNetworksData;
+        }
+
+        /*
+         * =====================================================
+         * 16. RESPUESTA ORIGINAL
+         * =====================================================
+         */
+
+        return $results->toArray();
     }
 
     public function searchNearbyBusinesses(
@@ -767,7 +1143,7 @@ class BusinessRepository
             $query->where(
                 'mz.id',
                 '=',
-                (int) $type
+                (int)$type
             );
 
         }
@@ -917,13 +1293,13 @@ class BusinessRepository
 
             // Compatible con el funcionamiento anterior.
             // Si no hay ubicación, no inventar distancia.
-            $business->is_route=true;
+            $business->is_route = true;
 
             $business->distance_km = $business->distance !== null
                 ? round((float)$business->distance, 2) . " km"
                 : null;
 
-            $source=$this->getUploadUrl($business->source);
+            $source = $this->getUploadUrl($business->source);
 
             $business->source = $source;
 
@@ -999,10 +1375,6 @@ class BusinessRepository
                         $communityScore
                     )
                 );
-
-
-
-
 
 
                 /*
