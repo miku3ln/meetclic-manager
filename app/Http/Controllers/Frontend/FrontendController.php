@@ -147,15 +147,17 @@ class FrontendController extends FrontendBaseController
             $endDate = $now->format('Y-m-d H:i:s');
 
 // GET TRACKING DATA
-            $dataAllTracking = $trackingSessions->getDataAllTracking([
+            $dataAllTracking = $trackingSessions->getDataAllTrackingUnique([
                 'startDate' => $startDate,
                 'endDate' => $endDate,
                 'business_id' => $id,
-                "actionName"=>"shop"
+                "actionName"=>["shop","shop-business"]
             ]);
-            $totalVisits = $this->mapTrackingTotalCount($dataAllTracking);
+            $totalVisits = $this->mapTrackingTotalCountUnique($dataAllTracking);
             $paramsSend["dataManagerPage"]["dataBusinessInformation"]["statistics"] = [
                 "weekly_visits"=>$totalVisits,
+                "data"=>$dataAllTracking,
+
                 "satisfied_customers"=>0,
                 "prizes_won"=>0,
                 'server_now' => Carbon::now()->toDateTimeString(),
@@ -169,6 +171,13 @@ class FrontendController extends FrontendBaseController
     public function mapTrackingTotalCount(array $data): int
     {
         return (int) collect($data)->sum('count');
+    }
+    /**
+     * Count unique visitors returned by getDataAllTracking().
+     */
+    public function mapTrackingTotalCountUnique(array $data): int
+    {
+        return count($data);
     }
     public function aboutUs($language = 'es')
     {

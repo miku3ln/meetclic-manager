@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Exception;
 use Illuminate\Support\Facades\DB;
 use Auth;
 
@@ -138,7 +139,6 @@ $this->table.user_id,$this->table.is_guess";
         $result = array();
         $attributesPost = $params["attributesPost"];
         $errors = array();
-        DB::beginTransaction();
         try {
             $modelName = 'CounterByLogUserToBusiness';
             $model = new CounterByLogUserToBusiness();
@@ -160,12 +160,7 @@ $this->table.user_id,$this->table.is_guess";
                 $msj = "Problemas al guardar  CounterByLogUserToBusiness.";
                 $errors = $validateResult["errors"];
             }
-            if (!$success) {
-                DB::rollBack();
 
-            } else {
-                DB::commit();
-            }
             $result = [
                 "errors" => $errors,
                 "msj" => $msj,

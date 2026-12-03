@@ -24,6 +24,8 @@ class TrackingEvents extends ModelManager
         'url',
         'section',
         'created_at',
+        'placement_code',
+
     ];
 
     protected $attributesData = [
@@ -36,6 +38,7 @@ class TrackingEvents extends ModelManager
         ['column' => 'url', 'type' => 'string', 'defaultValue' => null, 'required' => 'false'],
         ['column' => 'section', 'type' => 'string', 'defaultValue' => 'default', 'required' => 'false'],
         ['column' => 'created_at', 'type' => 'datetime', 'defaultValue' => null, 'required' => 'false'],
+        ['column' => 'placement_code',             'type' => 'string','defaultValue' => "none",            'required' => 'false'],
     ];
 
     protected $field_main = 'id';

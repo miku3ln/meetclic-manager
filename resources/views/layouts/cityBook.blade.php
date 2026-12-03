@@ -172,8 +172,8 @@
             /* Móviles normales (iPhone, Samsung S) */
             /* header MENU*/
             .show-reg-form--login {
-                top: 66px !important;
-                margin-right: -13% !important;
+                top: 63px;
+                margin-left: 121px;
             }
 
             .nav-button-wrap--menu-mobiles {
@@ -1073,7 +1073,8 @@
      ?>
         @media screen and (min-width: 300px) and (max-width: 600px) {
             .show-reg-form--login {
-
+                top: 63px;
+                margin-left: 121px;
                 margin-right: <?php echo $cssLabelSing ?> !important;
             }
 

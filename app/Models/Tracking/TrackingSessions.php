@@ -29,6 +29,10 @@ class TrackingSessions extends ModelManager
         'latitude',
         'longitude',
         'created_at',
+        'language_code',
+
+
+
     ];
 
     protected $attributesData = [
@@ -48,6 +52,9 @@ class TrackingSessions extends ModelManager
         ['column' => 'latitude',               'type' => 'decimal', 'defaultValue' => null,            'required' => 'false'],
         ['column' => 'longitude',              'type' => 'decimal', 'defaultValue' => null,            'required' => 'false'],
         ['column' => 'created_at',             'type' => 'datetime','defaultValue' => null,            'required' => 'false'],
+        ['column' => 'language_code',             'type' => 'string','defaultValue' => "es",            'required' => 'true'],
+
+
     ];
 
     protected $field_main = 'id';
@@ -56,6 +63,7 @@ class TrackingSessions extends ModelManager
     {
         return [
             'token'       => 'required|string|max:250',
+            'language_code'       => 'required|string',
             'business_id' => 'required|integer',
             'source_id'   => 'required|integer|exists:tracking_sources,id',
             'is_guest'    => 'required|boolean',
@@ -146,10 +154,10 @@ class TrackingSessions extends ModelManager
         $startDate = $params["startDate"];
         $endDate = $params["endDate"];
         $business_id = isset($params["business_id"]) ? $params["business_id"] : null;
-        $actionName = isset($params["actionName"]) ? $params["actionName"] : null;
+        $actionNames = $params["actionNames"] ?? [];
 
-        $selectString = "ts.id ts_id,ts.token,ts.user_id,ts.business_id,ts.is_guest ,ts.source_id,ts.referer_url,ts.campaign_code,ts.device_agent,ts.ip_address,ts.country,ts.region,ts.city,ts.latitude,ts.longitude,ts.created_at,DATE_FORMAT(ts.created_at, '%d/%m/%Y %H:%i:%s') as createdAtFormatted";
-        $selectString .= ",te.click_type_id ,te.action_name,te.manager_click_type,te.url,te.section,te.count";
+        $selectString = "ts.language_code,ts.id ts_id,ts.token,ts.user_id,ts.business_id,ts.is_guest ,ts.source_id,ts.referer_url,ts.campaign_code,ts.device_agent,ts.ip_address,ts.country,ts.region,ts.city,ts.latitude,ts.longitude,ts.created_at,DATE_FORMAT(ts.created_at, '%d/%m/%Y %H:%i:%s') as createdAtFormatted";
+        $selectString .= ",te.click_type_id ,te.action_name,te.manager_click_type,te.url,te.section,te.count,te.placement_code";
         $selectString .= ",b.title as companyName,b.business_subcategories_id";
         $selectString .= ",tct.uid tct_uid,tct.code tct_code";
         $selectString .= ",tbs.uid tbs_uid,tbs.code tbs_code";
@@ -168,11 +176,218 @@ class TrackingSessions extends ModelManager
             $query->where('ts.business_id', '=', $business_id);
 
         }
-        if ($actionName !== null) {
-            $query->where('te.action_name', '=', $actionName);
+        if (count($actionNames)>0) {
+            $query->whereIn('te.action_name', $actionNames);
 
         }
         return $query->get()
             ->toArray();
     }
+
+    /**
+     * GET UNIQUE BUSINESS VISITORS
+     *
+     * Returns one record per unique visitor and business,
+     * considering the selected actions and date range.
+     *
+     * Identification:
+     * - Authenticated visitors: user_id
+     * - Guest visitors: token
+     *
+     * Language, source, campaign and placement_code
+     * do not create additional unique visitors.
+     *
+     * For visitors without a valid identifier,
+     * the session ID is used as a fallback.
+     *
+     * The first recorded interaction is preserved.
+     */
+    public function getDataAllTrackingUnique($params)
+    {
+        // ==========================================
+        // 1. PARAMETERS
+        // ==========================================
+
+        $startDate = $params['startDate'];
+        $endDate = $params['endDate'];
+
+        $business_id = $params['business_id'] ?? null;
+        $actionNames = $params['actionNames'] ?? [];
+
+        // ==========================================
+        // 2. SELECT
+        // ==========================================
+
+        $selectString = "
+        ts.language_code,
+        ts.id AS ts_id,
+        ts.token,
+        ts.user_id,
+        ts.business_id,
+        ts.is_guest,
+        ts.source_id,
+        ts.referer_url,
+        ts.campaign_code,
+        ts.device_agent,
+        ts.ip_address,
+        ts.country,
+        ts.region,
+        ts.city,
+        ts.latitude,
+        ts.longitude,
+        ts.created_at,
+        DATE_FORMAT(
+            ts.created_at,
+            '%d/%m/%Y %H:%i:%s'
+        ) AS createdAtFormatted
+    ";
+
+        $selectString .= "
+        ,te.id AS event_id
+        ,te.created_at AS event_created_at
+        ,te.click_type_id
+        ,te.action_name
+        ,te.manager_click_type
+        ,te.url
+        ,te.section
+        ,te.count
+        ,te.placement_code
+    ";
+
+        $selectString .= "
+        ,b.title AS companyName
+        ,b.business_subcategories_id
+    ";
+
+        $selectString .= "
+        ,tct.uid AS tct_uid
+        ,tct.code AS tct_code
+    ";
+
+        $selectString .= "
+        ,tbs.uid AS tbs_uid
+        ,tbs.code AS tbs_code
+    ";
+
+        // ==========================================
+        // 3. BASE QUERY
+        // ==========================================
+
+        $query = DB::table('tracking_sessions as ts')
+            ->join(
+                'tracking_events as te',
+                'ts.id',
+                '=',
+                'te.session_id'
+            )
+            ->join(
+                'business as b',
+                'ts.business_id',
+                '=',
+                'b.id'
+            )
+            ->join(
+                'business_subcategories as bs',
+                'b.business_subcategories_id',
+                '=',
+                'bs.id'
+            )
+            ->join(
+                'tracking_sources as tbs',
+                'ts.source_id',
+                '=',
+                'tbs.id'
+            )
+            ->join(
+                'tracking_click_types as tct',
+                'te.click_type_id',
+                '=',
+                'tct.id'
+            )
+            ->select(DB::raw($selectString))
+            ->whereBetween(
+                'te.created_at',
+                [$startDate, $endDate]
+            );
+
+        // ==========================================
+        // 4. BUSINESS FILTER
+        // ==========================================
+
+        if ($business_id !== null) {
+
+            $query->where(
+                'ts.business_id',
+                '=',
+                $business_id
+            );
+        }
+
+        // ==========================================
+        // 5. ACTION FILTER
+        // ==========================================
+
+        if (count($actionNames) > 0) {
+
+            $query->whereIn(
+                'te.action_name',
+                $actionNames
+            );
+        }
+
+        // ==========================================
+        // 6. GET EVENTS IN CHRONOLOGICAL ORDER
+        // ==========================================
+
+        $tracking = $query
+            ->orderBy('te.created_at', 'asc')
+            ->orderBy('te.id', 'asc')
+            ->get();
+
+        // ==========================================
+        // 7. UNIQUE VISITORS
+        // ==========================================
+
+        $uniqueTracking = $tracking->unique(
+            function ($item) {
+
+                $businessId = (int) $item->business_id;
+
+                $isGuest = (int) $item->is_guest === 1;
+
+                if (!$isGuest && (int) $item->user_id > 0) {
+
+                    return $businessId
+                        . ':user:'
+                        . (int) $item->user_id;
+                }
+
+                $token = trim(
+                    (string) ($item->token ?? '')
+                );
+
+                if ($token !== '') {
+
+                    return $businessId
+                        . ':guest:'
+                        . $token;
+                }
+
+                // Unknown identity:
+                // Avoid merging unrelated visitors.
+                return $businessId
+                    . ':session:'
+                    . $item->ts_id;
+            }
+        );
+
+        // ==========================================
+        // 8. RETURN
+        // ==========================================
+
+        return $uniqueTracking
+            ->values()
+            ->toArray();
+    }
+
 }
