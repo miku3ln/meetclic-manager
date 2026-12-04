@@ -386,33 +386,36 @@ class BusinessAppService
 
         $businessesMap = collect($businesses)
             ->keyBy('id');
-        foreach ($businessesPromotions as $promotionBusiness) {
+       if(false){
+           foreach ($businessesPromotions as $promotionBusiness) {
 
-            $businessId = $promotionBusiness->id;
+               $businessId = $promotionBusiness->id;
 
-            if ($businessesMap->has($businessId)) {
+               if ($businessesMap->has($businessId)) {
 
-                $business = $businessesMap->get($businessId);
+                   $business = $businessesMap->get($businessId);
 
-                $business->promotions =
-                    $promotionBusiness->promotions ?? [];
+                   $business->promotions =
+                       $promotionBusiness->promotions ?? [];
 
-                $businessesMap->put(
-                    $businessId,
-                    $business
-                );
+                   $businessesMap->put(
+                       $businessId,
+                       $business
+                   );
 
-            } else {
+               } else {
 
-                $promotionBusiness->promotions =
-                    $promotionBusiness->promotions ?? [];
+                   $promotionBusiness->promotions =
+                       $promotionBusiness->promotions ?? [];
 
-                $businessesMap->put(
-                    $businessId,
-                    $promotionBusiness
-                );
-            }
-        }
+                   $businessesMap->put(
+                       $businessId,
+                       $promotionBusiness
+                   );
+               }
+           }
+       }
+
 
         // ==========================================
         // 2.5 NORMALIZAR PROMOCIONES

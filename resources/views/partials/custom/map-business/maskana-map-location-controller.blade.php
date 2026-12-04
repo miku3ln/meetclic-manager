@@ -628,6 +628,71 @@
             );
 
         }
+        // ==========================================
+// CREAR / ACTUALIZAR PRECISIÓN GPS
+// ==========================================
+
+        updateAccuracyCircle(latlng, accuracy) {
+
+            if (!this.map) return;
+
+            const radius = Number(accuracy);
+
+            const isValidAccuracy =
+                accuracy !== null &&
+                accuracy !== undefined &&
+                String(accuracy).trim() !== '' &&
+                Number.isFinite(radius) &&
+                radius >= 0;
+
+            // ==========================================
+            // ELIMINAR SI NO EXISTE PRECISIÓN VÁLIDA
+            // ==========================================
+
+            if (!isValidAccuracy) {
+
+                if (this.accuracyCircle) {
+
+                    this.accuracyCircle.remove();
+                    this.accuracyCircle = null;
+
+                }
+
+                return;
+            }
+
+            // ==========================================
+            // CREAR CÍRCULO DE PRECISIÓN
+            // ==========================================
+
+            if (!this.accuracyCircle) {
+
+                this.accuracyCircle = L.circle(latlng, {
+
+                    radius: radius,
+
+                    color: '#f97316',
+                    weight: 1,
+                    opacity: 0.65,
+
+                    fillColor: '#f97316',
+                    fillOpacity: 0.08,
+
+                    interactive: false
+
+                }).addTo(this.map);
+
+            } else {
+
+                // ======================================
+                // ACTUALIZAR CENTRO Y RADIO
+                // ======================================
+
+                this.accuracyCircle.setLatLng(latlng);
+                this.accuracyCircle.setRadius(radius);
+
+            }
+        }
         updateMarkerPopup() {
 
             if (!this.marker) return;

@@ -1155,30 +1155,7 @@
         background: #1c6045;
     }
 
-    /* ==========================================
-       MENSAJES Y LOADING
-    ========================================== */
 
-    .manager-map__message {
-        position: absolute;
-        top: 33%;
-        left: 50%;
-
-        transform: translateX(-50%);
-
-        z-index: 700;
-        max-width: min(500px, calc(100% - 32px));
-    }
-
-    .manager-map__loading {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-
-        transform: translate(-50%, -50%);
-
-        z-index: 1100;
-    }
 
     @media (max-width: 767px) {
         .header-user-menu {

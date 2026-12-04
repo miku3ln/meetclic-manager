@@ -1,17 +1,139 @@
 <script>
 
-
     class BusinessMapHtmlUtil {
 
+        static translations = {
+
+            shop: {
+                title: @json(__('maskana-business-shop-title')),
+                description: @json(__('maskana-business-shop-description')),
+                button: @json(__('maskana-business-shop-button')),
+                aria: @json(__('maskana-business-shop-aria'))
+            },
+
+            days: {
+                monday: @json(__('maskana-business-day-monday')),
+                tuesday: @json(__('maskana-business-day-tuesday')),
+                wednesday: @json(__('maskana-business-day-wednesday')),
+                thursday: @json(__('maskana-business-day-thursday')),
+                friday: @json(__('maskana-business-day-friday')),
+                saturday: @json(__('maskana-business-day-saturday')),
+                sunday: @json(__('maskana-business-day-sunday'))
+            },
+
+            schedule: {
+                empty: @json(__('maskana-business-schedule-empty')),
+                noInformation: @json(__('maskana-business-schedule-no-information')),
+                unspecified: @json(__('maskana-business-schedule-unspecified')),
+                title: @json(__('maskana-business-schedule-title'))
+            },
+
+            business: {
+                nameDefault: @json(__('maskana-business-name-default')),
+                detailEmpty: @json(__('maskana-business-detail-empty'))
+            },
+
+            group: {
+                empty: @json(__('maskana-business-group-empty')),
+                title: @json(__('maskana-business-group-title')),
+                foundSingle: @json(__('maskana-business-group-found-single')),
+                foundMultiple: @json(__('maskana-business-group-found-multiple'))
+            },
+
+            rating: {
+                empty: @json(__('maskana-business-rating-empty')),
+                single: @json(__('maskana-business-rating-single')),
+                multiple: @json(__('maskana-business-rating-multiple'))
+            },
+
+            address: {
+                empty: @json(__('maskana-business-address-empty')),
+                and: @json(__('maskana-business-address-and')),
+                title: @json(__('maskana-business-address-title')),
+                map: @json(__('maskana-business-address-map'))
+            },
+
+            promotion: {
+                default: @json(__('maskana-business-promotion-default')),
+                active: @json(__('maskana-business-promotion-active')),
+                inactive: @json(__('maskana-business-promotion-inactive')),
+                view: @json(__('maskana-business-promotion-view')),
+                detail: @json(__('maskana-business-promotion-detail')),
+                close: @json(__('maskana-business-promotion-close')),
+                title: @json(__('maskana-business-promotion-title')),
+                description: @json(__('maskana-business-promotion-description'))
+            },
+
+            description: {
+                empty: @json(__('maskana-business-description-empty')),
+                title: @json(__('maskana-business-description-title'))
+            },
+
+            route: {
+                title: @json(__('maskana-business-route-title')),
+                description: @json(__('maskana-business-route-description'))
+            },
+
+            contact: {
+                title: @json(__('maskana-business-contact-title')),
+                phone: @json(__('maskana-business-contact-phone')),
+                email: @json(__('maskana-business-contact-email')),
+                website: @json(__('maskana-business-contact-website'))
+            },
+
+            tabs: {
+                title: @json(__('maskana-business-tabs-title')),
+                information: @json(__('maskana-business-tab-information')),
+                promotions: @json(__('maskana-business-tab-promotions')),
+                advertisements: @json(__('maskana-business-tab-advertisements')),
+                schedules: @json(__('maskana-business-tab-schedules'))
+            },
+
+            socialNetworks: @json(__('maskana-business-social-networks')),
+
+            community: {
+                title: @json(__('maskana-business-community-title')),
+                visits: @json(__('maskana-business-community-visits')),
+                trophies: @json(__('maskana-business-community-trophies'))
+            },
+
+            advertisement: {
+                title: @json(__('maskana-business-advertisement-title')),
+                description: @json(__('maskana-business-advertisement-description'))
+            }
+
+        };
+
+        static locale = @json(app()->getLocale());
+
+        static translate(template, params = {}) {
+
+            return String(template ?? '').replace(
+                /\{(\w+)\}/g,
+                (match, key) => {
+
+                    return Object.prototype.hasOwnProperty.call(params, key)
+                        ? String(params[key] ?? '')
+                        : match;
+
+                }
+            );
+
+        }
         static renderDetailShop(data) {
             const businessId = Number(data.business?.id);
-
+            const translations = this.translations.shop;
             if (!Number.isSafeInteger(businessId) || businessId <= 0) {
                 return '';
             }
 
             const shopUrl ="{{route('shop-business', app()->getLocale())}}"+ `/${businessId}`;
-
+            const ariaLabel = this.translate(
+                translations.aria,
+                {
+                    business: data.name
+                }
+            );
             return `
         <section class="business-detail__shop">
 
@@ -24,12 +146,12 @@
                 <div class="business-detail__shop-content">
 
                     <h3 class="business-detail__shop-title">
-                        Descubre lo que tenemos para ti
+                      ${escapeHtml(translations.title)}
                     </h3>
 
                     <p class="business-detail__shop-description">
-                        Explora productos, servicios y promociones
-                        disponibles en nuestra tienda digital.
+                                     ${escapeHtml(translations.description)}
+
                     </p>
 
                 </div>
@@ -40,11 +162,11 @@
 target="_blank"
                 href="${shopUrl}"
                 class="business-detail__shop-button"
-                aria-label="Ir a la tienda de ${escapeHtml(data.name)}"
+                aria-label="${escapeHtml(ariaLabel)}"
             >
                 <i class="bi bi-cart3" aria-hidden="true"></i>
 
-                <span>Ir a la tienda</span>
+                <span>${escapeHtml(translations.button)}</span>
 
                 <i class="bi bi-arrow-right" aria-hidden="true"></i>
             </a>
@@ -475,15 +597,40 @@ target="_blank"
                 .join(';');
         }
         static renderSchedules(schedules = []) {
+
+            const translations = this.translations;
+
             const weekdays = [
-                'Lunes',
-                'Martes',
-                'Miércoles',
-                'Jueves',
-                'Viernes',
-                'Sábado',
-                'Domingo'
+                {
+                    value: 'Lunes',
+                    label: translations.days.monday
+                },
+                {
+                    value: 'Martes',
+                    label: translations.days.tuesday
+                },
+                {
+                    value: 'Miércoles',
+                    label: translations.days.wednesday
+                },
+                {
+                    value: 'Jueves',
+                    label: translations.days.thursday
+                },
+                {
+                    value: 'Viernes',
+                    label: translations.days.friday
+                },
+                {
+                    value: 'Sábado',
+                    label: translations.days.saturday
+                },
+                {
+                    value: 'Domingo',
+                    label: translations.days.sunday
+                }
             ];
+
             const normalizeDay = value =>
                 String(value || '')
                     .normalize('NFD')
@@ -491,6 +638,7 @@ target="_blank"
                     .toLowerCase();
 
             const formatTime = value => {
+
                 const time = typeof value === 'object'
                     ? value?.modelBreakdown
                     : value;
@@ -499,14 +647,17 @@ target="_blank"
                 /^\d{2}:\d{2}/.test(time)
                     ? time.slice(0, 5)
                     : null;
+
             };
 
             if (!Array.isArray(schedules) || !schedules.length) {
+
                 return `
             <p class="business-detail__empty">
-                Horarios no registrados.
+                ${escapeHtml(translations.schedule.empty)}
             </p>
         `;
+
             }
 
             const byDay = new Map(
@@ -521,22 +672,26 @@ target="_blank"
 
             ${weekdays.map(day => {
 
-                const schedule = byDay.get(
-                    normalizeDay(day)
-                );
+                const schedule =
+                    byDay.get(normalizeDay(day.value)) ||
+                    byDay.get(normalizeDay(day.label));
 
                 if (!schedule) {
+
                     return `
                         <div class="business-detail__schedule">
+
                             <span class="business-detail__schedule-day">
-                                ${day}
+                                ${escapeHtml(day.label)}
                             </span>
 
                             <span class="business-detail__schedule-time business-detail__schedule-time--empty">
-                                Sin información
+                                ${escapeHtml(translations.schedule.noInformation)}
                             </span>
+
                         </div>
                     `;
+
                 }
 
                 const periods = Array.isArray(
@@ -559,18 +714,19 @@ target="_blank"
                         return from && to
                             ? `${from} – ${to}`
                             : null;
+
                     })
                     .filter(Boolean);
 
                 const label = ranges.length
                     ? ranges.join(' / ')
-                    : 'Horario no especificado';
+                    : translations.schedule.unspecified;
 
                 return `
                     <div class="business-detail__schedule">
 
                         <span class="business-detail__schedule-day">
-                            ${day}
+                            ${escapeHtml(day.label)}
                         </span>
 
                         <span class="business-detail__schedule-time ${!ranges.length ? 'business-detail__schedule-time--empty' : ''}">
@@ -584,6 +740,7 @@ target="_blank"
 
         </div>
     `;
+
         }
 
 
@@ -592,7 +749,7 @@ target="_blank"
             if (!Array.isArray(businesses) || !businesses.length) {
                 return `
             <div class="business-group__empty">
-                No hay ` + MaskanaTranslations['frontend.maskana.filter.businesses'] + `disponibles.
+                ${escapeHtml(this.translations.group.empty)}
             </div>
         `;
             }
@@ -610,21 +767,13 @@ target="_blank"
                 const name =
                     business.business_name ||
                     business.title ||
-                    'Empresa';
+                    this.translations.business.nameDefault;
 
                 const category =
                     business.subcategory_name ||
-                    'Empresa';
+                    this.translations.business.nameDefault;
 
-                const address = [
-                    business.street_1,
-                    business.street_2
-                ]
-                    .filter(value =>
-                        value &&
-                        value !== 'null'
-                    )
-                    .join(' y ');
+                const address = this.formatBusinessAddress(business);
 
                 const rating =
                     business.getRatingSummaryForClientData;
@@ -641,7 +790,7 @@ target="_blank"
                     Number.isFinite(stars) &&
                     totalRatings > 0
                         ? `${stars.toFixed(2)} / 5 (${totalRatings})`
-                        : 'Sin calificaciones';
+                        : this.translations.rating.empty;
 
                 return `
             <button
@@ -689,7 +838,7 @@ target="_blank"
 
                     <p class="business-group__card-address">
                         ${escapeHtml(
-                    address || 'Dirección no registrada'
+                    address || this.translations.address.empty
                 )}
                     </p>
 
@@ -716,15 +865,16 @@ target="_blank"
             <header class="business-group__header">
 
                 <h2 class="business-group__title">
-                    ` + MaskanaTranslations['frontend.maskana.filter.businesses'] + ` en esta ubicación
+                    ${escapeHtml(this.translations.group.title)}
                 </h2>
 
                 <p class="business-group__subtitle">
-                    ${businesses.length}
-                    ${businesses.length === 1
-                ? MaskanaTranslations['frontend.maskana.filter.businesses'] + ' encontrada'
-                : MaskanaTranslations['frontend.maskana.filter.businesses'] + ' encontradas'
-            }
+                    ${escapeHtml(this.translate(
+                businesses.length === 1
+                    ? this.translations.group.foundSingle
+                    : this.translations.group.foundMultiple,
+                {count: businesses.length}
+            ))}
                 </p>
 
             </header>
@@ -738,14 +888,14 @@ target="_blank"
         }
 
         static renderPromotionCard(promotion, index = 0) {
-            const name = promotion.name || 'Promoción';
+            const name = promotion.name || this.translations.promotion.default;
             const description = promotion.description || '';
             const image = safeUrl(promotion.source);
 
             const status = String(promotion.status || '').toUpperCase();
             const isActive = status === 'ACTIVE';
 
-            const statusText = isActive ? 'Vigente' : 'No vigente';
+            const statusText = isActive ? this.translations.promotion.active : this.translations.promotion.inactive;
 
             const formatDate = (value) => {
                 if (!value) return '';
@@ -758,11 +908,21 @@ target="_blank"
                     return '';
                 }
 
-                return date.toLocaleDateString('es-EC', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                });
+                const locale = {
+                    es: 'es-EC',
+                    en: 'en-US',
+                    ki: 'qu-EC',
+                    qu: 'qu-EC'
+                }[this.locale] || 'es-EC';
+
+                return date.toLocaleDateString(
+                    Intl.DateTimeFormat.supportedLocalesOf([locale]).length
+                        ? locale
+                        : 'es-EC', {
+                        day: '2-digit',
+                        month: 'short',
+                        year: 'numeric'
+                    });
             };
 
             const startDate = formatDate(promotion.start_time);
@@ -782,7 +942,7 @@ target="_blank"
                 data-promotion-image="${escapeHtml(image || '')}"
                 data-promotion-name="${escapeHtml(name)}"
                 data-promotion-description="${escapeHtml(description)}"
-                aria-label="Ver promoción ${escapeHtml(name)}"
+                aria-label="${escapeHtml(this.translate(this.translations.promotion.view, {name}))}"
             >
                 <span class="business-detail__promotion-image-wrap">
                     ${image ? `
@@ -817,7 +977,7 @@ target="_blank"
             }"
                     >
                         <i class="bi bi-circle-fill"></i>
-                        ${statusText}
+                        ${escapeHtml(statusText)}
                     </span>
 
                     ${dateText ? `
@@ -844,7 +1004,7 @@ target="_blank"
             if (!business) {
                 return `
         <div class="business-detail__empty">
-            No se encontró información de la empresa.
+            ${escapeHtml(this.translations.business.detailEmpty)}
         </div>
     `;
             }
@@ -895,6 +1055,33 @@ target="_blank"
         /**
          * PREPARACIÓN DE DATOS
          */
+        static formatBusinessAddress(business = {}) {
+
+            const streets = [
+                business.street_1,
+                business.street_2
+            ].filter(value =>
+                value &&
+                value !== 'null'
+            );
+
+            if (streets.length === 0) {
+                return '';
+            }
+
+            if (streets.length === 1) {
+                return streets[0];
+            }
+
+            return this.translate(
+                this.translations.address.and,
+                {
+                    first: streets[0],
+                    second: streets[1]
+                }
+            );
+
+        }
         static buildDetailData(business, options = {}) {
             const isRoute = [true, 1, '1', 'true'].includes(business.is_route);
             const image = safeUrl(business.source)
@@ -902,18 +1089,18 @@ target="_blank"
 
             const name = business.business_name
                 || business.title
-                || 'Empresa';
+                || this.translations.business.nameDefault;
 
-            const category = business.subcategory_name || 'Empresa';
-            const description = business.description || 'Sin descripción disponible.';
+            const category = business.subcategory_name || this.translations.business.nameDefault;
+            const description = business.description || this.translations.description.empty;
 
             const rating = business.getRatingSummaryForClientData;
             const stars = Number(rating?.average_stars);
             const totalRatings = Number(rating?.total_ratings || 0);
 
             const ratingText = Number.isFinite(stars) && totalRatings > 0
-                ? `${stars.toFixed(2)} / 5 (${totalRatings} calificaciones)`
-                : 'Sin calificaciones';
+                ? `${stars.toFixed(2)} / 5 (${this.translate(totalRatings === 1 ? this.translations.rating.single : this.translations.rating.multiple, {count: totalRatings})})`
+                : this.translations.rating.empty;
 
             const phone = String(business.phone_value || '')
                 .replace(/[^+\d]/g, '');
@@ -924,9 +1111,7 @@ target="_blank"
 
             const whatsappNumber = phone.replace(/\D/g, '');
 
-            const address = [business.street_1, business.street_2]
-                .filter(value => value && value !== 'null')
-                .join(' y ');
+            const address = this.formatBusinessAddress(business);
 
             const lat = Number(business.street_lat);
             const lng = Number(business.street_lng);
@@ -1000,8 +1185,8 @@ target="_blank"
             </span>
 
             <span class="business-detail__route-badge-text">
-                <strong>Punto oficial de caramelos</strong>
-                <small>Patrocinador de la ruta</small>
+                <strong>${escapeHtml(this.translations.route.title)}</strong>
+                <small>${escapeHtml(this.translations.route.description)}</small>
             </span>
 
             <i class="bi bi-patch-check-fill business-detail__route-badge-check"></i>
@@ -1098,7 +1283,7 @@ target="_blank"
             return `
         <nav
             class="business-detail__contacts"
-            aria-label="Contactar a la empresa"
+            aria-label="${escapeHtml(this.translations.contact.title)}"
         >
             ${this.renderDetailContactItem(
                 whatsappLink,
@@ -1111,21 +1296,21 @@ target="_blank"
             ${this.renderDetailContactItem(
                 phone ? `tel:${phone}` : '',
                 'bi-telephone-fill',
-                'Llamar',
+                this.translations.contact.phone,
                 'phone'
             )}
 
             ${this.renderDetailContactItem(
                 validEmail ? `mailto:${email}` : '',
                 'bi-envelope',
-                'Email',
+                this.translations.contact.email,
                 'email'
             )}
 
             ${this.renderDetailContactItem(
                 website || '',
                 'bi-globe',
-                'Sitio web',
+                this.translations.contact.website,
                 'website',
                 true
             )}
@@ -1145,9 +1330,9 @@ target="_blank"
                 <i class="bi bi-geo-alt-fill business-detail__location-icon"></i>
 
                 <div class="business-detail__location-text">
-                    <h3>Dirección</h3>
+                    <h3>${escapeHtml(this.translations.address.title)}</h3>
                     <p>
-                        ${escapeHtml(address || 'Dirección no registrada')}
+                        ${escapeHtml(address || this.translations.address.empty)}
                     </p>
                 </div>
             </div>
@@ -1159,7 +1344,7 @@ target="_blank"
                 ${!hasCoordinates ? 'disabled' : ''}
             >
                 <i class="bi bi-map"></i>
-                <span>Ver en el mapa</span>
+                <span>${escapeHtml(this.translations.address.map)}</span>
             </button>
         </section>
     `;
@@ -1178,7 +1363,7 @@ target="_blank"
             aria-selected="${active}"
         >
             <i class="bi ${icon}" aria-hidden="true"></i>
-            <span>${label}</span>
+            <span>${escapeHtml(label)}</span>
         </button>
     `;
         }
@@ -1193,11 +1378,11 @@ target="_blank"
         <nav
             class="business-detail__tabs"
             role="tablist"
-            aria-label="Secciones de la empresa"
+            aria-label="${escapeHtml(this.translations.tabs.title)}"
         >
             ${this.renderDetailTabButton(
                 'information',
-                'Información',
+                this.translations.tabs.information,
                 'bi-file-text',
                 true
             )}
@@ -1205,7 +1390,7 @@ target="_blank"
             ${promotions.length > 0
                 ? this.renderDetailTabButton(
                     'promotions',
-                    'Promociones',
+                    this.translations.tabs.promotions,
                     'bi-tag'
                 )
                 : ''
@@ -1214,7 +1399,7 @@ target="_blank"
             ${advertisements.length > 0
                 ? this.renderDetailTabButton(
                     'advertisements',
-                    'Publicidad',
+                    this.translations.tabs.advertisements,
                     'bi-megaphone'
                 )
                 : ''
@@ -1222,7 +1407,7 @@ target="_blank"
 
             ${this.renderDetailTabButton(
                 'schedules',
-                'Horarios',
+                this.translations.tabs.schedules,
                 'bi-clock'
             )}
         </nav>
@@ -1260,7 +1445,7 @@ target="_blank"
             </div>
 
             <div class="business-detail__card-content">
-                <h3>Descripción</h3>
+                <h3>${escapeHtml(this.translations.description.title)}</h3>
                 <p>${escapeHtml(data.description)}</p>
             </div>
         </section>
@@ -1282,7 +1467,7 @@ target="_blank"
             </div>
 
             <div class="business-detail__card-content">
-                <h3>Redes sociales</h3>
+                <h3>${escapeHtml(this.translations.socialNetworks)}</h3>
 
                 <div class="business-detail__socials">
                     ${socials.map(([socialName, url]) => `
@@ -1312,7 +1497,7 @@ target="_blank"
         <section class="business-detail__community-card">
             <h3 class="business-detail__community-title">
                 <i class="bi bi-people-fill"></i>
-                Comunidad
+                ${escapeHtml(this.translations.community.title)}
             </h3>
 
             <div class="business-detail__community">
@@ -1328,7 +1513,7 @@ target="_blank"
                     <i class="bi bi-eye-fill business-detail__community-icon--eye"></i>
                     <div>
                         <strong>${escapeHtml(visits)}</strong>
-                        <span>Visitas</span>
+                        <span>${escapeHtml(this.translations.community.visits)}</span>
                     </div>
                 </div>
 
@@ -1336,7 +1521,7 @@ target="_blank"
                     <i class="bi bi-trophy-fill business-detail__community-icon--trophy"></i>
                     <div>
                         <strong>${escapeHtml(trophies)}</strong>
-                        <span>Trofeos</span>
+                        <span>${escapeHtml(this.translations.community.trophies)}</span>
                     </div>
                 </div>
             </div>
@@ -1360,8 +1545,8 @@ target="_blank"
             hidden
         >
             <header class="business-detail__panel-header">
-                <h3>Promociones de la empresa</h3>
-                <p>Descuentos y beneficios disponibles</p>
+                <h3>${escapeHtml(this.translations.promotion.title)}</h3>
+                <p>${escapeHtml(this.translations.promotion.description)}</p>
             </header>
 
             <div class="business-detail__promotions">
@@ -1389,8 +1574,8 @@ target="_blank"
             hidden
         >
             <header class="business-detail__panel-header">
-                <h3>Publicidad de la empresa</h3>
-                <p>Novedades, campañas y anuncios</p>
+                <h3>${escapeHtml(this.translations.advertisement.title)}</h3>
+                <p>${escapeHtml(this.translations.advertisement.description)}</p>
             </header>
 
             <div class="business-detail__promotions">
@@ -1419,7 +1604,7 @@ target="_blank"
                 </div>
 
                 <div class="business-detail__card-content">
-                    <h3>Horarios de atención</h3>
+                    <h3>${escapeHtml(this.translations.schedule.title)}</h3>
                     ${this.renderSchedules(data.business.schedules)}
                 </div>
             </section>
@@ -1481,7 +1666,7 @@ target="_blank"
 
                 if (promotionButton) {
                     const image = promotionButton.dataset.promotionImage;
-                    const name = promotionButton.dataset.promotionName || 'Promoción';
+                    const name = promotionButton.dataset.promotionName || this.translations.promotion.default;
                     const description = promotionButton.dataset.promotionDescription || '';
 
                     this.openPromotionViewer({
@@ -1520,7 +1705,7 @@ target="_blank"
             viewer.setAttribute('data-promotion-overlay', '');
             viewer.setAttribute('role', 'dialog');
             viewer.setAttribute('aria-modal', 'true');
-            viewer.setAttribute('aria-label', 'Detalle de promoción');
+            viewer.setAttribute('aria-label', this.translations.promotion.detail);
 
             // Se construyen nodos DOM para no interpretar texto externo como HTML.
             const container = document.createElement('div');
@@ -1530,7 +1715,7 @@ target="_blank"
             closeButton.type = 'button';
             closeButton.className = 'business-detail__viewer-close';
             closeButton.setAttribute('data-promotion-close', '');
-            closeButton.setAttribute('aria-label', 'Cerrar promoción');
+            closeButton.setAttribute('aria-label', this.translations.promotion.close);
 
             const closeIcon = document.createElement('i');
             closeIcon.className = 'bi bi-x-lg';

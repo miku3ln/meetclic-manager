@@ -332,7 +332,7 @@ class FrontendPagesOwnerCmsController extends Controller
 
         $gamificationDataTask = ["success" => false, "type" => 96, "message" => "No existe configuracion para esta url en yapitas"];
 
-
+dd($routeName);
         if (!in_array($routeName, ["participantes","maskana","ourAllies", "authorSingle", "contactUsBee", "traductor", "diccionario", "apuntes", "yachashun", "ricksichishun", "howItWorks", "homeBackLine", "bee", "aboutUsBee", "reviewsTo", "pointsSales", "boardingEmbarkation",
 
 

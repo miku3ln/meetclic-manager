@@ -1,11 +1,264 @@
 <script>
+    class BusinessMapAreaUtil {
+
+        constructor(options = {}) {
+
+            this.config = {
+                paddingMeters: 300,
+                ...options
+            };
+
+            this.bounds = null;
+            this.locations = [];
+            this.outside = false;
+        }
+
+        // ==========================================
+        // CALCULAR ÁREA DE EMPRESAS
+        // ==========================================
+
+        setBusinesses(businesses = []) {
+
+            this.locations = [];
+            this.bounds = null;
+            this.outside = false;
+
+            businesses.forEach(business => {
+
+                if (
+                    business.street_lat == null ||
+                    business.street_lng == null ||
+                    String(business.street_lat).trim() === '' ||
+                    String(business.street_lng).trim() === ''
+                ) {
+                    return;
+                }
+
+                const latitude = Number(business.street_lat);
+                const longitude = Number(business.street_lng);
+
+                if (
+                    !Number.isFinite(latitude) ||
+                    !Number.isFinite(longitude) ||
+                    Math.abs(latitude) > 90 ||
+                    Math.abs(longitude) > 180
+                ) {
+                    return;
+                }
+
+                this.locations.push(
+                    L.latLng(latitude, longitude)
+                );
+
+            });
+
+            if (!this.locations.length) {
+                return this;
+            }
+
+            // ======================================
+            // GENERAR LÍMITES GEOGRÁFICOS
+            // ======================================
+
+            this.bounds = L.latLngBounds(
+                this.locations
+            );
+
+            // ======================================
+            // AGREGAR MARGEN EN METROS
+            // ======================================
+
+            const paddingMeters = Math.max(
+                0,
+                Number(this.config.paddingMeters) || 0
+            );
+
+            if (paddingMeters > 0) {
+
+                this.locations.forEach(location => {
+
+                    this.bounds.extend(
+                        location.toBounds(paddingMeters * 2)
+                    );
+
+                });
+
+            }
+
+            return this;
+        }
+
+        // ==========================================
+        // VALIDAR DISPONIBILIDAD DEL ÁREA
+        // ==========================================
+
+        hasArea() {
+
+            return Boolean(
+                this.bounds &&
+                this.bounds.isValid()
+            );
+        }
+
+        // ==========================================
+        // DISTANCIA A LA EMPRESA MÁS CERCANA
+        // ==========================================
+
+        getNearestDistance(center) {
+
+            if (!this.locations.length) {
+                return null;
+            }
+
+            const position = L.latLng(center);
+
+            let distance = Infinity;
+
+            this.locations.forEach(location => {
+
+                distance = Math.min(
+                    distance,
+                    position.distanceTo(location)
+                );
+
+            });
+
+            return distance;
+        }
+
+        // ==========================================
+        // VALIDAR POSICIÓN DEL MAPA
+        // ==========================================
+
+        validate(center) {
+
+            if (!center || !this.hasArea()) {
+
+                return {
+                    available: false,
+                    inside: null,
+                    outside: null,
+                    changed: false,
+                    exited: false,
+                    entered: false
+                };
+            }
+
+            // CENTRO VISUAL DEL MAPA
+            // NO ES LA UBICACIÓN GPS DEL USUARIO
+
+            const position = L.latLng(center);
+
+            const previousOutside = this.outside;
+
+            // LÍMITES GEOGRÁFICOS DE LAS EMPRESAS
+
+            const north = this.bounds.getNorth();
+            const south = this.bounds.getSouth();
+            const east = this.bounds.getEast();
+            const west = this.bounds.getWest();
+
+            // VALIDAR CADA LÍMITE
+
+            const outsideNorth = position.lat > north;
+            const outsideSouth = position.lat < south;
+            const outsideEast = position.lng > east;
+            const outsideWest = position.lng < west;
+
+            const outside =
+                outsideNorth ||
+                outsideSouth ||
+                outsideEast ||
+                outsideWest;
+
+            const inside = !outside;
+
+            this.outside = outside;
+
+            const nearestDistance =
+                this.getNearestDistance(position);
+
+            return {
+
+                available: true,
+
+                inside,
+                outside,
+
+                changed:
+                    previousOutside !== outside,
+
+                exited:
+                    !previousOutside && outside,
+
+                entered:
+                    previousOutside && inside,
+
+                outsideNorth,
+                outsideSouth,
+                outsideEast,
+                outsideWest,
+
+                center: {
+                    latitude: position.lat,
+                    longitude: position.lng
+                },
+
+                limits: {
+                    north,
+                    south,
+                    east,
+                    west
+                },
+
+                nearestDistanceMeters:
+                    Math.round(nearestDistance),
+
+                nearestDistanceKm:
+                    Number(
+                        (nearestDistance / 1000).toFixed(3)
+                    ),
+
+                totalLocations:
+                this.locations.length,
+
+                bounds: this.bounds
+
+            };
+        }
+
+        // ==========================================
+        // OBTENER LÍMITES
+        // ==========================================
+
+        getBounds() {
+
+            return this.bounds;
+        }
+
+        // ==========================================
+        // LIMPIAR ÁREA
+        // ==========================================
+
+        clear() {
+
+            this.bounds = null;
+            this.locations = [];
+            this.outside = false;
+
+            return this;
+        }
+    }
+
+    window.BusinessMapAreaUtil = BusinessMapAreaUtil;
+
     class YapitaMapEvents {
 
         static emit(eventName, detail = {}) {
 
             document.dispatchEvent(
                 new CustomEvent(eventName, {
-                    detail,   bubbles: true
+                    detail, bubbles: true
                 })
             );
 
@@ -29,7 +282,7 @@
             window.addEventListener(
                 eventName,
                 callback,
-                { once: true }
+                {once: true}
             );
             document.removeEventListener(
                 eventName,
@@ -225,6 +478,9 @@
     var managerBusiness = {
         _data: [], data: []
     };
+    const businessMapArea = new BusinessMapAreaUtil({
+        paddingMeters: 300
+    });
 
     let radiusKmInit = 6;
     let allowLocation = false;
@@ -313,7 +569,7 @@
 
     var businesses = [];
 
-    function initMap(data=[]) {
+    function initMap(data = []) {
 
         if (!businessMapInitialized) {
             mapController.init(data);
@@ -531,12 +787,83 @@
                 }
             );
         });
-
         mapController.on('map:moveend', ({
                                              center,
                                              zoom
                                          }) => {
-            console.log('Mapa movido:', center, zoom);
+
+            const area = businessMapArea.validate(center);
+
+            // ==========================================
+            // EMITIR EVENTO GLOBAL
+            // ==========================================
+
+            YapitaMapEvents.emit(
+                YapitaMapEventTypes.MAP_MOVED,
+                {
+                    center,
+                    zoom,
+                    area
+                }
+            );
+
+            // ==========================================
+            // VALIDAR DISPONIBILIDAD DEL ÁREA
+            // ==========================================
+
+            if (!area.available) return;
+
+            // ==========================================
+            // SI ESTÁ DENTRO, NO CONSULTAR
+            // ==========================================
+
+            if (!area.outside) return;
+
+            // ==========================================
+            // EVITAR CONSULTAS SIMULTÁNEAS
+            // ==========================================
+
+            if (
+                businessRequest &&
+                businessRequest.readyState !== 4
+            ) {
+                return;
+            }
+
+            // ==========================================
+            // OBTENER NUEVO CENTRO DEL MAPA
+            // ==========================================
+
+            const latitude = Number(center.lat);
+            const longitude = Number(center.lng);
+
+            if (
+                !Number.isFinite(latitude) ||
+                !Number.isFinite(longitude)
+            ) {
+                return;
+            }
+
+            // ==========================================
+            // EVITAR CONSULTAR LA MISMA POSICIÓN
+            // ==========================================
+
+            if (
+                businessFilters.latitude === latitude &&
+                businessFilters.longitude === longitude
+            ) {
+                return;
+            }
+
+            // ==========================================
+            // ACTUALIZAR FILTROS Y CONSULTAR EMPRESAS
+            // ==========================================
+
+            updateBusinessFilters({
+                latitude,
+                longitude
+            });
+
         });
     }
 
@@ -602,9 +929,7 @@
             type: 'POST',
             dataType: 'json',
             contentType: 'application/json; charset=utf-8',
-
             data: JSON.stringify(params),
-
             timeout: 30000,
 
             headers: {
@@ -647,17 +972,21 @@
                     'Empresas obtenidas:',
                     businesses
                 );
-
+                initMap([]);
                 clearBusinessMessage();
                 if (businesses.length === 0) {
-                    initMap([]);
+
                     showBusinessMessage(
                         'No se encontraron empresas.',
                         'info'
                     );
 
                 } else {
+// ==========================================
+// CALCULAR ÁREA GEOGRÁFICA
+// ==========================================
 
+                    businessMapArea.setBusinesses(businesses);
 
                     initMap(businesses);
                 }
@@ -1005,10 +1334,59 @@
     /**
      * Mostrar indicador de carga.
      */
-    function setBusinessLoading(isLoading) {
+    /**
+     * Controls the business map loading state,
+     * blocking user interaction while businesses
+     * are being requested and rendered.
+     *
+     * @param {boolean} loading
+     */
+    function setBusinessLoading(loading = false) {
 
-        $('#business-map-loading')
-            .toggleClass('d-none', !isLoading);
+        const isLoading = Boolean(loading);
+
+        const $loading = $('#business-map-loading');
+
+        const $managerMap = $loading.closest('.manager-map');
+
+        const $map = $('#business-map');
+
+        // ==========================================
+        // LOADING OVERLAY
+        // ==========================================
+
+        $loading.toggleClass(
+            'd-none',
+            !isLoading
+        );
+
+        // ==========================================
+        // BEM STATE
+        // ==========================================
+
+        $managerMap.toggleClass(
+            'manager-map--loading',
+            isLoading
+        );
+
+        // ==========================================
+        // ACCESSIBILITY
+        // ==========================================
+
+        $managerMap.attr(
+            'aria-busy',
+            String(isLoading)
+        );
+
+        // ==========================================
+        // BLOCK MAP INTERACTIONS
+        // ==========================================
+
+        $map.prop(
+            'inert',
+            isLoading
+        );
+
     }
 
     /**

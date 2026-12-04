@@ -139,7 +139,7 @@
                     data: [],
                     isEmpty: false,
                     msj: {
-                        empty: '<h1>No existe Datos</h1>',
+                        empty: '<h1>' + @json(__('shop-business-grid-empty')) + '</h1>',
                     }
                 },
                 model: {
@@ -256,67 +256,82 @@
                         },
 
                         translations: {
-                            cartQuantity: 'Cantidad en tu pedido',
 
-                            cartSubtotal: 'Subtotal del producto',
+                            cartQuantity: @json(__('shop-business-cart-quantity')),
 
-                            cartEmpty: 'Agrega unidades con el botón +',
+                            cartSubtotal: @json(__('shop-business-cart-subtotal')),
 
-                            cartAdded: 'Producto agregado a tu pedido',
+                            cartEmpty: @json(__('shop-business-cart-empty')),
 
-                            cartUpdated: 'Cantidad actualizada',
+                            cartAdded: @json(__('shop-business-cart-added')),
 
-                            cartRemoved: 'Producto eliminado del pedido',
+                            cartUpdated: @json(__('shop-business-cart-updated')),
 
-                            cartUnits: 'unidades agregadas',
-                            title: 'Detalle del producto',
-                            close: 'Cerrar',
+                            cartRemoved: @json(__('shop-business-cart-removed')),
 
-                            description: 'Descripción',
-                            noDescription: 'No hay una descripción disponible.',
+                            cartUnits: @json(__('shop-business-cart-added-units')),
 
-                            code: 'Código',
-                            stock: 'Disponibilidad',
+                            title: @json(__('shop-business-product-title')),
 
-                            price: 'Precio',
-                            oldPrice: 'Precio anterior',
-                            unavailablePrice: 'Consultar precio',
+                            close: @json(__('shop-business-product-close')),
 
-                            savings: 'Ahorras',
-                            perUnit: 'por unidad',
+                            description: @json(__('shop-business-product-description')),
 
-                            points: 'Yapitas',
-                            earnPoints: 'Gana',
-                            pointsDescription:
-                                'Por cada unidad comprada y validada.',
+                            noDescription: @json(__('shop-business-product-no-description')),
 
-                            estimatedPoints: 'Yapitas estimadas',
+                            code: @json(__('shop-business-product-code')),
 
-                            promotions: 'Promociones disponibles',
-                            promotionsDescription:
-                                'Descubre las ofertas de este producto',
+                            stock: @json(__('shop-business-product-stock')),
 
-                            favorite: 'Agregar a favoritos',
-                            removeFavorite: 'Quitar de favoritos',
+                            price: @json(__('shop-business-product-price')),
 
-                            share: 'Compartir producto',
+                            oldPrice: @json(__('shop-business-product-old-price')),
 
-                            soldBy: 'Vendido por',
+                            unavailablePrice: @json(__('shop-business-product-unavailable-price')),
 
-                            quantity: 'Cantidad',
-                            increase: 'Aumentar cantidad',
-                            decrease: 'Disminuir cantidad',
+                            savings: @json(__('shop-business-product-savings')),
 
-                            add: 'Agregar al pedido',
-                            added: 'Producto agregado',
+                            perUnit: @json(__('shop-business-product-per-unit')),
 
-                            inCart: 'Unidades en tu pedido',
+                            points: @json(__('shop-business-product-points')),
 
-                            previousImage: 'Imagen anterior',
-                            nextImage: 'Imagen siguiente',
+                            earnPoints: @json(__('shop-business-product-earn-points')),
 
-                            quantityLimit: 'Has alcanzado el límite de unidades.',
-                            unavailable: 'Este producto no está disponible para agregar.'
+                            pointsDescription: @json(__('shop-business-product-points-description')),
+
+                            estimatedPoints: @json(__('shop-business-product-estimated-points')),
+
+                            promotions: @json(__('shop-business-product-promotions')),
+
+                            promotionsDescription: @json(__('shop-business-product-promotions-description')),
+
+                            favorite: @json(__('shop-business-product-favorite')),
+
+                            removeFavorite: @json(__('shop-business-product-remove-favorite')),
+
+                            share: @json(__('shop-business-product-share')),
+
+                            soldBy: @json(__('shop-business-product-sold-by')),
+
+                            quantity: @json(__('shop-business-product-quantity')),
+
+                            increase: @json(__('shop-business-product-increase')),
+
+                            decrease: @json(__('shop-business-product-decrease')),
+
+                            add: @json(__('shop-business-product-add')),
+
+                            added: @json(__('shop-business-product-added')),
+
+                            inCart: @json(__('shop-business-product-in-cart')),
+
+                            previousImage: @json(__('shop-business-product-previous-image')),
+
+                            nextImage: @json(__('shop-business-product-next-image')),
+
+                            quantityLimit: @json(__('shop-business-product-quantity-limit')),
+
+                            unavailable: @json(__('shop-business-product-unavailable'))
 
                         }
 
@@ -357,43 +372,74 @@
                         },
 
                         translations: {
-                            statisticsTitle: 'Impacto en la comunidad',
+                            whatsappGreeting: @json(__('shop-business-whatsapp-greeting')),
 
-                            statisticsDescription: 'Conectando negocios y comunidad',
+                            whatsappMessage: @json(__('shop-business-whatsapp-message')),
 
-                            statisticsVisits: 'Visitas esta semana',
+                            addressAnd: @json(__('shop-business-address-and')),
 
-                            statisticsCustomers: 'Clientes satisfechos',
+                            mockPromotionDescription: @json(__('shop-business-mock-promotion-description')),
 
-                            statisticsPrizes: 'Premios ganados',
+                            benefitGames: @json(__('shop-business-benefit-games')),
 
-                            whatsapp: 'Contactar por WhatsApp',
-                            whatsappDescription: 'Conversa directamente con el negocio',
-                            share: 'Compartir',
-                            shareDescription: 'Comparte esta tienda por WhatsApp',
-                            shareTitle: 'Descubre {business} en Yapita',
-                            shareMessage: 'Explora sus productos, promociones y beneficios.',
-                            close: 'Cerrar',
-                            schedule: 'Horarios',
-                            location: 'Ubicación',
-                            contact: 'Contacto',
-                            reviews: 'Reseñas',
-                            promotions: 'Promociones',
-                            benefits: 'Beneficios Yapita',
+                            benefitDiscounts: @json(__('shop-business-benefit-discounts')),
 
-                            noSchedule: 'Horario no disponible',
-                            noLocation: 'Ubicación no disponible',
-                            noContact: 'Contacto no disponible',
-                            noReviews: 'Todavía no tiene reseñas',
-                            noPromotions: 'No hay promociones disponibles',
+                            benefitRewards: @json(__('shop-business-benefit-rewards')),
+                            statisticsTitle: @json(__('shop-business-aside-statistics-title')),
 
-                            copy: 'Copiar',
-                            copied: 'Copiado',
+                            statisticsDescription: @json(__('shop-business-aside-statistics-description')),
 
-                            viewLocation: 'Ver ubicación',
-                            viewReviews: 'Ver reseñas',
+                            statisticsVisits: @json(__('shop-business-aside-statistics-visits')),
 
-                            mock: 'Demostración'
+                            statisticsCustomers: @json(__('shop-business-aside-statistics-customers')),
+
+                            statisticsPrizes: @json(__('shop-business-aside-statistics-prizes')),
+
+                            whatsapp: @json(__('shop-business-aside-whatsapp')),
+
+                            whatsappDescription: @json(__('shop-business-aside-whatsapp-description')),
+
+                            share: @json(__('shop-business-aside-share')),
+
+                            shareDescription: @json(__('shop-business-aside-share-description')),
+
+                            shareTitle: @json(__('shop-business-aside-share-title')),
+
+                            shareMessage: @json(__('shop-business-aside-share-message')),
+
+                            close: @json(__('shop-business-aside-close')),
+
+                            schedule: @json(__('shop-business-aside-schedule')),
+
+                            location: @json(__('shop-business-aside-location')),
+
+                            contact: @json(__('shop-business-aside-contact')),
+
+                            reviews: @json(__('shop-business-aside-reviews')),
+
+                            promotions: @json(__('shop-business-aside-promotions')),
+
+                            benefits: @json(__('shop-business-aside-benefits')),
+
+                            noSchedule: @json(__('shop-business-aside-no-schedule')),
+
+                            noLocation: @json(__('shop-business-aside-no-location')),
+
+                            noContact: @json(__('shop-business-aside-no-contact')),
+
+                            noReviews: @json(__('shop-business-aside-no-reviews')),
+
+                            noPromotions: @json(__('shop-business-aside-no-promotions')),
+
+                            copy: @json(__('shop-business-aside-copy')),
+
+                            copied: @json(__('shop-business-aside-copied')),
+
+                            viewLocation: @json(__('shop-business-aside-view-location')),
+
+                            viewReviews: @json(__('shop-business-aside-view-reviews')),
+
+                            mock: @json(__('shop-business-aside-mock'))
 
                         }
 
@@ -402,7 +448,7 @@
 
                         schedule: {
                             status: 'UNKNOWN',
-                            label: 'Sin horario',
+                            label: @json(__('shop-business-header-unknown')),
                             text: '',
                             data: []
 
@@ -410,13 +456,15 @@
 
                         translations: {
 
-                            open: 'Abierto',
+                            open: @json(__('shop-business-header-open')),
 
-                            closed: 'Cerrado',
+                            closed: @json(__('shop-business-header-closed')),
 
-                            unknown: 'Sin horario',
+                            unknown: @json(__('shop-business-header-unknown')),
+                            today: @json(__('shop-business-header-today')),
 
-                            more: 'Información del negocio'
+
+                            more: @json(__('shop-business-header-more'))
 
                         }
 
@@ -452,26 +500,26 @@
                         },
 
                         translations: {
+                            taxPercentage: @json(__('shop-business-catalog-tax-percentage')),
+                            noName: @json(__('shop-business-catalog-no-name')),
 
-                            noName: 'Sin nombre',
+                            add: @json(__('shop-business-catalog-add')),
 
-                            add: 'Agregar',
+                            favorite: @json(__('shop-business-catalog-favorite')),
 
-                            favorite: 'Agregar a favoritos',
+                            viewProduct: @json(__('shop-business-catalog-view-product')),
 
-                            viewProduct: 'Ver producto',
+                            withTax: @json(__('shop-business-catalog-with-tax')),
 
-                            withTax: 'Con IVA',
+                            withoutTax: @json(__('shop-business-catalog-without-tax')),
 
-                            withoutTax: 'Sin IVA',
+                            unknownTax: @json(__('shop-business-catalog-unknown-tax')),
 
-                            unknownTax: 'IVA no definido',
+                            stock: @json(__('shop-business-catalog-stock')),
 
-                            stock: 'Stock',
+                            points: @json(__('shop-business-catalog-points')),
 
-                            points: 'Yapitas',
-
-                            unavailablePrice: 'Consultar precio'
+                            unavailablePrice: @json(__('shop-business-catalog-unavailable-price'))
 
                         }
                     },
@@ -500,33 +548,33 @@
 
                         translations: {
 
-                            title: 'Mi pedido',
+                            title: @json(__('shop-business-cart-title')),
 
-                            viewOrder: 'Ver pedido',
+                            viewOrder: @json(__('shop-business-cart-view-order')),
 
-                            empty: 'Aún no has agregado productos',
+                            empty: @json(__('shop-business-cart-empty-products')),
 
-                            item: 'producto',
+                            item: @json(__('shop-business-cart-item')),
 
-                            items: 'productos',
+                            items: @json(__('shop-business-cart-items')),
 
-                            unit: 'unidad',
+                            unit: @json(__('shop-business-cart-unit')),
 
-                            units: 'unidades',
+                            units: @json(__('shop-business-cart-units')),
 
-                            points: 'Yapitas',
+                            points: @json(__('shop-business-cart-points')),
 
-                            total: 'Total estimado',
+                            total: @json(__('shop-business-cart-total')),
 
-                            add: 'Agregar',
+                            add: @json(__('shop-business-cart-add')),
 
-                            increase: 'Aumentar cantidad',
+                            increase: @json(__('shop-business-cart-increase')),
 
-                            decrease: 'Disminuir cantidad',
+                            decrease: @json(__('shop-business-cart-decrease')),
 
-                            remove: 'Eliminar producto',
+                            remove: @json(__('shop-business-cart-remove')),
 
-                            unavailablePrice: 'Este producto no tiene un precio disponible'
+                            unavailablePrice: @json(__('shop-business-cart-unavailable-price'))
 
                         }
 
@@ -554,39 +602,39 @@
 
                         translations: {
 
-                            title: 'Mi pedido',
+                            title: @json(__('shop-business-order-title')),
 
-                            close: 'Cerrar',
+                            close: @json(__('shop-business-order-close')),
 
-                            products: 'Productos',
+                            products: @json(__('shop-business-order-products')),
 
-                            emptyTitle: 'Tu pedido está vacío',
+                            emptyTitle: @json(__('shop-business-order-empty-title')),
 
-                            emptyDescription: 'Agrega tus productos favoritos.',
+                            emptyDescription: @json(__('shop-business-order-empty-description')),
 
-                            continueShopping: 'Seguir comprando',
+                            continueShopping: @json(__('shop-business-order-continue-shopping')),
 
-                            subtotal: 'Subtotal original',
+                            subtotal: @json(__('shop-business-order-subtotal')),
 
-                            discounts: 'Descuentos',
+                            discounts: @json(__('shop-business-order-discounts')),
 
-                            total: 'Total estimado',
+                            total: @json(__('shop-business-order-total')),
 
-                            points: 'Yapitas',
+                            points: @json(__('shop-business-order-points')),
 
-                            earnPoints: 'Puedes ganar',
+                            earnPoints: @json(__('shop-business-order-earn-points')),
 
-                            notes: 'Observaciones del pedido',
+                            notes: @json(__('shop-business-order-notes')),
 
-                            notesPlaceholder: '¿Alguna indicación adicional?',
+                            notesPlaceholder: @json(__('shop-business-order-notes-placeholder')),
 
-                            sendWhatsApp: 'Enviar pedido por WhatsApp',
+                            sendWhatsApp: @json(__('shop-business-order-send-whatsapp')),
 
-                            unavailableWhatsApp: 'El negocio no tiene un número de WhatsApp disponible.',
+                            unavailableWhatsApp: @json(__('shop-business-order-unavailable-whatsapp')),
 
-                            confirmation: 'Confirma tu pedido, disponibilidad y forma de pago directamente con el negocio.',
+                            confirmation: @json(__('shop-business-order-confirmation')),
 
-                            clear: 'Vaciar pedido'
+                            clear: @json(__('shop-business-order-clear'))
 
                         }
 
@@ -762,10 +810,12 @@
 
                 },
                 mapperDataScheduleBusiness: function (data) {
+                    const translations =
+                        this.shopManager.header.translations;
 
                     const schedule = {
                         status: 'UNKNOWN',
-                        label: 'Sin horario',
+                        label: translations.unknown,
                         text: '',
                         data: []
                     };
@@ -903,7 +953,7 @@
 
                             text: intervals.length
                                 ? `${formatTime(startTime)} - ${formatTime(endTime)}`
-                                : 'Cerrado',
+                                : translations.closed,
 
                             intervals: intervals
                         };
@@ -958,11 +1008,14 @@
                     // ==========================================
 
                     schedule.status = isOpen ? 'OPEN' : 'CLOSED';
-                    schedule.label = isOpen ? 'Abierto' : 'Cerrado';
+                    schedule.label = isOpen ? translations.open : translations.closed;
 
                     if (today?.intervals.length) {
 
-                        schedule.text = `Hoy: ${today.text}`;
+                        schedule.text = translations.today.replace(
+                            '{schedule}',
+                            today.text
+                        );
 
                     } else if (isOpenFromYesterday) {
 
@@ -972,11 +1025,13 @@
                                 currentSeconds < timeToSeconds(item.end_time);
                         });
 
-                        schedule.text = `Hasta las ${formatTime(interval.end_time)}`;
+                        schedule.text = translations.until.replace(
+                            '{time}',
+                            formatTime(interval.end_time));
 
                     } else {
 
-                        schedule.text = 'Hoy no atiende';
+                        schedule.text = translations.notOpenToday;
 
                     }
 
@@ -1020,6 +1075,8 @@
                     window.open(params.link, '_blank');
                 },
                 generateStars: function (starManagement) {
+                    const translations =
+                        this.shopManager.businessAside.translations;
 
                     let html = `
                     <div class="rating-stars  mb-3">
@@ -1044,7 +1101,7 @@
                     }
 
                     html += ` <div class="rating-info">
-                                                      ${starManagement.count} <span>(0 reseñas)</span>
+                                                      ${starManagement.count} <span>(0 ${this.escapeProductHtml(translations.reviews)})</span>
                                                     </div>
                     </div>
                 `;
@@ -1313,17 +1370,24 @@
 
                     const phone = this.orderWhatsAppNumber;
 
+                    const translations =
+                        this.shopManager.businessAside.translations;
                     if (!data || !phone) {
                         return null;
                     }
 
                     const businessName = data.business.name;
+                    const greeting = translations.whatsappGreeting.replace(
+                        '{business}',
+                        businessName
+                    );
 
                     const message = [
-                        `¡Hola, ${businessName}! 👋`,
+                        greeting,
                         '',
-                        'Encontré su negocio en Yapita y me gustaría obtener más información sobre sus productos y servicios.'
+                        translations.whatsappMessage
                     ].join('\n');
+
 
                     const url =
                         `https://wa.me/${phone}` +
@@ -1609,7 +1673,7 @@
                         {
                             id: 1,
                             icon: 'bi bi-controller',
-                            title: 'Completa retos y gana Yapitas',
+                            title:translations.benefitGames,
                             action: 'games',
                             url: links[0]?.link || null
                         },
@@ -1617,7 +1681,7 @@
                         {
                             id: 2,
                             icon: 'bi bi-ticket-perforated',
-                            title: 'Canjea por descuentos',
+                            title: translations.benefitDiscounts,
                             action: 'rewards',
                             url: links[1]?.link || null
                         },
@@ -1625,7 +1689,7 @@
                         {
                             id: 3,
                             icon: 'bi bi-gift',
-                            title: 'Participa en premios',
+                            title: translations.benefitRewards,
                             action: 'rewards',
                             url: links[1]?.link || null
                         }
@@ -2004,7 +2068,11 @@
                             : null,
 
                         detail: current.hasTax === true && validPercentage
-                            ? `IVA ${percentage}%`
+
+                            ? translations.taxPercentage.replace(
+                                '{percentage}',
+                                percentage
+                            )
                             : current.label
 
                     };
@@ -2044,7 +2112,7 @@
 
                     const labelsConfig = {
                         ...$labelsGridConfigDefault,
-                        search: 'Buscar'
+                        search: @json(__('shop-business-grid-search'))
                     };
 
                     gridInit.on(
@@ -2681,7 +2749,7 @@
                     var $scope = this
                     var elementInit = $(el).select2({
                         allow: true,
-                        placeholder: "Seleccione",
+                        placeholder: @json(__('shop-business-filter-select')),
                         data: dataCurrent,
                         ajax: {
                             url: $("#action-business-categoriesSearchBee").val(),

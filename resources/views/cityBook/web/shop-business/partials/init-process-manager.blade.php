@@ -12,6 +12,7 @@
             }
         }
     }
+
     function initSocialLoginEvents() {
         YapitaRewardModalUtil.init();
         // ==========================================
@@ -25,7 +26,7 @@
             .off('social:auth:success.maskana')
             .on('social:auth:success.maskana', function (event, detail) {
 
-                const { provider, response } = detail || {};
+                const {provider, response} = detail || {};
 
                 // ==========================================
                 // 1. VALIDAR AUTENTICACIÓN
@@ -126,7 +127,8 @@
                 );
             });
     }
-    function initFilters(){
+
+    function initFilters() {
         MaskanaBottomSheetUtil.init();
         MaskanaBottomSheetTabsUtil.init();
         MaskanaPrizesUtil.init();
@@ -141,6 +143,7 @@
             console.log('[Maskana Sheet] Cerrado', detail);
         });
     }
+
     $(document).ready(function () {
         initFilters();
         initSocialLoginEvents();
@@ -180,6 +183,48 @@
             function (event) {
                 loadBusinesses();
 
+            }
+        );
+        window.addEventListener(
+            'yapita:map:moved',
+            function (event) {
+                //loadBusinesses();
+                console.log("yapita:map:moved", event)
+                var details = event.detail;
+                var area = details.area;
+
+                if (area.available) {
+
+                    if (area.outside) {
+
+                        console.warn(
+                            'Saliste del área de empresas.',
+                            area.center,
+                            area.limits
+                        );
+
+                    } else {
+
+                        console.log(
+                            'Dentro del área de empresas.'
+                        );
+
+                    }
+
+                    if (area.exited) {
+
+
+                    }
+
+                    if (area.entered) {
+
+                        console.log(
+                            'Regresaste al área de empresas.'
+                        );
+
+                    }
+
+                }
             }
         );
         initManager();

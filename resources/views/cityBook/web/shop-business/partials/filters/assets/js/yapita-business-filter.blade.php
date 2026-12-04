@@ -55,37 +55,46 @@
         // =========================================
         // TEXTS
         // =========================================
-        texts: {
-            subcategoryLabel: 'Subcategorías',
-            subcategoryPlaceholder: 'Seleccionar subcategorías',
-            subcategoryHelp: 'Puedes seleccionar varias subcategorías.',
-            subcategoryEmptyHelp: 'Selecciona primero una categoría.',
-            subcategoryNoResults: 'No existen subcategorías disponibles.',
-            subcategorySelected: 'seleccionadas',
-            selectNoResults: 'No se encontraron resultados',
-            selectSearching: 'Buscando...',
-            distancePrefix: 'Hasta',
-            diameterLabel: 'Diámetro',
-            distanceDescription: 'Encuentra negocios dentro de este radio.',
-            // Parent
-            searchPlaceholder: 'Buscar tiendas, productos o servicios...',
-            searchLabel: 'Buscar negocios',
-            clearSearch: 'Limpiar búsqueda',
-            moreFilters: 'Filtros',
-            activeFilters: 'Filtros activos',
-            resultsLabel: 'No. empresas:',
-            clearAll: 'Eliminar todos los filtros',
-            removeFilter: 'Eliminar filtro',
-            // Child
-            moreTitle: 'Filtros',
-            moreDescription: 'Encuentra negocios según lo que necesitas.',
-            typeLabel: '¿Qué buscas?',
-            categoryLabel: 'Categoría',
-            categoryPlaceholder: 'Todas las categorías',
-            clear: 'Limpiar',
-            apply: 'Ver resultados',
-            closeMore: 'Cerrar filtros'
-        },
+            texts: {
+
+                // SUBCATEGORIES
+                subcategoryLabel: @json(__('maskana-filter-subcategory-label')),
+                subcategoryPlaceholder: @json(__('maskana-filter-subcategory-placeholder')),
+                subcategoryHelp: @json(__('maskana-filter-subcategory-help')),
+                subcategoryEmptyHelp: @json(__('maskana-filter-subcategory-empty-help')),
+                subcategoryNoResults: @json(__('maskana-filter-subcategory-no-results')),
+                subcategorySelected: @json(__('maskana-filter-subcategory-selected')),
+
+                // SELECT2
+                selectNoResults: @json(__('maskana-filter-select-no-results')),
+                selectSearching: @json(__('maskana-filter-select-searching')),
+
+                // DISTANCE
+                distancePrefix: @json(__('maskana-filter-distance-prefix')),
+                diameterLabel: @json(__('maskana-filter-diameter-label')),
+                distanceDescription: @json(__('maskana-filter-distance-description')),
+
+                // PARENT
+                searchPlaceholder: @json(__('maskana-filter-search-placeholder')),
+                searchLabel: @json(__('maskana-filter-search-label')),
+                clearSearch: @json(__('maskana-filter-clear-search')),
+                moreFilters: @json(__('maskana-filter-more-filters')),
+                activeFilters: @json(__('maskana-filter-active-filters')),
+                resultsLabel: @json(__('maskana-filter-results-label')),
+                clearAll: @json(__('maskana-filter-clear-all')),
+                removeFilter: @json(__('maskana-filter-remove-filter')),
+
+                // CHILD
+                moreTitle: @json(__('maskana-filter-more-title')),
+                moreDescription: @json(__('maskana-filter-more-description')),
+                typeLabel: @json(__('maskana-filter-type-label')),
+                categoryLabel: @json(__('maskana-filter-category-label')),
+                categoryPlaceholder: @json(__('maskana-filter-category-placeholder')),
+                clear: @json(__('maskana-filter-clear')),
+                apply: @json(__('maskana-filter-apply')),
+                closeMore: @json(__('maskana-filter-close-more'))
+
+            },
         // =========================================
         // DEFAULT VALUES
         // =========================================
@@ -116,21 +125,22 @@
             {
                 id: 1,
                 value: 'PRODUCTS',
-                label: 'Productos',
+                label: @json(__('maskana-filter-products')),
                 icon: 'bi-cart3'
             },
             {
                 id: 2,
                 value: 'SERVICES',
-                label: 'Servicios',
+                label: @json(__('maskana-filter-services')),
                 icon: 'bi-wrench-adjustable'
             },
             {
                 id: 3,
                 value: 'BOTH',
-                label: 'Productos y servicios',
+                label: @json(__('maskana-filter-both')),
                 icon: 'bi-layers'
             }
+
         ],
         // =========================================
         // CATEGORIES / SUBCATEGORIES
@@ -140,24 +150,23 @@
         // EXTRA FILTERS
         // =========================================
         extraFilters: [
-            // PROMOCIONES
             {
                 key: 'onlyPromotions',
                 type: 'switch',
-                label: 'Con promociones',
-                activeLabel: 'Promociones',
-                description: 'Promociones vigentes',
+                label: @json(__('maskana-filter-promotions-label')),
+                activeLabel: @json(__('maskana-filter-promotions-active-label')),
+                description: @json(__('maskana-filter-promotions-description')),
                 icon: 'bi-percent',
                 defaultValue: false,
                 emptyValue: false,
                 enabled: true
             },
-            // DISTANCIA
+// DISTANCE
             {
                 key: 'radius',
                 type: 'range',
-                label: 'Radio de búsqueda',
-                description: 'Distancia desde el centro de búsqueda.',
+                label: @json(__('maskana-filter-radius-label')),
+                description: @json(__('maskana-filter-radius-description')),
                 icon: 'bi-geo-alt',
                 unit: 'km',
                 min: 1,

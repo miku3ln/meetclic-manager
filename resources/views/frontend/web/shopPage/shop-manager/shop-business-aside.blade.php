@@ -94,7 +94,7 @@
 
                     <span
                         class="shop-business-aside__rating-count"
-                        v-text="'(' + shopManager.businessAside.data.reviews.total + ' reseñas)'"
+                        v-text="'(' + shopManager.businessAside.data.reviews.total +' '+shopManager.businessAside.translations.reviews+' )'"
                     ></span>
 
                 </div>

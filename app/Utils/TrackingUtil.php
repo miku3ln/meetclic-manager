@@ -1032,168 +1032,7 @@ class TrackingUtil
     // ==================================================
     //  PRIVATE: LÓGICA TYPE == 1 (ROUTES CON SEGMENTS)
     // ==================================================
-    private function handleTypeOneRoutes2($request)
-{
-    $url = Request::segments();
-    $language = $request->language;
-    $success = true;
-    $typeRender = '';
-    $params = [];
-    $case = null;
-    $actionCurrent = '';
 
-    $input = $request->all();
-    $user = $request->user();
-
-    // tracking type / source / campaign
-    $typeProcess = $request->query('typeProcess', '');     // 'share', 'click', 'view', 'referral', 'web_tracking'
-    $sourceProcess = $request->query('sourceProcess', '');   // 'facebook', 'whatsapp', 'meetclick', etc.
-    $campaign_code = $request->query('campaign_code', '');   // 'fb_234', 'campaign-00-web-tracking'
-
-    // fbclid sobrescribe -> usar códigos válidos en BDD
-    if (isset($input['fbclid'])) {
-        $code = $input['fbclid'];
-        $sourceProcess = 'facebook';     // tracking_sources.code
-        $typeProcess = 'click';        // tracking_click_types.code
-        $campaign_code = $code;
-    }
-
-    // tracking (tipo, source, location, etc.)
-    $tracking = $this->buildTrackingContext($request, $typeProcess, $sourceProcess, $campaign_code);
-    $managerClick = $tracking['managerClick'];
-
-
-    $typeUrl = $this->getUrlType($url);
-
-    $actionsTotal = $this->getAllAllowedActions();
-
-    // -------------------------
-    // LÓGICA DE CASOS URL / IDIOMA / ACTION
-    // -------------------------
-    if (
-        $typeUrl == self::URL_EMPTY ||
-        $typeUrl == self::URL_MANY ||
-        $typeUrl == self::URL_NOT_MANY
-    ) {
-        if ($typeUrl == self::URL_MANY && $language != null) {
-            // case 01
-            $success = in_array($url[1], $actionsTotal) && in_array($url[0], $this->allowLanguage);
-            $actionCurrent = $url[1];
-            $case = 1;
-        } elseif ($typeUrl == self::URL_NOT_MANY && $language) {
-            $success = false;
-
-            $allowActionsFrontend = in_array($url[0], $actionsTotal);
-            if ($allowActionsFrontend) {
-                // case 02
-                $typeRender = '202';
-                $params = ['language' => 'es'];
-                $case = 2;
-            } else {
-                $success = in_array($url[0], $this->allowLanguage);
-                if ($success) {
-                    // case 03
-                    $case = 3;
-                } else {
-                    // case 04
-                    $case = 4;
-                }
-            }
-            $actionCurrent = $url[0];
-        }
-    } else {
-        // case 05 => 404
-        $typeRender = '404';
-        $case = 5;
-    }
-
-    // Definir acción actual si aún no se ha definido
-    if ($case === null && $actionCurrent === '') {
-        if (count($url) == 2) {
-            $actionCurrent = $url[0];
-        }
-        if (count($url) == 0) {
-            $actionCurrent = 'homeInit';
-        }
-    }
-
-    // -------------------------
-    // CONTROL DE ACCESO POR ROL
-    // -------------------------
-
-    if ($success) {
-        if ($this->isProtectedUserAction($actionCurrent)) {
-            $allowManager = false; // comportamiento actual
-            if ($user) {
-                if ($user->id == 1) {
-                    // super admin
-                    $success = true;
-                    $case = 6;
-                } else {
-                    $band = $this->userHasAccessToAction($user, $actionCurrent, $allowManager);
-
-                    if ($band == 0) {
-                        // no tiene permiso
-                        $typeRender = '401';
-                        $success = false;
-                        $case = 7;
-                    }
-                }
-            } else {
-                // no autenticado, mandar a login
-                $typeRender = 'login';
-                $success = false;
-                $case = 8;
-            }
-        }
-    } else {
-        if ($this->isProtectedUserAction($actionCurrent)) {
-
-            $allowManager = false; // comportamiento actual
-
-            if ($user) {
-                if ($user->id == 1) {
-                    // super admin
-                    $success = true;
-                    $case = 6;
-                } else {
-                    $band = $this->userHasAccessToAction($user, $actionCurrent, $allowManager);
-
-                    if ($band == 0) {
-                        // no tiene permiso
-                        $typeRender = '401';
-                        $success = false;
-                        $case = 7;
-                    }
-                }
-            } else {
-                // no autenticado, mandar a login
-                $typeRender = 'login';
-                $success = false;
-                $case = 8;
-            }
-        }
-    }
-    $routeName = $request->route()?->getName();
-    $language = app()->getLocale();
-
-    $data = [
-        'url' => $actionCurrent,
-        'params' => $params,
-        'case' => $case,
-        'urlSegments' => $url,
-        'user' => $user,
-        'managerClick' => $managerClick,
-        "routeName" => $routeName,
-        "language_code" => $language,
-    ];
-
-    return [
-        'success' => $success,
-        'typeRender' => $typeRender,
-        'data' => $data,
-    ];
-}
 
     // ==================================================
     //  PRIVATE: LÓGICA TYPE != 1 (ROUTES MODERNAS)
@@ -1207,10 +1046,29 @@ class TrackingUtil
         $input = $request->all();
         $user = $request->user();
 
-        // tracking type / source / campaign
-        $typeProcess = $request->query('typeProcess', '');
-        $sourceProcess = $request->query('sourceProcess', '');
-        $campaign_code = $request->query('campaign_code', '');
+
+        $trackingQuery = $this->getTrackingQueryParams(
+            $request
+        );
+
+        $typeProcess =
+            $trackingQuery['type_process'];
+
+        $sourceProcess =
+            $trackingQuery['source_process'];
+
+        $campaign_code =
+            $trackingQuery['campaign_code'];
+
+        $codeProcess =
+            $trackingQuery['code_process'];
+// NEW: PHYSICAL QR PLACEMENT (OPTIONAL)
+        $placementCode = $trackingQuery['placement_code'] ?? null;
+        $normalizedCodeProcess = $codeProcess !== ''
+            ? $codeProcess
+            : null;
+        // SOURCE
+        $modelSource = new \App\Models\Tracking\TrackingSources();
 
         // fbclid sobrescribe -> usar códigos válidos en BDD
         if (isset($input['fbclid'])) {
@@ -1226,6 +1084,9 @@ class TrackingUtil
         $typeProcess = $tracking['typeProcess'];
         $sourceProcess = $tracking['sourceProcess'];
         $campaign_code = $tracking['campaign_code'];
+        $source_origin = $sourceProcess;
+        $resultSource = $modelSource->findByAttribute('code', $source_origin);
+        $source_id = $resultSource ? $resultSource->id : 1;
 
         // -----------------------------------------
         // INFORMACIÓN DE RUTA / CONTROLLER / MÉTODO
@@ -1256,7 +1117,11 @@ class TrackingUtil
             'managerClick' => $managerClick,
             "routeName" => $routeName,
             "language_code" => $language,
-
+            'code_process' => $normalizedCodeProcess,
+            // Preserve current tracking relationship.
+            'manager_click_id' => $source_id,
+            'manager_click_type' => $typeProcess,
+            'placement_code' => $placementCode,
 
         ];
         return [

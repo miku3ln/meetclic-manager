@@ -646,7 +646,6 @@ class BusinessRepository
             is_finite((float)$radiusKm) &&
             (float)$radiusKm > 0
         ) ? (float)$radiusKm : 10;
-
         /*
          * =====================================================
          * 2. FÓRMULA HAVERSINE

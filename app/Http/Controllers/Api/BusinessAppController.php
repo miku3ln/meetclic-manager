@@ -86,7 +86,7 @@ class BusinessAppController extends Controller
 
             $latitude = $request->input('latitude');
             $longitude = $request->input('longitude');
-            $radiusKm = $request->input('radius_km', 6); // Por defecto 10 km
+            $radiusKm = $request->input('radiusKm', 6); // Por defecto 10 km
             $subcategoryIds = $request->input('subcategoryIds'); // Array o vacío
 
             $onlyWithRedeemableRewards = $request->input('onlyWithRedeemableRewards', null);

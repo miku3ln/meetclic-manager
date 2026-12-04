@@ -191,6 +191,8 @@
         }
     </style>
     @include('cityBook.web.shop-business.partials.style-manager-maps')
+    @include('partials.custom.map-business.assets.css.map-loading-business')
+
     @include('partials.custom.map-business.assets.css.marker-manager')
 
     @include('cityBook.web.shop-business.partials.filters.assets.css.style')
@@ -802,62 +804,6 @@
 
 @section('content')
 
-    <!-- ======================================
-                 DETALLE DE EMPRESA
-            ====================================== -->
-
-    <aside
-        id="businessDetailAside"
-        class="business-map-aside business-map-aside--detail"
-        aria-label=" {{ __('frontend.maskana.business.detail') }}"
-        aria-hidden="true"
-        inert
-    >
-
-        <button
-            type="button"
-            class="business-map-aside__close"
-            data-business-aside-close
-            aria-label="{{ __('frontend.maskana.business.close_detail') }}"
-        >
-            &times;
-        </button>
-
-        <div
-            class="business-map-aside__content"
-            data-business-detail-content
-        ></div>
-
-    </aside>
-
-    <!-- ======================================
-         EMPRESAS AGRUPADAS
-    ====================================== -->
-
-    <aside
-        id="businessGroupAside"
-        class="business-map-aside business-map-aside--group"
-        aria-label="{{ __('frontend.maskana.businesses.at_location') }}"
-        aria-hidden="true"
-        inert
-    >
-
-        <button
-            type="button"
-            class="business-map-aside__close"
-            data-business-aside-close
-            aria-label="{{ __('frontend.maskana.businesses.close_list') }}"
-        >
-            &times;
-        </button>
-
-        <div
-            class="business-map-aside__content"
-            data-business-group-content
-        ></div>
-
-    </aside>
-
     <div id="app-management" class="manager-map">
 
 
@@ -879,6 +825,63 @@
         <div class="business-map-layout">
             @include('cityBook.web.shop-business.partials.filters.business-filter-aside')
             @include('cityBook.web.shop-business.partials.filters.business-filter')
+
+            <!-- ======================================
+                 DETALLE DE EMPRESA
+            ====================================== -->
+
+            <aside
+                id="businessDetailAside"
+                class="business-map-aside business-map-aside--detail"
+                aria-label=" {{ __('frontend.maskana.business.detail') }}"
+                aria-hidden="true"
+                inert
+            >
+
+                <button
+                    type="button"
+                    class="business-map-aside__close"
+                    data-business-aside-close
+                    aria-label="{{ __('frontend.maskana.business.close_detail') }}"
+                >
+                    &times;
+                </button>
+
+                <div
+                    class="business-map-aside__content"
+                    data-business-detail-content
+                ></div>
+
+            </aside>
+
+            <!-- ======================================
+                 EMPRESAS AGRUPADAS
+            ====================================== -->
+
+            <aside
+                id="businessGroupAside"
+                class="business-map-aside business-map-aside--group"
+                aria-label="{{ __('frontend.maskana.businesses.at_location') }}"
+                aria-hidden="true"
+                inert
+            >
+
+                <button
+                    type="button"
+                    class="business-map-aside__close"
+                    data-business-aside-close
+                    aria-label="{{ __('frontend.maskana.businesses.close_list') }}"
+                >
+                    &times;
+                </button>
+
+                <div
+                    class="business-map-aside__content"
+                    data-business-group-content
+                ></div>
+
+            </aside>
+
             <button
                 type="button"
                 id="maskana-location-button"
@@ -915,14 +918,34 @@
             <div
                 id="business-map-loading"
                 class="manager-map__loading d-none"
+                role="status"
+                aria-live="polite"
             >
-                <div
-                    class="spinner-border text-primary"
-                    role="status"
-                >
-                <span class="visually-hidden">
-                                         {{ __('frontend.maskana.business.loading') }}...
-                </span>
+                <div class="manager-map__loading-content">
+
+                    <div class="manager-map__loading-brand">
+
+                        <div class="manager-map__loading-ring"></div>
+
+                        <img
+                            src="{{ asset('public/uploads/frontend/templateBySource/1750454099_logo-one.png') }}"
+                            class="manager-map__loading-logo"
+                            alt="Yapita"
+                            draggable="false"
+                        >
+
+                    </div>
+
+                    <div class="manager-map__loading-title">
+                        {{ __('frontend.maskana.business.loading') }}...
+                    </div>
+
+                    <div class="manager-map__loading-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+
                 </div>
             </div>
 
