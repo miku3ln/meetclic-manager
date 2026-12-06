@@ -322,31 +322,11 @@ class FrontendPagesOwnerCmsController extends Controller
         return view('cityBook.web.businessOwner.chasqui-nian-business', $paramsSend);
     }
 
-    public function getParamsPage($params)
+    public function getParamsPage($params)//TODO GAMIFICATION
     {
-        $type = 1;
         $request = request();
-        $route = $request->route();
-        $routeName = $route->getName();
         $tracking = new TrackingUtil();
-
-        $gamificationDataTask = ["success" => false, "type" => 96, "message" => "No existe configuracion para esta url en yapitas"];
-
-dd($routeName);
-        if (!in_array($routeName, ["participantes","maskana","ourAllies", "authorSingle", "contactUsBee", "traductor", "diccionario", "apuntes", "yachashun", "ricksichishun", "howItWorks", "homeBackLine", "bee", "aboutUsBee", "reviewsTo", "pointsSales", "boardingEmbarkation",
-
-
-            "boarding-embarkation-management", "orders", "listingsQueen", "businessEmployer", "business", "managerProductBusiness", "homeIndexFrontend", "getAdminGamificationFrontend", "myProfile", "profileAccount", "password", "suggestionsMailBox"])) {
-            if ($request->isMethod('get')) {
-
-                $resultTracking = $tracking->managerGamingTask($request, $type);
-                $gamificationDataTask = $resultTracking;
-            }
-        } else {
-
-        }
-
-        return $gamificationDataTask;
+        return $tracking->getParamsPageGamification(["request"=>$request,"controller"=>"frontendPagesOwnerCms"]);
     }
 
     public function rimayByBusiness($id = null)

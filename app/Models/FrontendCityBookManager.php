@@ -80,26 +80,8 @@ class FrontendCityBookManager extends ModelManager
         $type = 1;
         $request = request();
         $route = $request->route();
-        $routeName = $route->getName();
         $tracking = new TrackingUtil();
-
-        $gamificationData = ["success" => false, "type" => 96, "message" => "No existe configuracion para esta url en yapitas"];
-//NOT MESSAGE
-        if (!in_array($routeName, [
-            "maskana",
-            "participantes",
-            "dictionary-words-management",
-            "ourAllies", "authorSingle", "contactUsBee", "traductor", "diccionario", "apuntes", "yachashun", "ricksichishun", "howItWorks", "homeBackLine", "bee", "aboutUsBee", "reviewsTo", "pointsSales", "boardingEmbarkation", "boardingEmbarkationManagement", "orders", "listingsQueen", "businessEmployer", "business", "managerProductBusiness", "homeIndexFrontend", "getAdminGamificationFrontend", "myProfile", "profileAccount", "password", "suggestionsMailBox"])) {
-
-            if ($request->isMethod('get')) {
-                $resultTracking = $tracking->managerGamingTask($request, $type);
-                $gamificationData = $resultTracking;
-            }
-        } else {
-
-        }
-
-
+        $gamificationData = $tracking->getParamsPageGamification(["request" => $request, "controller" => "frontendPagesOwnerCms"]);
         $shopConfig = $this->modelFMD->getShopConfig([
             'filters' => [
                 'status' => 'ACTIVE',
@@ -137,7 +119,7 @@ class FrontendCityBookManager extends ModelManager
                 ]
             ];
             if ($page == 'shopPage') {
-                $setBusinessId=$paramsRequest['dataBusinessInformation']["business_id"];
+                $setBusinessId = $paramsRequest['dataBusinessInformation']["business_id"];
                 $paramsCount = [
                     'filters' => [
                         'business_id' => $setBusinessId,

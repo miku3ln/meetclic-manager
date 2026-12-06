@@ -1,6 +1,120 @@
 <script>
     var allowInitLoad = false;
     const YapitaBusinessFilterConfigVersion = {
+
+
+// ==========================================
+// DISCOVERY OPTIONS
+// ==========================================
+
+        discovery: {
+            enabled: true,
+
+            // Explora selected by default.
+            defaultValue: '',
+
+            // Curated IDs from business_subcategories.
+
+            options: [
+                {
+                    id: 'explore',
+
+                    name: @json(__('frontend.yapita.filters.discovery.explore')),
+                    description: @json(__('frontend.yapita.filters.discovery.exploreDescription')),
+
+                    icon: 'bi-signpost-split',
+
+                    subcategoryIds: [
+                        17, 18, 19, 20, 21, 22,
+                        23, 24, 25, 26, 76
+                    ],
+
+                    color: {
+                        background: '#eaf3ff',
+                        text: '#123a96',
+                        border: 'transparent'
+                    },
+
+                    hover: {
+                        background: '#dceaff',
+                        text: '#123a96',
+                        border: '#95b8ff'
+                    },
+
+                    active: {
+                        background: '#dbeaff',
+                        text: '#123a96',
+                        border: '#4263eb'
+                    }
+                },
+                {
+                    id: 'taste',
+
+                    name: @json(__('frontend.yapita.filters.discovery.taste')),
+                    description: @json(__('frontend.yapita.filters.discovery.tasteDescription')),
+
+                    icon: 'bi-cup-hot',
+
+                    subcategoryIds: [
+                        1, 2, 3, 4, 5, 6, 7, 8,
+                        9, 10, 11, 12, 13, 14, 15
+                    ],
+
+                    color: {
+                        background: '#fff5df',
+                        text: '#894000',
+                        border: 'transparent'
+                    },
+
+                    hover: {
+                        background: '#ffedc4',
+                        text: '#894000',
+                        border: '#f5c56c'
+                    },
+
+                    active: {
+                        background: '#ffebbd',
+                        text: '#894000',
+                        border: '#e6a22b'
+                    }
+                },
+                {
+                    id: 'shop',
+
+                    name: @json(__('frontend.yapita.filters.discovery.shop')),
+                    description: @json(__('frontend.yapita.filters.discovery.shopDescription')),
+
+                    icon: 'bi-bag',
+
+                    subcategoryIds: [
+                        27, 29, 30, 31, 32, 33,
+                        34, 35, 36, 37, 38,
+                        49, 54, 55,
+                        59, 60, 61, 62, 63, 64
+                    ],
+
+                    color: {
+                        background: '#fdeaf1',
+                        text: '#92214e',
+                        border: 'transparent'
+                    },
+
+                    hover: {
+                        background: '#fbdce9',
+                        text: '#92214e',
+                        border: '#eba3c1'
+                    },
+
+                    active: {
+                        background: '#fbd5e5',
+                        text: '#92214e',
+                        border: '#d5578f'
+                    }
+                }
+            ]
+
+        },
+
         select2: {
             enabled: true,
             category: {
@@ -30,7 +144,8 @@
             forceHeaderHeight: true,
             offset: 0,
             top: 0,
-            zIndex: 1020
+            zIndex: 1020,
+            scrollContainerSelector: '.content-render-process'
         },
         // =========================================
         // CHILD / ASIDE
@@ -55,50 +170,51 @@
         // =========================================
         // TEXTS
         // =========================================
-            texts: {
+        texts: {
 
-                // SUBCATEGORIES
-                subcategoryLabel: @json(__('maskana-filter-subcategory-label')),
-                subcategoryPlaceholder: @json(__('maskana-filter-subcategory-placeholder')),
-                subcategoryHelp: @json(__('maskana-filter-subcategory-help')),
-                subcategoryEmptyHelp: @json(__('maskana-filter-subcategory-empty-help')),
-                subcategoryNoResults: @json(__('maskana-filter-subcategory-no-results')),
-                subcategorySelected: @json(__('maskana-filter-subcategory-selected')),
+            // SUBCATEGORIES
+            subcategoryLabel: @json(__('maskana-filter-subcategory-label')),
+            subcategoryPlaceholder: @json(__('maskana-filter-subcategory-placeholder')),
+            subcategoryHelp: @json(__('maskana-filter-subcategory-help')),
+            subcategoryEmptyHelp: @json(__('maskana-filter-subcategory-empty-help')),
+            subcategoryNoResults: @json(__('maskana-filter-subcategory-no-results')),
+            subcategorySelected: @json(__('maskana-filter-subcategory-selected')),
 
-                // SELECT2
-                selectNoResults: @json(__('maskana-filter-select-no-results')),
-                selectSearching: @json(__('maskana-filter-select-searching')),
+            // SELECT2
+            selectNoResults: @json(__('maskana-filter-select-no-results')),
+            selectSearching: @json(__('maskana-filter-select-searching')),
 
-                // DISTANCE
-                distancePrefix: @json(__('maskana-filter-distance-prefix')),
-                diameterLabel: @json(__('maskana-filter-diameter-label')),
-                distanceDescription: @json(__('maskana-filter-distance-description')),
+            // DISTANCE
+            distancePrefix: @json(__('maskana-filter-distance-prefix')),
+            diameterLabel: @json(__('maskana-filter-diameter-label')),
+            distanceDescription: @json(__('maskana-filter-distance-description')),
 
-                // PARENT
-                searchPlaceholder: @json(__('maskana-filter-search-placeholder')),
-                searchLabel: @json(__('maskana-filter-search-label')),
-                clearSearch: @json(__('maskana-filter-clear-search')),
-                moreFilters: @json(__('maskana-filter-more-filters')),
-                activeFilters: @json(__('maskana-filter-active-filters')),
-                resultsLabel: @json(__('maskana-filter-results-label')),
-                clearAll: @json(__('maskana-filter-clear-all')),
-                removeFilter: @json(__('maskana-filter-remove-filter')),
+            // PARENT
+            searchPlaceholder: @json(__('maskana-filter-search-placeholder')),
+            searchLabel: @json(__('maskana-filter-search-label')),
+            clearSearch: @json(__('maskana-filter-clear-search')),
+            moreFilters: @json(__('maskana-filter-more-filters')),
+            activeFilters: @json(__('maskana-filter-active-filters')),
+            resultsLabel: @json(__('maskana-filter-results-label')),
+            clearAll: @json(__('maskana-filter-clear-all')),
+            removeFilter: @json(__('maskana-filter-remove-filter')),
 
-                // CHILD
-                moreTitle: @json(__('maskana-filter-more-title')),
-                moreDescription: @json(__('maskana-filter-more-description')),
-                typeLabel: @json(__('maskana-filter-type-label')),
-                categoryLabel: @json(__('maskana-filter-category-label')),
-                categoryPlaceholder: @json(__('maskana-filter-category-placeholder')),
-                clear: @json(__('maskana-filter-clear')),
-                apply: @json(__('maskana-filter-apply')),
-                closeMore: @json(__('maskana-filter-close-more'))
+            // CHILD
+            moreTitle: @json(__('maskana-filter-more-title')),
+            moreDescription: @json(__('maskana-filter-more-description')),
+            typeLabel: @json(__('maskana-filter-type-label')),
+            categoryLabel: @json(__('maskana-filter-category-label')),
+            categoryPlaceholder: @json(__('maskana-filter-category-placeholder')),
+            clear: @json(__('maskana-filter-clear')),
+            apply: @json(__('maskana-filter-apply')),
+            closeMore: @json(__('maskana-filter-close-more'))
 
-            },
+        },
         // =========================================
         // DEFAULT VALUES
         // =========================================
         defaults: {
+            discoveryMode: '',
             searchQuery: '',
             businessType: null,
             categoryId: null,
@@ -109,6 +225,7 @@
             }
         },
         emptyValues: {
+            discoveryMode: '',
             searchQuery: '',
             businessType: null,
             categoryId: null,
@@ -212,14 +329,19 @@
                 onlyPromotions: filters.extra.onlyPromotions,
                 radiusKm: filters.extra.radius,
                 subcategoryIds: filters.subcategoryIds,
-
+                // DISCOVERY
+                discoveryMode: filters.discoveryMode,
+                discoverySubcategoryIds:
+                    this.getDiscoverySubcategoryIds(
+                        filters.discoveryMode
+                    )
             };
 
             console.log('PARAMS:', params);
             if (allowInitLoad) {
                 updateBusinessFilters(params);
-            }else{
-                allowInitLoad=true;
+            } else {
+                allowInitLoad = true;
             }
             // =============================================
             // LEAFLET INFORMATION
@@ -262,6 +384,206 @@
         // =====================================================
 // LIVE FILTERS - APPLY WITHOUT CLOSING ASIDE
 // =====================================================
+
+// ==========================================
+// GET DISCOVERY OPTION
+// ==========================================
+
+        getDiscoveryOption(id) {
+
+            return (this.config.discovery?.options || [])
+                .find(option => option.id === id) || null;
+        }
+
+// ==========================================
+// GET DISCOVERY SUBCATEGORY IDS
+// ==========================================
+
+        getDiscoverySubcategoryIds(
+            mode = this.state.discoveryMode
+        ) {
+
+            const option = this.getDiscoveryOption(mode);
+
+            return option
+                ? [...(option.subcategoryIds || [])]
+                : [];
+        }
+
+// ==========================================
+// INITIALIZE DISCOVERY OPTIONS
+// ==========================================
+
+        initDiscoveryOptions() {
+
+            const $container = this.parent.discovery;
+
+            if (!$container.length) {
+                return this;
+            }
+
+            const config = this.config.discovery || {};
+
+            $container.prop(
+                'hidden',
+                config.enabled === false
+            );
+
+            $container.empty();
+
+            if (config.enabled === false) {
+                return this;
+            }
+
+            (config.options || []).forEach(option => {
+
+                const $button = $('<button>', {
+                    type: 'button',
+                    class: 'yapita-business-filter__discovery-item',
+                    'data-role': 'discovery-option',
+                    'data-value': option.id,
+                    'aria-pressed': 'false',
+                    'aria-label': option.name +
+                        (option.description
+                            ? ': ' + option.description
+                            : ''),
+                    title: option.description || option.name
+                });
+
+                const colors = {
+                    '--discovery-bg':
+                    option.color?.background,
+
+                    '--discovery-text':
+                    option.color?.text,
+
+                    '--discovery-border':
+                    option.color?.border,
+
+                    '--discovery-hover-bg':
+                    option.hover?.background,
+
+                    '--discovery-hover-text':
+                    option.hover?.text,
+
+                    '--discovery-hover-border':
+                    option.hover?.border,
+
+                    '--discovery-active-bg':
+                    option.active?.background,
+
+                    '--discovery-active-text':
+                    option.active?.text,
+
+                    '--discovery-active-border':
+                    option.active?.border
+                };
+
+                Object.entries(colors).forEach(
+                    ([property, value]) => {
+
+                        if (typeof value === 'string' && value) {
+
+                            $button[0].style.setProperty(
+                                property,
+                                value
+                            );
+                        }
+                    }
+                );
+
+                const $icon = $('<i>', {
+                    class: [
+                        'bi',
+                        option.icon || 'bi-grid',
+                        'yapita-business-filter__discovery-icon'
+                    ].join(' '),
+                    'aria-hidden': 'true'
+                });
+
+                const $name = $('<span>', {
+                    class: 'yapita-business-filter__discovery-name',
+                    text: option.name
+                });
+
+                $button.append(
+                    $icon,
+                    $name
+                );
+
+                $container.append($button);
+            });
+
+            this.renderDiscoveryOptions();
+
+            return this;
+        }
+
+// ==========================================
+// RENDER DISCOVERY SELECTED STATE
+// ==========================================
+
+        renderDiscoveryOptions() {
+
+            if (!this.parent.discovery?.length) {
+                return this;
+            }
+
+            const activeMode = this.state.discoveryMode;
+
+            this.parent.discovery
+                .find('[data-role="discovery-option"]')
+                .each(function () {
+
+                    const $button = $(this);
+
+                    const active =
+                        $button.attr('data-value') === activeMode;
+
+                    $button.toggleClass(
+                        'yapita-business-filter__discovery-item--active',
+                        active
+                    );
+
+                    $button.attr(
+                        'aria-pressed',
+                        active ? 'true' : 'false'
+                    );
+                });
+
+            return this;
+        }
+
+// ==========================================
+// SET DISCOVERY MODE
+// ==========================================
+
+        setDiscoveryMode(
+            mode,
+            action = 'discovery-change'
+        ) {
+
+            if (this.isDestroyed) {
+                return this;
+            }
+
+            const option = this.getDiscoveryOption(mode);
+
+            if (!option) {
+                return this;
+            }
+
+            if (this.state.discoveryMode === option.id) {
+                return this;
+            }
+
+            return this.setFilters(
+                {
+                    discoveryMode: option.id
+                },
+                action
+            );
+        }
 
         applyLiveFilters(action = 'live-filter') {
 
@@ -370,6 +692,7 @@
         // =====================================================
         init() {
             this.cacheElements();
+            this.initDiscoveryOptions();
             this.initTexts();
             this.initFeatures();
             this.initAside();
@@ -461,6 +784,7 @@
                 this.$aside.find(`[data-role="${role}"]`);
             // PARENT ELEMENTS
             this.parent = {
+                discovery: parent('discovery'),
                 searchContainer: parent('search-container'),
                 search: parent('search'),
                 clearSearch: parent('clear-search'),
@@ -656,6 +980,26 @@
             });
             delete result.subcategoryId;
             result.extra = extra;
+
+            // DISCOVERY MODE
+            const discoveryOptions =
+                this.config.discovery?.options || [];
+
+            const discoveryMode = String(
+                result.discoveryMode ??
+                this.config.discovery?.defaultValue ??
+                ''
+            );
+
+            result.discoveryMode =
+                this.config.discovery?.enabled !== false &&
+                discoveryOptions.some(option =>
+                    option.id === discoveryMode
+                )
+                    ? discoveryMode
+                    : (
+                        this.config.discovery?.defaultValue ?? null
+                    );
             return result;
         }
 
@@ -823,9 +1167,14 @@
         // METADATA
         // =====================================================
         getMetadata(action = 'change') {
+
+
             const activeFilters = this.getActiveFilters();
             const hasSearch = this.state.searchQuery.length > 0;
             return {
+                discoveryMode: this.state.discoveryMode,
+                discoverySubcategoryIds:
+                    this.getDiscoverySubcategoryIds(),
                 action: action,
                 revision: this.revision,
                 activeCount: activeFilters.length,
@@ -849,6 +1198,7 @@
         // =====================================================
         render(options = {}) {
             const metadata = this.getMetadata();
+            this.renderDiscoveryOptions();
             const features = this.config.features;
             // SEARCH
             if (options.syncSearch !== false) {
@@ -904,7 +1254,7 @@
         // =====================================================
         // RENDER ACTIVE FILTER CHIPS
         // =====================================================
-        renderActiveFilters(filters) {
+        renderActiveFilters2(filters) {
             const $container = this.parent.activeFilters;
             const previousScroll = $container.scrollLeft();
             $container.empty();
@@ -943,6 +1293,115 @@
                 $container.append($chip);
             });
             $container.scrollLeft(previousScroll);
+        }
+
+        /**
+         * RENDER ACTIVE FILTER CHIPS
+         *
+         * - Displays a contextual Bootstrap Icon.
+         * - Preserves labels and individual removal.
+         * - Supports business types, categories,
+         *   subcategories and extra filters.
+         * - Preserves horizontal scroll position.
+         *
+         * @param {Array} filters
+         * @returns {YapitaBusinessFilter}
+         */
+        renderActiveFilters(filters = []) {
+
+            const $container = this.parent.activeFilters;
+
+            const previousScroll = $container.scrollLeft();
+
+            $container.empty();
+
+            if (!this.config.features.activeFilters) {
+                return this;
+            }
+
+            filters.forEach(filter => {
+
+                // ==========================================
+                // FILTER CHIP
+                // ==========================================
+
+                const $chip = $('<div>', {
+                    class: 'yapita-business-filter__chip',
+                    'data-filter-key': filter.key
+                });
+
+                // ==========================================
+                // FILTER ICON
+                // ==========================================
+
+                const iconClass =
+                    typeof filter.icon === 'string' &&
+                    /^bi-[a-z0-9-]+$/.test(filter.icon)
+                        ? filter.icon
+                        : 'bi-funnel';
+
+                const $icon = $('<i>', {
+                    class: [
+                        'bi',
+                        iconClass,
+                        'yapita-business-filter__chip-icon'
+                    ].join(' '),
+                    'aria-hidden': 'true'
+                });
+
+                // ==========================================
+                // FILTER LABEL
+                // ==========================================
+
+                const $label = $('<span>', {
+                    class: 'yapita-business-filter__chip-label',
+                    text: filter.label
+                });
+
+                // ==========================================
+                // REMOVE BUTTON
+                // ==========================================
+
+                const removeLabel =
+                    `${this.config.texts.removeFilter}: ${filter.label}`;
+
+                const $remove = $('<button>', {
+                    type: 'button',
+                    class: 'yapita-business-filter__chip-remove',
+                    'data-role': 'remove-filter',
+                    'data-filter-key': filter.key,
+                    'aria-label': removeLabel,
+                    title: removeLabel
+                });
+
+                $remove.append(
+                    $('<i>', {
+                        class: 'bi bi-x-lg',
+                        'aria-hidden': 'true'
+                    })
+                );
+
+                // ==========================================
+                // BUILD CHIP
+                // ==========================================
+
+                $chip.append(
+                    $icon,
+                    $label,
+                    $remove
+                );
+
+                $container.append($chip);
+
+            });
+
+            // ==========================================
+            // RESTORE HORIZONTAL SCROLL
+            // ==========================================
+
+            $container.scrollLeft(previousScroll);
+
+            return this;
         }
 
         // =====================================================
@@ -1051,6 +1510,24 @@
                 '[data-role="clear-all"]',
                 function () {
                     self.clearFilters();
+                }
+            );
+
+            // ==========================================
+// DISCOVERY CLICK
+// ==========================================
+
+            this.$root.on(
+                `click${ns}`,
+                '[data-role="discovery-option"]',
+                function () {
+
+                    const mode = $(this).attr('data-value');
+
+                    self.setDiscoveryMode(
+                        mode,
+                        'discovery-change'
+                    );
                 }
             );
         }
@@ -2038,64 +2515,124 @@
         // STICKY / FIXED INITIALIZATION
         // =====================================================
         initSticky() {
+
             const sticky = this.config.sticky;
-            if (!sticky.enabled) {
-                return;
+
+            // ==========================================
+            // VALIDATIONS
+            // ==========================================
+
+            if (!sticky.enabled || this.isDestroyed) {
+                return this;
             }
+
             if (!this.$anchor.length) {
                 console.warn(
                     'YapitaBusinessFilter: sticky anchor not found.'
                 );
-                return;
+
+                return this;
             }
+
+            // ==========================================
+            // BASE STICKY CONFIGURATION
+            // ==========================================
+
             this.$root.addClass(
                 'yapita-business-filter--sticky'
             );
+
             this.$root[0].style.setProperty(
                 '--ybf-z-index',
                 sticky.zIndex ?? 1020
             );
+
             const self = this;
             const ns = this.namespace;
-            // WINDOW EVENTS
-            $(window).on(
-                `scroll${ns} resize${ns} orientationchange${ns}`,
-                function () {
-                    self.scheduleSticky();
-                }
-            );
-            // INTERNAL SCROLL CONTAINERS
-            this.handleDocumentScroll = function () {
-                self.scheduleSticky();
-            };
-            document.addEventListener(
-                'scroll',
-                this.handleDocumentScroll,
-                {
-                    capture: true,
-                    passive: true
-                }
-            );
-            // OBSERVE ELEMENT DIMENSIONS
+
+            // ==========================================
+            // WINDOW SCROLL / RESIZE
+            // ==========================================
+
+            $(window)
+                .off(`scroll${ns} resize${ns} orientationchange${ns}`)
+                .on(
+                    `scroll${ns} resize${ns} orientationchange${ns}`,
+                    function () {
+                        self.scheduleSticky();
+                    }
+                );
+
+            // ==========================================
+            // INTERNAL SCROLL CONTAINER (OPTIONAL)
+            // ==========================================
+
+            if (this.$scrollContainer?.length) {
+                this.$scrollContainer.off(ns);
+            }
+
+            const scrollSelector =
+                sticky.scrollContainerSelector || null;
+
+            this.$scrollContainer = scrollSelector
+                ? $(scrollSelector).filter(function () {
+                    return (
+                        this !== document.body &&
+                        this !== document.documentElement &&
+                        this !== window
+                    );
+                })
+                : $();
+
+            if (this.$scrollContainer.length) {
+
+                this.$scrollContainer.on(
+                    `scroll${ns}`,
+                    function () {
+                        self.scheduleSticky();
+                    }
+                );
+            }
+
+            // ==========================================
+            // RESIZE OBSERVER
+            // ==========================================
+
+            if (this.resizeObserver) {
+                this.resizeObserver.disconnect();
+                this.resizeObserver = null;
+            }
+
             if (typeof ResizeObserver !== 'undefined') {
+
                 this.resizeObserver = new ResizeObserver(
                     function () {
                         self.scheduleSticky();
                     }
                 );
+
                 this.resizeObserver.observe(
                     this.$root[0]
                 );
+
                 this.resizeObserver.observe(
                     this.$anchor[0]
                 );
+
                 if (this.$header.length) {
                     this.resizeObserver.observe(
                         this.$header[0]
                     );
                 }
             }
+
+            // ==========================================
+            // INITIAL UPDATE
+            // ==========================================
+
             this.scheduleSticky();
+
+            return this;
         }
 
         // =====================================================

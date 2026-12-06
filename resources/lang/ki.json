@@ -1503,7 +1503,36 @@
     "maskana-filter-promotions-active-label": "Chanita uraychiykuna",
     "maskana-filter-promotions-description": "Kunan chanita uraychiykuna",
     "maskana-filter-radius-label": "Maskana muyupa tupu",
-    "maskana-filter-radius-description": "Maskana chawpimanta karu tupu."
+    "maskana-filter-radius-description": "Maskana chawpimanta karu tupu.",
+    "frontend.yapita.filters.types.products": "Rurashka imakuna",
+    "frontend.yapita.filters.types.services": "Yanapakuykuna",
+    "frontend.yapita.filters.types.both": "Rurashka imakunapash yanapakuykunapash",
+
+    "frontend.yapita.filters.categories.shops": "Hatun rantina wasikuna",
+    "frontend.yapita.filters.categories.food": "Mikunapash upyanakunapash",
+    "frontend.yapita.filters.categories.tourism": "Samaypash purikamaypash",
+
+    "frontend.yapita.filters.subcategories.groceries": "Mikuna imakuna",
+    "frontend.yapita.filters.subcategories.footwear": "Chaki churakuna",
+    "frontend.yapita.filters.subcategories.beauty": "Sumakyachina yanapakuykuna",
+    "frontend.yapita.filters.subcategories.other": "Shukkuna",
+    "frontend.yapita.filters.subcategories.restaurants": "Mikuna wasikuna",
+    "frontend.yapita.filters.subcategories.cafes": "Kapi wasikuna",
+    "frontend.yapita.filters.subcategories.fastFood": "Utka mikuna",
+    "frontend.yapita.filters.subcategories.lodging": "Puñuna wasikuna",
+    "frontend.yapita.filters.subcategories.tours": "Purikamay puriykuna",
+    "frontend.yapita.filters.discovery.explore": "Riksishun",
+    "frontend.yapita.filters.discovery.exploreDescription": "Kuskkuna, ruraykuna, kawsay yachaykuna",
+
+    "frontend.yapita.filters.discovery.taste": "Malliy",
+    "frontend.yapita.filters.discovery.tasteDescription": "Mikunakuna, upyanakuna",
+
+    "frontend.yapita.filters.discovery.shop": "Rantiy",
+    "frontend.yapita.filters.discovery.shopDescription": "Maki rurashkakuna, awashkakuna, imakuna",
+    "frontend.yapita.map.search.apply": "Kay kuskapi maskay",
+    "frontend.yapita.map.search.applyAriaLabel": "Kay kuskapi hatun rantina wasikunata maskay",
+    "frontend.yapita.map.search.dismissAriaLabel": "Kay kuskapi maskayta wichkay",
+    "frontend.yapita.map.search.close": "Wichkay"
 
 
 }

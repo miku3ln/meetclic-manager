@@ -18,15 +18,18 @@
             background: #445ef2 !important;
 
         }
+
         @media (max-width: 767px) {
             .header-user-menu {
                 left: 98px !important;
-                top: 47px!important;
+                top: 47px !important;
             }
         }
+
         .manager-language:hover .dropdown-menu-translator {
             z-index: 58;
         }
+
         .dropdown-menu-translator {
             left: 34px;
         }
@@ -291,7 +294,7 @@
 
         a {
 
-            text-decoration: none ;
+            text-decoration: none;
         }
     </style>
 
@@ -690,9 +693,8 @@
 
             box-shadow: 0 4px 12px rgba(68, 85, 233, .15);
 
-            transition:
-                transform .2s ease,
-                filter .2s ease;
+            transition: transform .2s ease,
+            filter .2s ease;
 
         }
 
@@ -740,11 +742,7 @@
 
             border-radius: 50%;
 
-            animation:
-                shop-grid-state-spin
-                1.3s
-                linear
-                infinite;
+            animation: shop-grid-state-spin 1.3s linear infinite;
 
         }
 
@@ -764,11 +762,7 @@
 
             object-fit: contain;
 
-            animation:
-                shop-grid-state-pulse
-                2s
-                ease-in-out
-                infinite;
+            animation: shop-grid-state-pulse 2s ease-in-out infinite;
 
         }
 
@@ -801,11 +795,7 @@
 
             background: var(--sgs-primary);
 
-            animation:
-                shop-grid-state-bounce
-                1.2s
-                ease-in-out
-                infinite;
+            animation: shop-grid-state-bounce 1.2s ease-in-out infinite;
 
         }
 
@@ -1075,7 +1065,7 @@
             .show-reg-form--login {
                 top: 63px;
                 margin-left: 121px;
-                margin-right: <?php echo $cssLabelSing ?> !important;
+                margin-right: <?php echo $cssLabelSing ?>  !important;
             }
 
             .nav-button-wrap--menu-mobiles {
@@ -1084,10 +1074,12 @@
                 right: 8px !important;
                 margin-right: 19px !important;
             }
+
             .manager-language {
 
-                right: <?php echo $cssLabelTranslator ?>!important;
+                right: <?php echo $cssLabelTranslator ?> !important;
             }
+
             .main-menu {
 
                 top: 97px !important;
@@ -1096,12 +1088,13 @@
     </style>
     <style>
         #manager-logo-content {
-            top: 4px ;
+            top: 4px;
             height: 71px !important;
         }
+
         #manager-logo-content img {
-            height: 100%!important;
-            width: auto!important;
+            height: 100% !important;
+            width: auto !important;
         }
 
         @media (max-width: 359.98px) {
@@ -1163,8 +1156,6 @@
                 line-height: 1.4;
             }
         }
-
-
 
 
         /* =========================================================
@@ -1318,14 +1309,14 @@ if (env('allowAllInOne')) {
                     $activeDictionary = 'not-active';
                     $dictionaryKichwaToCastilian = '';
                     $chaskishimi = '';
-                    $eventsManager= '';
-                    $eventsManagerParent= '';
+                    $eventsManager = '';
+                    $eventsManagerParent = '';
                     $halloweenOne = '';
                     $halloweenTwo = '';
                     $halloweenThree = '';
-                    $halloweenFour= '';
+                    $halloweenFour = '';
 
-                    $activeHalloween= 'not-active';
+                    $activeHalloween = 'not-active';
 
                     $dictionaryCastilianToKichwa = '';
 
@@ -1368,7 +1359,7 @@ if (env('allowAllInOne')) {
                     } if ($nameRoute == 'shopBusiness') {
                         $activeOurAllies = 'act-link';
 
-                    }elseif ($nameRoute == 'shop-business') {
+                    } elseif ($nameRoute == 'shop-business') {
 
                         $activeOurAllies = 'act-link';
 
@@ -1377,27 +1368,27 @@ if (env('allowAllInOne')) {
                         $eventsManager = 'act-link';
                         $eventsManagerParent = 'act-link';
 
-                    }elseif ($nameRoute == 'maskana' && $type==1) {
+                    } elseif ($nameRoute == 'maskana' && $type == 1) {
                         $activeHalloween = 'act-link';
 
                         $halloweenOne = 'act-link';
 
-                    }  elseif ($nameRoute == 'maskana' && $type==2) {
+                    } elseif ($nameRoute == 'maskana' && $type == 2) {
                         $activeHalloween = 'act-link';
 
                         $halloweenTwo = 'act-link';
 
-                    } elseif ($nameRoute == 'maskana' && $type==3) {
+                    } elseif ($nameRoute == 'maskana' && $type == 3) {
                         $activeHalloween = 'act-link';
 
                         $halloweenThree = 'act-link';
 
-                    } elseif ($nameRoute == 'maskana' && $type==4) {
+                    } elseif ($nameRoute == 'maskana' && $type == 4) {
                         $activeHalloween = 'act-link';
 
-                        $halloweenFour= 'act-link';
+                        $halloweenFour = 'act-link';
 
-                    }else if ($nameRoute == 'dictionaryType') {//CMS-TEMPLATE-MENU---KICHWA-CASTILIAN
+                    } else if ($nameRoute == 'dictionaryType') {//CMS-TEMPLATE-MENU---KICHWA-CASTILIAN
                         $activeDictionary = 'act-link';
                         if ($paramsRequest['type'] == 1) {
                             $dictionaryKichwaToCastilian = 'act-link';
@@ -1529,8 +1520,11 @@ if (env('allowAllInOne')) {
             @yield('content')
 
         </div>
+
+
         <!-- Content end -->
     </div>
+    @yield('aside-manager')
     <!-- wrapper end -->
     <!--footer -->
     <footer class="main-footer dark-footer  ">
@@ -1880,7 +1874,7 @@ if (env('allowAllInOne')) {
 
                 this.emit(
                     'maskana:location:permission',
-                    { permission: this.permission }
+                    {permission: this.permission}
                 );
 
                 return this.permission;
@@ -1981,7 +1975,7 @@ if (env('allowAllInOne')) {
             if (this.destroyed) return null;
 
             const previousLocation = this.location
-                ? { ...this.location }
+                ? {...this.location}
                 : null;
 
             const newLocation = this.parsePosition(position);
@@ -2016,13 +2010,13 @@ if (env('allowAllInOne')) {
                 this.emit(
                     'maskana:location:changed',
                     {
-                        current: { ...newLocation },
+                        current: {...newLocation},
                         previous: previousLocation
                     }
                 );
             }
 
-            return { ...newLocation };
+            return {...newLocation};
         }
 
         // ==========================================
@@ -2096,7 +2090,6 @@ if (env('allowAllInOne')) {
                 );
 
                 navigator.geolocation.getCurrentPosition(
-
                     position => {
 
                         // Ignorar resultados obsoletos
@@ -2159,7 +2152,6 @@ if (env('allowAllInOne')) {
 
             this.watchId =
                 navigator.geolocation.watchPosition(
-
                     position => {
 
                         if (generation !== this._generation) {
@@ -2249,7 +2241,7 @@ if (env('allowAllInOne')) {
         getLocation() {
 
             return this.hasLocation()
-                ? { ...this.location }
+                ? {...this.location}
                 : null;
         }
 
@@ -2427,10 +2419,10 @@ if (env('allowAllInOne')) {
             const isOpen = $button.attr('aria-expanded') === 'true';
 
             // Cambiar estado
-       $button.attr('aria-expanded', String(!isOpen));
+            $button.attr('aria-expanded', String(!isOpen));
 
             // Abrir o cerrar UL
-           $ul.toggleClass('show', !isOpen);
+            $ul.toggleClass('show', !isOpen);
 
             console.log('Dropdown abierto:', !isOpen);
         });
@@ -2478,7 +2470,6 @@ if (env('allowAllInOne')) {
         });
 
     }
-
 
 
     var $businessMainInformation = <?php echo json_encode($businessMainInformation) ?>;

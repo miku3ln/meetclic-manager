@@ -550,66 +550,95 @@
             // TIPOS DE EMPRESA
             // =====================================
 
+
             businessTypes: [
                 {
                     id: 1,
                     value: 'PRODUCTS',
-                    label: 'Productos',
+                    label: @json(__('frontend.yapita.filters.types.products')),
                     icon: 'bi-cart3'
                 },
                 {
                     id: 2,
                     value: 'SERVICES',
-                    label: 'Servicios',
+                    label: @json(__('frontend.yapita.filters.types.services')),
                     icon: 'bi-wrench-adjustable'
                 },
                 {
                     id: 3,
                     value: 'BOTH',
-                    label: 'Productos y servicios',
+                    label: @json(__('frontend.yapita.filters.types.both')),
                     icon: 'bi-layers'
                 }
             ],
 
-            // =====================================
-            // CATEGORIAS Y SUBCATEGORIAS
-            // =====================================
+// ==========================================
+// CATEGORIES AND SUBCATEGORIES
+// ==========================================
 
             categories: [
                 {
                     id: 1,
-                    name: 'Comercios / Establecimientos',
+                    name: @json(__('frontend.yapita.filters.categories.shops')),
                     icon: 'bi-shop',
 
                     subcategories: [
-                        {id: 11, name: 'Abarrotes'},
-                        {id: 12, name: 'Calzado'},
-                        {id: 13, name: 'Estética y belleza'},
-                        {id: 14, name: 'Otros'}
+                        {
+                            id: 11,
+                            name: @json(__('frontend.yapita.filters.subcategories.groceries'))
+                        },
+                        {
+                            id: 12,
+                            name: @json(__('frontend.yapita.filters.subcategories.footwear'))
+                        },
+                        {
+                            id: 13,
+                            name: @json(__('frontend.yapita.filters.subcategories.beauty'))
+                        },
+                        {
+                            id: 14,
+                            name: @json(__('frontend.yapita.filters.subcategories.other'))
+                        }
                     ]
                 },
                 {
                     id: 2,
-                    name: 'Comida y Bebida',
+                    name: @json(__('frontend.yapita.filters.categories.food')),
                     icon: 'bi-cup-hot',
 
                     subcategories: [
-                        {id: 21, name: 'Restaurantes'},
-                        {id: 22, name: 'Cafeterías'},
-                        {id: 23, name: 'Comida rápida'}
+                        {
+                            id: 21,
+                            name: @json(__('frontend.yapita.filters.subcategories.restaurants'))
+                        },
+                        {
+                            id: 22,
+                            name: @json(__('frontend.yapita.filters.subcategories.cafes'))
+                        },
+                        {
+                            id: 23,
+                            name: @json(__('frontend.yapita.filters.subcategories.fastFood'))
+                        }
                     ]
                 },
                 {
                     id: 3,
-                    name: 'Ocio / Turismo',
+                    name: @json(__('frontend.yapita.filters.categories.tourism')),
                     icon: 'bi-map',
 
                     subcategories: [
-                        {id: 31, name: 'Hospedaje'},
-                        {id: 32, name: 'Paseos turísticos'}
+                        {
+                            id: 31,
+                            name: @json(__('frontend.yapita.filters.subcategories.lodging'))
+                        },
+                        {
+                            id: 32,
+                            name: @json(__('frontend.yapita.filters.subcategories.tours'))
+                        }
                     ]
                 }
             ],
+
 
             // =====================================
             // FILTROS ADICIONALES

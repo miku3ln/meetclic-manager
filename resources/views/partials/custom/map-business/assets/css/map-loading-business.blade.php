@@ -261,3 +261,166 @@
         }
     }
 </style>
+
+<style id="search-map">
+
+    /* ==========================================
+       MAP SEARCH CONTROL
+    ========================================== */
+
+    .business-map-layout {
+        position: relative;
+    }
+
+    .yapita-map-search {
+        position: absolute;
+
+        /* BOTTOM POSITION */
+        top: auto;
+        bottom: 48px;
+
+        /* CENTER HORIZONTALLY */
+        left: 50%;
+        transform: translateX(-50%);
+
+        z-index: 1000;
+
+        display: flex;
+        align-items: center;
+        gap: 4px;
+
+        max-width: calc(100% - 100px);
+        padding: 4px;
+
+        background: #ffffff;
+        border: 1px solid #e3e8f2;
+        border-radius: 999px;
+
+        box-shadow: 0 4px 16px rgba(20, 35, 75, 0.16);
+    }
+
+    .yapita-map-search[hidden] {
+        display: none !important;
+    }
+
+    /* ==========================================
+       SEARCH BUTTON
+    ========================================== */
+
+    .yapita-map-search__button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+
+        min-width: 0;
+        min-height: 36px;
+        padding: 6px 10px;
+
+        background: transparent;
+        border: 0;
+        border-radius: 999px;
+
+        color: #304de1;
+        font-size: 13px;
+        font-weight: 700;
+        white-space: nowrap;
+
+        cursor: pointer;
+    }
+
+    .yapita-map-search__button:hover {
+        background: #f0f3ff;
+    }
+
+    .yapita-map-search__icon {
+        flex-shrink: 0;
+        font-size: 16px;
+    }
+
+    .yapita-map-search__label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* ==========================================
+       CLOSE BUTTON
+    ========================================== */
+
+    .yapita-map-search__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+
+        background: #f3f5fb;
+        border: 0;
+        border-radius: 50%;
+
+        color: #60708c;
+        font-size: 13px;
+
+        cursor: pointer;
+    }
+
+    .yapita-map-search__close:hover {
+        background: #e8ecf5;
+        color: #17284a;
+    }
+
+    /* ==========================================
+       ACCESSIBILITY
+    ========================================== */
+
+    .yapita-map-search__button:focus-visible,
+    .yapita-map-search__close:focus-visible {
+        outline: 2px solid #4354eb;
+        outline-offset: 2px;
+    }
+
+    /* ==========================================
+       MOBILE
+    ========================================== */
+
+    @media (max-width: 575.98px) {
+
+        .yapita-map-search {
+            top: auto;
+            bottom: 54px;
+
+            max-width: calc(100% - 80px);
+        }
+
+        .yapita-map-search__button {
+            font-size: 12px;
+            gap: 6px;
+        }
+    }
+
+    /* ==========================================
+       SMALL MOBILE
+    ========================================== */
+
+    @media (max-width: 360px) {
+
+        .yapita-map-search {
+            bottom: 58px;
+            max-width: calc(100% - 50px);
+        }
+
+        .yapita-map-search__button {
+            padding: 6px 8px;
+            font-size: 11px;
+        }
+
+        .yapita-map-search__close {
+            width: 32px;
+            height: 32px;
+        }
+    }
+
+</style>
+

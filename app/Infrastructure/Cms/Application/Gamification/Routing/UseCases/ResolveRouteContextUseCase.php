@@ -6,7 +6,7 @@ use App\Infrastructure\Cms\Domain\Gamification\Routing\DTOs\RouteResolveInputDTO
 use App\Infrastructure\Cms\Domain\Gamification\Routing\DTOs\RouteResolveResultDTO;
 use App\Infrastructure\Cms\Domain\Gamification\Routing\Ports\BusinessReadPort;
 
-class ResolveRouteContextUseCase
+class ResolveRouteContextUseCase//TODO GAMIFICATION
 {
     // === ROUTE NAMES (tus constantes) ===
     public const GAMIFICATION_BUSINESS_DETAILS = "businessDetails";

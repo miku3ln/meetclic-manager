@@ -958,7 +958,7 @@
     .manager-map {
         position: relative;
         width: 100%;
-        height: 84.6dvh;
+        height: 90dvh;
         overflow: hidden;
         padding: 0;
         margin: 0;
@@ -4883,5 +4883,6 @@
     }
 
 </style>
+
 @include('partials.auth.modals.modal-manager-reward')
 

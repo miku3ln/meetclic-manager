@@ -503,6 +503,217 @@
         searchQuery: ''
     };
 
+    // ==========================================
+    // MAP SEARCH - MANUAL SEARCH STATE
+    // ==========================================
+
+    const mapSearchState = {
+
+        map: null,
+
+        // True only when the user drags the map.
+        userDragging: false,
+
+        // New visual center not yet searched.
+        pendingCenter: null,
+
+        // Minimum movement to suggest another search.
+        minDistanceMeters: 150,
+
+        // Registered Leaflet handlers.
+        handlers: null,
+
+        // Registered jQuery event namespace.
+        namespace: '.yapitaMapSearch'
+    };
+
+    // ==========================================
+    // SHOW / HIDE SEARCH CONTROL
+    // ==========================================
+
+    function setMapSearchVisible(visible = false) {
+
+        $('#yapita-map-search').prop(
+            'hidden',
+            !Boolean(visible)
+        );
+    }
+
+    // ==========================================
+    // CLEAR PENDING SEARCH
+    // ==========================================
+
+    function clearPendingMapSearch() {
+
+        mapSearchState.pendingCenter = null;
+        mapSearchState.userDragging = false;
+
+        setMapSearchVisible(false);
+    }
+
+    // ==========================================
+    // VALIDATE MAP SEARCH CENTER
+    // ==========================================
+
+    function isValidMapSearchCenter(center) {
+
+        if (!center) {
+            return false;
+        }
+
+        const lat = Number(center.lat);
+        const lng = Number(center.lng);
+
+        return (
+            Number.isFinite(lat) &&
+            Number.isFinite(lng) &&
+            Math.abs(lat) <= 90 &&
+            Math.abs(lng) <= 180
+        );
+    }
+
+    // ==========================================
+    // HANDLE USER MAP MOVEMENT
+    // ==========================================
+
+    function handleManualMapMove(center) {
+
+        if (!isValidMapSearchCenter(center)) {
+            clearPendingMapSearch();
+            return;
+        }
+
+        const searchedCenter = L.latLng(
+            Number(businessFilters.latitude),
+            Number(businessFilters.longitude)
+        );
+
+        const visualCenter = L.latLng(
+            Number(center.lat),
+            Number(center.lng)
+        );
+
+        const distanceMeters =
+            searchedCenter.distanceTo(visualCenter);
+
+        // Keep the current results if the movement
+        // is too small to justify another search.
+        if (
+            distanceMeters <
+            mapSearchState.minDistanceMeters
+        ) {
+            clearPendingMapSearch();
+            return;
+        }
+
+        mapSearchState.pendingCenter = {
+            lat: visualCenter.lat,
+            lng: visualCenter.lng
+        };
+
+        setMapSearchVisible(true);
+    }
+
+    // ==========================================
+    // EXECUTE SEARCH ONLY ON BUTTON CLICK
+    // ==========================================
+
+    function applyPendingMapSearch() {
+
+        const center = mapSearchState.pendingCenter;
+
+        if (!isValidMapSearchCenter(center)) {
+            return null;
+        }
+
+        const latitude = Number(center.lat);
+        const longitude = Number(center.lng);
+
+        clearPendingMapSearch();
+
+        // Preserves all current filters:
+        // discovery, categories, promotions, radius,
+        // rewards, searchQuery and other fields.
+        return updateBusinessFilters({
+            latitude,
+            longitude
+        });
+    }
+
+    // ==========================================
+    // REGISTER SEARCH CONTROLS
+    // ==========================================
+
+    function initMapSearchControls(map) {
+
+        if (!map) {
+            return;
+        }
+
+        // Remove old Leaflet listeners, if any.
+        if (
+            mapSearchState.map &&
+            mapSearchState.handlers
+        ) {
+            mapSearchState.map.off(
+                'dragstart',
+                mapSearchState.handlers.dragstart
+            );
+        }
+
+        mapSearchState.map = map;
+
+        mapSearchState.handlers = {
+
+            dragstart: function () {
+
+                // A real map drag has started.
+                // Zoom-only events do not set this flag.
+                mapSearchState.userDragging = true;
+            }
+        };
+
+        map.on(
+            'dragstart',
+            mapSearchState.handlers.dragstart
+        );
+
+        const ns = mapSearchState.namespace;
+        const $control = $('#yapita-map-search');
+
+        // Prevent map interaction when pressing controls.
+        if ($control.length) {
+            L.DomEvent.disableClickPropagation(
+                $control[0]
+            );
+        }
+
+        $control
+            .off(ns)
+            .on(
+                `click${ns}`,
+                '[data-role="map-search-apply"]',
+                function (event) {
+
+                    event.preventDefault();
+
+                    applyPendingMapSearch();
+                }
+            )
+            .on(
+                `click${ns}`,
+                '[data-role="map-search-dismiss"]',
+                function (event) {
+
+                    event.preventDefault();
+
+                    clearPendingMapSearch();
+                }
+            );
+
+        clearPendingMapSearch();
+    }
+
     /**
      * Inicializar administrador.
      */
@@ -587,8 +798,9 @@
      */
     function registerBusinessMapEvents() {
         let mapLocationController = null;
-        mapController.on('map:init', async ({map, count}) => {
 
+        mapController.on('map:init', async ({map, count}) => {
+            initMapSearchControls(map);
             YapitaMapEvents.emit(
                 YapitaMapEventTypes.MAP_READY,
                 {
@@ -858,12 +1070,25 @@
             // ==========================================
             // ACTUALIZAR FILTROS Y CONSULTAR EMPRESAS
             // ==========================================
-
+/*
             updateBusinessFilters({
                 latitude,
                 longitude
             });
+*/
 
+            if (!mapSearchState.userDragging) {
+                return;
+            }
+
+            // Consume the drag flag.
+            mapSearchState.userDragging = false;
+
+            // ==========================================
+            // ONLY PREPARE THE NEW SEARCH
+            // ==========================================
+
+            handleManualMapMove(center);
         });
     }
 
@@ -871,8 +1096,7 @@
      * Construir parámetros exactos del backend.
      */
     function buildBusinessRequestParams() {
-
-        return {
+        const resultFilters = {
             allowLocation: allowLocation,
             latitude: businessFilters.latitude,
             longitude: businessFilters.longitude,
@@ -890,6 +1114,10 @@
             businessFilters.onlyAlliedCompanies,
 
             searchQuery: businessFilters.searchQuery
+        };
+        return {
+            ...businessFilters,
+           ... resultFilters,
         };
     }
 
@@ -1454,7 +1682,28 @@
 
         mapController = null;
         businessMapInitialized = false;
+// ==========================================
+// REMOVE MANUAL MAP SEARCH EVENTS
+// ==========================================
 
+        if (
+            mapSearchState.map &&
+            mapSearchState.handlers
+        ) {
+            mapSearchState.map.off(
+                'dragstart',
+                mapSearchState.handlers.dragstart
+            );
+        }
+
+        $('#yapita-map-search').off(
+            mapSearchState.namespace
+        );
+
+        mapSearchState.map = null;
+        mapSearchState.handlers = null;
+
+        clearPendingMapSearch();
         setBusinessLoading(false);
     }
 

@@ -30,8 +30,8 @@
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
     >
     <style>
-        .business-detail__route-badge{
-            display:none !important;
+        .business-detail__route-badge {
+            display: none !important;
         }
 
         /* ==========================================
@@ -121,9 +121,8 @@
 
             box-shadow: 0 5px 12px rgba(246, 189, 0, 0.18);
 
-            transition:
-                background 0.2s ease,
-                transform 0.2s ease;
+            transition: background 0.2s ease,
+            transform 0.2s ease;
         }
 
         .business-detail__shop-button:hover {
@@ -183,12 +182,261 @@
             }
         }
 
-        .business-detail__community-card{
-            display:none !important;
+        .business-detail__community-card {
+            display: none !important;
         }
+
         .business-map-aside--detail {
             padding-bottom: 20px;
         }
+    </style>
+
+    <style id="filters-head">
+
+        /* ==========================================
+           YAPITA BUSINESS FILTER - DISCOVERY
+        ========================================== */
+
+        .yapita-business-filter__discovery {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+            width: 100%;
+            margin-bottom: 14px;
+        }
+
+        /* ==========================================
+           CARD
+        ========================================== */
+
+        .yapita-business-filter__discovery-item {
+            --discovery-bg: #f2f5ff;
+            --discovery-text: #183cab;
+            --discovery-border: transparent;
+
+            --discovery-hover-bg: #e6edff;
+            --discovery-hover-text: #12318f;
+            --discovery-hover-border: #8da8ff;
+
+            --discovery-active-bg: #e0eaff;
+            --discovery-active-text: #1040c5;
+            --discovery-active-border: #4263eb;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            width: 100%;
+            min-width: 0;
+            min-height: 78px;
+
+            padding: 10px 6px;
+            gap: 5px;
+
+            background: var(--discovery-bg);
+            color: var(--discovery-text);
+
+            border: 1.5px solid var(--discovery-border);
+            border-radius: 16px;
+
+            cursor: pointer;
+            text-align: center;
+
+            transition: background-color 160ms ease,
+            border-color 160ms ease,
+            color 160ms ease,
+            box-shadow 160ms ease;
+
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* ==========================================
+           ICON
+        ========================================== */
+
+        .yapita-business-filter__discovery-icon {
+            display: block;
+            flex-shrink: 0;
+            font-size: 25px;
+            line-height: 1;
+        }
+
+        /* ==========================================
+           TITLE
+        ========================================== */
+
+        .yapita-business-filter__discovery-name {
+            display: block;
+            width: 100%;
+
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.25;
+
+            overflow-wrap: anywhere;
+            hyphens: auto;
+            text-align: center;
+        }
+
+        /* ==========================================
+           HOVER
+        ========================================== */
+
+        @media (hover: hover) {
+            .yapita-business-filter__discovery-item:hover {
+                background: var(--discovery-hover-bg);
+                color: var(--discovery-hover-text);
+                border-color: var(--discovery-hover-border);
+            }
+        }
+
+        /* ==========================================
+           ACTIVE
+        ========================================== */
+
+        .yapita-business-filter__discovery-item--active,
+        .yapita-business-filter__discovery-item--active:hover {
+            background: var(--discovery-active-bg);
+            color: var(--discovery-active-text);
+            border-color: var(--discovery-active-border);
+
+            box-shadow: inset 0 0 0 1px var(--discovery-active-border);
+        }
+
+        /* ==========================================
+           KEYBOARD FOCUS
+        ========================================== */
+
+        .yapita-business-filter__discovery-item:focus-visible {
+            outline: 2px solid #2563eb;
+            outline-offset: 3px;
+        }
+
+        /* ==========================================
+           RESPONSIVE - SMALL MOBILE
+        ========================================== */
+
+        @media (max-width: 380px) {
+
+            .yapita-business-filter__discovery {
+                gap: 6px;
+                margin-bottom: 12px;
+            }
+
+            .yapita-business-filter__discovery-item {
+                min-height: 72px;
+                padding: 9px 4px;
+                border-radius: 13px;
+            }
+
+            .yapita-business-filter__discovery-icon {
+                font-size: 22px;
+            }
+
+            .yapita-business-filter__discovery-name {
+                font-size: 12px;
+            }
+        }
+
+        /* ==========================================
+           DESKTOP
+        ========================================== */
+
+        @media (min-width: 768px) {
+
+            .yapita-business-filter__discovery {
+                gap: 12px;
+                margin-bottom: 16px;
+            }
+
+            .yapita-business-filter__discovery-item {
+                min-height: 84px;
+            }
+
+            .yapita-business-filter__discovery-icon {
+                font-size: 27px;
+            }
+
+            .yapita-business-filter__discovery-name {
+                font-size: 14px;
+            }
+        }
+
+        /* ==========================================
+           ACCESSIBILITY
+        ========================================== */
+
+        @media (prefers-reduced-motion: reduce) {
+            .yapita-business-filter__discovery-item {
+                transition: none;
+            }
+        }
+
+    </style>
+
+    <style>
+
+        /* ==========================================
+           YAPITA - LEAFLET MOBILE TOUCH
+        ========================================== */
+
+
+        /* ==========================================
+           YAPITA - MOBILE TOUCH BEHAVIOR
+           Map gestures without blocking page refresh
+        ========================================== */
+
+        @media (pointer: coarse) {
+
+            /* ======================================
+               DOCUMENT - KEEP NATIVE BEHAVIOR
+            ====================================== */
+
+            html,
+            body {
+                overscroll-behavior-y: auto;
+            }
+
+            /* ======================================
+               MAP CONTAINER
+            ====================================== */
+
+            .manager-map {
+                overflow: hidden;
+                overscroll-behavior: contain;
+            }
+
+            .manager-map .business-map-layout {
+                overflow: hidden;
+                overscroll-behavior: contain;
+            }
+
+            /* ======================================
+               LEAFLET MAP - HANDLE TOUCH GESTURES
+            ====================================== */
+
+            .manager-map .business-map-layout__map,
+            .manager-map .business-map-layout__map.leaflet-container {
+                touch-action: none;
+                overscroll-behavior: none;
+            }
+
+            /* ======================================
+               INTERNAL PANELS
+            ====================================== */
+
+            .yapita-business-filter-aside__body,
+            .business-map-aside__content {
+                overflow-y: auto;
+                overscroll-behavior-y: contain;
+
+                -webkit-overflow-scrolling: touch;
+                touch-action: pan-y;
+            }
+        }
+
+
     </style>
     @include('cityBook.web.shop-business.partials.style-manager-maps')
     @include('partials.custom.map-business.assets.css.map-loading-business')
@@ -823,7 +1071,50 @@
         ========================================== -->
 
         <div class="business-map-layout">
-            @include('cityBook.web.shop-business.partials.filters.business-filter-aside')
+
+            <!-- ==========================================
+                 MAP SEARCH / SEARCH IN THIS AREA
+            ========================================== -->
+
+
+            <div
+                id="yapita-map-search"
+                class="yapita-map-search"
+                data-role="map-search"
+                hidden
+            >
+                <button
+                    type="button"
+                    class="yapita-map-search__button"
+                    data-role="map-search-apply"
+                    aria-label="{{ __('frontend.yapita.map.search.applyAriaLabel') }}"
+                >
+                    <i
+                        class="bi bi-search yapita-map-search__icon"
+                        aria-hidden="true"
+                    ></i>
+
+                    <span class="yapita-map-search__label">
+            {{ __('frontend.yapita.map.search.apply') }}
+        </span>
+                </button>
+
+                <button
+                    type="button"
+                    class="yapita-map-search__close"
+                    data-role="map-search-dismiss"
+                    aria-label="{{ __('frontend.yapita.map.search.dismissAriaLabel') }}"
+                    title="{{ __('frontend.yapita.map.search.close') }}"
+                >
+                    <i
+                        class="bi bi-x-lg"
+                        aria-hidden="true"
+                    ></i>
+                </button>
+            </div>
+
+
+
             @include('cityBook.web.shop-business.partials.filters.business-filter')
 
             <!-- ======================================
@@ -899,7 +1190,6 @@
             ></div>
 
 
-
             <!-- ======================================
                  MENSAJES DEL SISTEMA
             ====================================== -->
@@ -953,4 +1243,7 @@
 
     </div>
 
+@endsection
+@section('aside-manager')
+    @include('cityBook.web.shop-business.partials.filters.business-filter-aside')
 @endsection

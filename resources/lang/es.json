@@ -1532,6 +1532,35 @@
     "maskana-filter-promotions-active-label": "Promociones",
     "maskana-filter-promotions-description": "Promociones vigentes",
     "maskana-filter-radius-label": "Radio de búsqueda",
-    "maskana-filter-radius-description": "Distancia desde el centro de búsqueda."
+    "maskana-filter-radius-description": "Distancia desde el centro de búsqueda.",
 
+    "frontend.yapita.filters.types.products": "Productos",
+    "frontend.yapita.filters.types.services": "Servicios",
+    "frontend.yapita.filters.types.both": "Productos y servicios",
+
+    "frontend.yapita.filters.categories.shops": "Comercios / Establecimientos",
+    "frontend.yapita.filters.categories.food": "Comida y Bebida",
+    "frontend.yapita.filters.categories.tourism": "Ocio / Turismo",
+
+    "frontend.yapita.filters.subcategories.groceries": "Abarrotes",
+    "frontend.yapita.filters.subcategories.footwear": "Calzado",
+    "frontend.yapita.filters.subcategories.beauty": "Estética y belleza",
+    "frontend.yapita.filters.subcategories.other": "Otros",
+    "frontend.yapita.filters.subcategories.restaurants": "Restaurantes",
+    "frontend.yapita.filters.subcategories.cafes": "Cafeterías",
+    "frontend.yapita.filters.subcategories.fastFood": "Comida rápida",
+    "frontend.yapita.filters.subcategories.lodging": "Hospedaje",
+    "frontend.yapita.filters.subcategories.tours": "Paseos turísticos",
+    "frontend.yapita.filters.discovery.explore": "Explora",
+    "frontend.yapita.filters.discovery.exploreDescription": "Lugares, actividades y experiencias",
+
+    "frontend.yapita.filters.discovery.taste": "Saborea",
+    "frontend.yapita.filters.discovery.tasteDescription": "Gastronomía y bebidas",
+
+    "frontend.yapita.filters.discovery.shop": "Compra",
+    "frontend.yapita.filters.discovery.shopDescription": "Artesanías, textiles y productos",
+    "frontend.yapita.map.search.apply": "Buscar en esta zona",
+    "frontend.yapita.map.search.applyAriaLabel": "Buscar empresas en esta zona",
+    "frontend.yapita.map.search.dismissAriaLabel": "Cerrar búsqueda en esta zona",
+    "frontend.yapita.map.search.close": "Cerrar"
 }

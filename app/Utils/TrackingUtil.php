@@ -27,6 +27,100 @@ use Illuminate\Support\Facades\Session;
 
 class TrackingUtil
 {
+    /**
+     * Check whether the current user can execute
+     * gamification task tracking.
+     *
+     * @return bool
+     */
+    public function canTrackGamingTask(): bool
+    {
+        return auth()->check();
+    }
+
+    /**
+     * GET GAMIFICATION PARAMETERS BY PAGE
+     *
+     * Processes gamification tasks only for
+     * authenticated users and eligible GET routes.
+     *
+     * Authentication is centralized in TrackingUtil.
+     *
+     * @param mixed $params
+     * @return array
+     */
+    public function getParamsPageGamification($params) // TODO GAMIFICATION
+    {
+        $type = 1;
+        $request =$params["request"];
+        $routeName = $request->route()?->getName();
+        $gamificationDataTask = [
+            'success' => false,
+            'type' => 96,
+            'message' => 'No existe configuracion para esta url en yapitas'
+        ];
+
+        if (!$this->canTrackGamingTask()) {
+            return $gamificationDataTask;
+        }
+
+        // ==========================================
+        // EXCLUDED ROUTES
+        // ==========================================
+
+        $excludedRoutes = [
+            'participantes',
+            'maskana',
+            'ourAllies',
+            'authorSingle',
+            'contactUsBee',
+            'traductor',
+            'diccionario',
+            'apuntes',
+            'yachashun',
+            'ricksichishun',
+            'howItWorks',
+            'homeBackLine',
+            'bee',
+            'aboutUsBee',
+            'reviewsTo',
+            'pointsSales',
+            'boardingEmbarkation',
+            'boarding-embarkation-management',
+            'orders',
+            'listingsQueen',
+            'businessEmployer',
+            'business',
+            'managerProductBusiness',
+            'homeIndexFrontend',
+            'getAdminGamificationFrontend',
+            'myProfile',
+            'profileAccount',
+            'password',
+            'suggestionsMailBox'
+        ];
+
+        // ==========================================
+        // VALIDATE ROUTE AND REQUEST METHOD
+        // ==========================================
+
+        if (
+            !$request->isMethod('get') ||
+            in_array($routeName, $excludedRoutes, true)
+        ) {
+            return $gamificationDataTask;
+        }
+
+        // ==========================================
+        // PROCESS GAMIFICATION TASK
+        // ==========================================
+
+        return $this->managerGamingTask(
+            $request,
+            $type
+        );
+    }
+
     const ROUTE_BUSINESS_DETAILS = "business-details";
     const TASK_TOAST = [
         -2 => [
@@ -280,7 +374,7 @@ class TrackingUtil
 
     }
 
-    public function resolveRouteParamsForGamification($request)
+    public function resolveRouteParamsForGamification($request)//TODO GAMIFICATION
     {
         $route = $request->route();
         $routeName = $route ? (string)$route->getName() : '';

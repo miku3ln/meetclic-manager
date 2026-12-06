@@ -1540,7 +1540,36 @@
     "maskana-filter-promotions-active-label": "Promotions",
     "maskana-filter-promotions-description": "Current promotions",
     "maskana-filter-radius-label": "Search radius",
-    "maskana-filter-radius-description": "Distance from the search center."
+    "maskana-filter-radius-description": "Distance from the search center.",
+    "frontend.yapita.filters.types.products": "Products",
+    "frontend.yapita.filters.types.services": "Services",
+    "frontend.yapita.filters.types.both": "Products and services",
+
+    "frontend.yapita.filters.categories.shops": "Shops / Businesses",
+    "frontend.yapita.filters.categories.food": "Food and Drinks",
+    "frontend.yapita.filters.categories.tourism": "Leisure / Tourism",
+
+    "frontend.yapita.filters.subcategories.groceries": "Groceries",
+    "frontend.yapita.filters.subcategories.footwear": "Footwear",
+    "frontend.yapita.filters.subcategories.beauty": "Beauty and personal care",
+    "frontend.yapita.filters.subcategories.other": "Others",
+    "frontend.yapita.filters.subcategories.restaurants": "Restaurants",
+    "frontend.yapita.filters.subcategories.cafes": "Cafés",
+    "frontend.yapita.filters.subcategories.fastFood": "Fast food",
+    "frontend.yapita.filters.subcategories.lodging": "Accommodation",
+    "frontend.yapita.filters.subcategories.tours": "Tourist excursions",
+    "frontend.yapita.filters.discovery.explore": "Explore",
+    "frontend.yapita.filters.discovery.exploreDescription": "Places, activities and experiences",
+
+    "frontend.yapita.filters.discovery.taste": "Taste",
+    "frontend.yapita.filters.discovery.tasteDescription": "Food and drinks",
+
+    "frontend.yapita.filters.discovery.shop": "Shop",
+    "frontend.yapita.filters.discovery.shopDescription": "Handicrafts, textiles and products",
+    "frontend.yapita.map.search.apply": "Search this area",
+    "frontend.yapita.map.search.applyAriaLabel": "Search for businesses in this area",
+    "frontend.yapita.map.search.dismissAriaLabel": "Dismiss search in this area",
+    "frontend.yapita.map.search.close": "Close"
 
 
 }

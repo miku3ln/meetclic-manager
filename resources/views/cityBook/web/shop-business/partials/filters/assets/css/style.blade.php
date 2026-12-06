@@ -614,7 +614,5 @@
             padding: 0 7px;
         }
     }
-    aside#yapita-business-filter-aside {
-        margin-top: 96px;
-    }
+
 </style>

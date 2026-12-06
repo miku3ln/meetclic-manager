@@ -5,7 +5,18 @@
         id="yapita-business-filter"
         class="yapita-business-filter"
     >
+        <!-- =====================================
+                   DISCOVERY / EXPLORA, SABOREA, COMPRA
+              ====================================== -->
 
+        <div
+            class="yapita-business-filter__discovery"
+            data-role="discovery"
+            role="group"
+            aria-label="Explorar negocios por interés"
+        >
+            <!-- Generated dynamically from config -->
+        </div>
         <!-- =====================================
              TOOLBAR PRINCIPAL
         ====================================== -->
