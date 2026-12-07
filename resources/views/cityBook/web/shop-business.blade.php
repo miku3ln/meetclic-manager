@@ -8,6 +8,7 @@
 @endsection
 @section('data-modal')
     @include('cityBook.web.shop-business.partials.yapita.register.modal')
+    @include('partials.custom.yapitas.modals.intro-manager-yapita')
 
 @endsection
 @section('additional-styles')
@@ -445,10 +446,12 @@
 
     @include('cityBook.web.shop-business.partials.filters.assets.css.style')
     @include('cityBook.web.shop-business.partials.filters.assets.css.yapita-business-filter-aside')
+    @include('partials.custom.yapitas.modals.assets.css-intro-manager-yapita')
 
 @endsection
 @section('additional-scripts')
     @include('cityBook.web.shop-business.partials.yapita.register.assets.util-social-network-authentication')
+    @include('partials.custom.yapitas.modals.assets.js-intro-manager-yapita')
 
     @php
         $maskanaTranslations = [
