@@ -12,17 +12,122 @@
             <h3 class="yapita-business-filter-aside__section-title"><i class="bi bi-shop"></i> <span data-role="type-label"></span></h3>
             <div class="yapita-business-filter-aside__types" data-role="business-types"></div>
         </section>
-        <section class="yapita-business-filter-aside__section" data-role="category-section">
-            <label for="ybf-category" class="yapita-business-filter-aside__section-title"><i class="bi bi-grid"></i> <span data-role="category-label"></span></label>
-            <div class="yapita-business-filter-aside__select-container"><select id="ybf-category" class="form-select yapita-business-filter-aside__select" data-role="category"></select></div>
-            <div class="yapita-business-filter-aside__subcategory" data-role="subcategory-section">
-                <div class="yapita-business-filter-aside__field-header">
-                    <label for="ybf-subcategory" class="yapita-business-filter-aside__section-title"><i class="bi bi-tags"></i> <span data-role="subcategory-label"></span></label>
-                    <span class="yapita-business-filter-aside__selection-count" data-role="subcategory-count" hidden></span>
-                </div>
-                <div class="yapita-business-filter-aside__select-container"><select id="ybf-subcategory" class="form-select yapita-business-filter-aside__select yapita-business-filter-aside__select--multiple" data-role="subcategory" multiple disabled></select></div>
-                <small class="yapita-business-filter-aside__field-help" data-role="subcategory-help"></small>
+        <!-- ================================================
+         CATEGORIES AND SUBCATEGORIES
+    ================================================= -->
+
+        <section
+            class="yapita-business-filter-aside__section
+           yapita-business-filter-aside__category-section"
+            data-role="category-section"
+        >
+
+            <!-- ============================================
+                 CATEGORY HEADER
+            ============================================= -->
+
+            <div class="yapita-business-filter-aside__field-header">
+
+                <h3
+                    id="ybf-category-label"
+                    class="yapita-business-filter-aside__section-title"
+                >
+                    <i class="bi bi-grid" aria-hidden="true"></i>
+
+                    <span data-role="category-label"></span>
+                </h3>
+
+                <span
+                    class="yapita-business-filter-aside__selection-count"
+                    data-role="category-count"
+                    hidden
+                ></span>
+
             </div>
+
+            <!-- ============================================
+                 CATEGORY CAROUSEL
+            ============================================= -->
+
+            <div
+                class="yapita-business-filter-aside__carousel-container"
+                data-role="category-carousel-container"
+            >
+
+                <div
+                    id="ybf-category"
+                    class="owl-carousel
+                   yapita-business-filter-aside__category-carousel"
+                    data-role="category"
+                    role="group"
+                    aria-labelledby="ybf-category-label"
+                ></div>
+
+            </div>
+
+            <!-- ============================================
+                 SUBCATEGORY SECTION
+            ============================================= -->
+
+            <div
+                class="yapita-business-filter-aside__subcategory"
+                data-role="subcategory-section"
+                hidden
+            >
+
+                <!-- SUBCATEGORY HEADER -->
+
+                <div
+                    class="yapita-business-filter-aside__field-header"
+                >
+
+                    <h3
+                        id="ybf-subcategory-label"
+                        class="yapita-business-filter-aside__section-title"
+                    >
+                        <i class="bi bi-tags" aria-hidden="true"></i>
+
+                        <span data-role="subcategory-label"></span>
+                    </h3>
+
+                    <span
+                        class="yapita-business-filter-aside__selection-count"
+                        data-role="subcategory-count"
+                        aria-live="polite"
+                        hidden
+                    ></span>
+
+                </div>
+
+                <!-- SUBCATEGORY CAROUSEL -->
+
+                <div
+                    class="yapita-business-filter-aside__carousel-container"
+                    data-role="subcategory-carousel-container"
+                >
+
+                    <div
+                        id="ybf-subcategory"
+                        class="owl-carousel
+                       yapita-business-filter-aside__subcategory-carousel"
+                        data-role="subcategory"
+                        role="group"
+                        aria-labelledby="ybf-subcategory-label"
+                        aria-describedby="ybf-subcategory-help"
+                    ></div>
+
+                </div>
+
+                <!-- SUBCATEGORY HELP -->
+
+                <small
+                    id="ybf-subcategory-help"
+                    class="yapita-business-filter-aside__field-help"
+                    data-role="subcategory-help"
+                ></small>
+
+            </div>
+
         </section>
         <div class="yapita-business-filter-aside__extra-filters" data-role="extra-filters"></div>
     </div>

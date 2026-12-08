@@ -191,7 +191,6 @@
             padding-bottom: 20px;
         }
     </style>
-
     <style id="filters-head">
 
         /* ==========================================
@@ -375,7 +374,6 @@
         }
 
     </style>
-
     <style>
 
         /* ==========================================
@@ -439,15 +437,485 @@
 
 
     </style>
+    <style id="categories-filters">
+        /* =====================================================
+   YAPITA - CATEGORY / SUBCATEGORY CAROUSELS
+===================================================== */
+
+        .yapita-business-filter-aside__category-section {
+            --ybf-category-primary: #304cf0;
+            --ybf-category-active-bg: #eef0ff;
+            --ybf-category-border: #e2e5eb;
+            --ybf-category-text: #334155;
+
+            min-width: 0;
+            width: 100%;
+        }
+
+        /* =====================================================
+           SECTION HEADER
+        ===================================================== */
+
+        .yapita-business-filter-aside__category-section
+        .yapita-business-filter-aside__field-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .yapita-business-filter-aside__category-section
+        .yapita-business-filter-aside__section-title {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin: 0;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        /* =====================================================
+           CAROUSEL CONTAINER
+        ===================================================== */
+
+        .yapita-business-filter-aside__carousel-container {
+            position: relative;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .yapita-business-filter-aside__category-carousel,
+        .yapita-business-filter-aside__subcategory-carousel {
+            width: 100%;
+            min-width: 0;
+        }
+
+        /* =====================================================
+           CATEGORY ITEM
+        ===================================================== */
+
+        .yapita-business-filter-aside__category-item {
+            position: relative;
+
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+
+            gap: 9px;
+
+            width: 100%;
+            min-height: 84px;
+
+            padding: 12px 5px;
+
+            border: 1px solid var(--ybf-category-border);
+            border-radius: 12px;
+
+            background: #ffffff;
+            color: var(--ybf-category-text);
+
+            cursor: pointer;
+
+            transition:
+                background-color .2s ease,
+                border-color .2s ease,
+                color .2s ease;
+        }
+
+        /* CATEGORY ICON */
+
+        .yapita-business-filter-aside__category-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 23px;
+            line-height: 1;
+        }
+
+        /* CATEGORY NAME */
+
+        .yapita-business-filter-aside__category-name {
+            display: block;
+
+            width: 100%;
+
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.3;
+
+            text-align: center;
+
+            overflow-wrap: anywhere;
+        }
+
+        /* CATEGORY HOVER */
+
+        @media (hover: hover) {
+
+            .yapita-business-filter-aside__category-item:hover {
+                background: #f8f9ff;
+                border-color: #a5b1ff;
+                color: var(--ybf-category-primary);
+            }
+        }
+
+        /* CATEGORY ACTIVE */
+
+        .yapita-business-filter-aside__category-item--active {
+            background: var(--ybf-category-active-bg);
+            border-color: var(--ybf-category-primary);
+            color: var(--ybf-category-primary);
+        }
+
+        /* CATEGORY CHECK */
+
+        .yapita-business-filter-aside__category-check {
+            position: absolute;
+
+            top: 5px;
+            right: 5px;
+
+            display: none;
+
+            font-size: 12px;
+            line-height: 1;
+
+            color: var(--ybf-category-primary);
+        }
+
+        .yapita-business-filter-aside__category-item--active
+        .yapita-business-filter-aside__category-check {
+            display: block;
+        }
+
+        /* =====================================================
+           SUBCATEGORY SECTION
+        ===================================================== */
+
+        .yapita-business-filter-aside__subcategory {
+            margin-top: 14px;
+            padding: 12px;
+
+            border: 1px solid #e9ecff;
+            border-radius: 12px;
+
+            background: #f7f8ff;
+
+            min-width: 0;
+        }
+
+        .yapita-business-filter-aside__subcategory[hidden] {
+            display: none !important;
+        }
+
+        /* =====================================================
+           SUBCATEGORY ITEM
+        ===================================================== */
+
+        .yapita-business-filter-aside__subcategory-item {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            gap: 6px;
+
+            min-height: 40px;
+
+            padding: 9px 13px;
+
+            border: 1px solid var(--ybf-category-border);
+            border-radius: 30px;
+
+            background: #ffffff;
+            color: var(--ybf-category-text);
+
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 1.4;
+
+            white-space: nowrap;
+
+            cursor: pointer;
+
+            transition:
+                background-color .2s ease,
+                border-color .2s ease,
+                color .2s ease;
+        }
+
+        .yapita-business-filter-aside__subcategory-icon {
+            font-size: 12px;
+            line-height: 1;
+        }
+
+        /* SUBCATEGORY ACTIVE */
+
+        .yapita-business-filter-aside__subcategory-item--active {
+            background: var(--ybf-category-primary);
+            border-color: var(--ybf-category-primary);
+            color: #ffffff;
+        }
+
+        /* =====================================================
+           KEYBOARD ACCESSIBILITY
+        ===================================================== */
+
+        .yapita-business-filter-aside__category-item:focus-visible,
+        .yapita-business-filter-aside__subcategory-item:focus-visible {
+            outline: 2px solid var(--ybf-category-primary);
+            outline-offset: -3px;
+        }
+
+        /* =====================================================
+           SELECTION COUNT
+        ===================================================== */
+
+        .yapita-business-filter-aside__category-section
+        .yapita-business-filter-aside__selection-count {
+            padding: 4px 8px;
+
+            border-radius: 20px;
+
+            background: #e9edff;
+            color: var(--ybf-category-primary);
+
+            font-size: 10px;
+            font-weight: 600;
+
+            white-space: nowrap;
+        }
+
+        .yapita-business-filter-aside__selection-count[hidden] {
+            display: none !important;
+        }
+
+        /* =====================================================
+           HELP
+        ===================================================== */
+
+        .yapita-business-filter-aside__subcategory
+        .yapita-business-filter-aside__field-help {
+            display: block;
+
+            margin-top: 10px;
+
+            font-size: 11px;
+            line-height: 1.4;
+
+            color: #8490a1;
+            text-align: center;
+        }
+
+        /* =====================================================
+           OWL CAROUSEL - ITEMS
+        ===================================================== */
+
+        .yapita-business-filter-aside__category-carousel
+        .owl-stage {
+            display: flex;
+        }
+
+        .yapita-business-filter-aside__category-carousel
+        .owl-item {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .yapita-business-filter-aside__category-carousel
+        .owl-item > * {
+            width: 100%;
+        }
+
+        /* =====================================================
+           OWL CAROUSEL - NAVIGATION
+        ===================================================== */
+
+        .yapita-business-filter-aside__category-carousel .owl-nav,
+        .yapita-business-filter-aside__subcategory-carousel .owl-nav {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .yapita-business-filter-aside__category-carousel .owl-nav button,
+        .yapita-business-filter-aside__subcategory-carousel .owl-nav button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            width: 28px;
+            height: 28px;
+
+            border: 1px solid #e2e5eb !important;
+            border-radius: 8px;
+
+            background: #ffffff !important;
+            color: var(--ybf-category-primary) !important;
+
+            font-size: 12px !important;
+        }
+
+        .yapita-business-filter-aside__category-carousel
+        .owl-nav button.disabled,
+
+        .yapita-business-filter-aside__subcategory-carousel
+        .owl-nav button.disabled {
+            opacity: .3;
+            cursor: default;
+        }
+
+        .yapita-business-filter-aside__category-carousel
+        .owl-nav.disabled,
+
+        .yapita-business-filter-aside__subcategory-carousel
+        .owl-nav.disabled {
+            display: none;
+        }
+
+        /* =====================================================
+           OWL CAROUSEL - DOTS
+        ===================================================== */
+
+        .yapita-business-filter-aside__category-carousel .owl-dots,
+        .yapita-business-filter-aside__subcategory-carousel .owl-dots {
+            display: none;
+        }
+        /* =====================================================
+   CATEGORY CAROUSEL - HORIZONTAL FALLBACK
+===================================================== */
+
+        .yapita-business-filter-aside__category-carousel:not(.owl-loaded) {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+
+            width: 100%;
+            min-width: 0;
+
+            gap: 8px;
+
+            overflow-x: auto;
+            overflow-y: hidden;
+
+            scroll-snap-type: x proximity;
+            scrollbar-width: none;
+
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* SHOW FOUR CATEGORIES */
+
+        .yapita-business-filter-aside__category-carousel:not(.owl-loaded)
+        > .yapita-business-filter-aside__category-item {
+
+            flex: 0 0 calc((100% - 24px) / 4);
+
+            width: calc((100% - 24px) / 4);
+
+            min-width: 0;
+
+            scroll-snap-align: start;
+        }
+
+        /* =====================================================
+           CATEGORY ITEM
+        ===================================================== */
+
+        .yapita-business-filter-aside__category-item {
+            min-height: 82px;
+            padding: 10px 4px;
+            box-sizing: border-box;
+        }
+
+        .yapita-business-filter-aside__category-name {
+            font-size: 10px;
+            line-height: 1.3;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        /* =====================================================
+           SUBCATEGORY CAROUSEL - HORIZONTAL FALLBACK
+        ===================================================== */
+
+        .yapita-business-filter-aside__subcategory-carousel:not(.owl-loaded) {
+
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: nowrap !important;
+
+            width: 100%;
+            min-width: 0;
+
+            gap: 8px;
+
+            overflow-x: auto;
+            overflow-y: hidden;
+
+            scrollbar-width: none;
+            scroll-snap-type: x proximity;
+
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .yapita-business-filter-aside__subcategory-carousel:not(.owl-loaded)
+        > .yapita-business-filter-aside__subcategory-item {
+
+            flex: 0 0 auto;
+            width: auto;
+
+            scroll-snap-align: start;
+        }
+
+        /* HIDE SCROLLBARS */
+
+        .yapita-business-filter-aside__category-carousel::-webkit-scrollbar,
+        .yapita-business-filter-aside__subcategory-carousel::-webkit-scrollbar {
+            display: none;
+        }
+
+        .maskana-location-button{
+            display: none!important;
+        }
+        /* =====================================================
+   DEFAULT SUMMARY FILTER
+===================================================== */
+
+        .yapita-business-filter__chip--default {
+
+            background-color: #eef0ff;
+
+            border-color: #dce2ff;
+
+            color: #304cf0;
+        }
+
+        .yapita-business-filter__chip--default
+        .yapita-business-filter__chip-icon {
+
+            color: #304cf0;
+        }
+
+        .yapita-business-filter__chip--default
+        .yapita-business-filter__chip-label {
+
+            color: #304cf0;
+
+            font-weight: 500;
+        }
+    </style>
     @include('cityBook.web.shop-business.partials.style-manager-maps')
     @include('partials.custom.map-business.assets.css.map-loading-business')
-
     @include('partials.custom.map-business.assets.css.marker-manager')
-
     @include('cityBook.web.shop-business.partials.filters.assets.css.style')
     @include('cityBook.web.shop-business.partials.filters.assets.css.yapita-business-filter-aside')
     @include('partials.custom.yapitas.modals.assets.css-intro-manager-yapita')
-
 @endsection
 @section('additional-scripts')
     @include('cityBook.web.shop-business.partials.yapita.register.assets.util-social-network-authentication')

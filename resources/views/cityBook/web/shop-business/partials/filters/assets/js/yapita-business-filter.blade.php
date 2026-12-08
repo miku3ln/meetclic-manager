@@ -16,6 +16,11 @@
             // Curated IDs from business_subcategories.
 
             options: [
+
+                // =====================================================
+                // EXPLORE - EXPLORA
+                // =====================================================
+
                 {
                     id: 'explore',
 
@@ -25,8 +30,24 @@
                     icon: 'bi-signpost-split',
 
                     subcategoryIds: [
-                        17, 18, 19, 20, 21, 22,
-                        23, 24, 25, 26, 76
+
+                        // =============================================
+                        // CATEGORY: OCIO (ID: 2)
+                        // =============================================
+
+                        19, // Galeria de Arte
+                        20, // Atracciones
+                        76, // Turismo Náutico
+
+                        // IDs originales pendientes de identificar
+                        17, 18, 21, 22, 23, 24, 25, 26,
+
+                        // =============================================
+                        // CATEGORY: OFICIOS / SERVICIOS (ID: 4)
+                        // =============================================
+
+                        41, // Hospedaje
+
                     ],
 
                     color: {
@@ -47,6 +68,11 @@
                         border: '#4263eb'
                     }
                 },
+
+                // =====================================================
+                // TASTE - SABOREA
+                // =====================================================
+
                 {
                     id: 'taste',
 
@@ -56,8 +82,21 @@
                     icon: 'bi-cup-hot',
 
                     subcategoryIds: [
-                        1, 2, 3, 4, 5, 6, 7, 8,
-                        9, 10, 11, 12, 13, 14, 15
+
+                        // =============================================
+                        // CATEGORY: COMIDA Y BEBIDA (ID: 1)
+                        // =============================================
+
+                        1,  // Restaurantes
+                        2,  // Cafeterias
+                        3,  // Heladerias
+                        4,  // Reposteria
+                        5,  // Bar
+                        14, // Fast Food
+
+                        // IDs originales pendientes de identificar
+                        6, 7, 8, 9, 10, 11, 12, 13, 15,
+
                     ],
 
                     color: {
@@ -78,6 +117,11 @@
                         border: '#e6a22b'
                     }
                 },
+
+                // =====================================================
+                // SHOP - COMPRA
+                // =====================================================
+
                 {
                     id: 'shop',
 
@@ -87,10 +131,31 @@
                     icon: 'bi-bag',
 
                     subcategoryIds: [
-                        27, 29, 30, 31, 32, 33,
-                        34, 35, 36, 37, 38,
-                        49, 54, 55,
-                        59, 60, 61, 62, 63, 64
+
+                        // =============================================
+                        // CATEGORY: COMERCIOS / ESTABLECIMIENTOS (ID: 3)
+                        // =============================================
+
+                        28, // Estetica y belleza
+                        29, // Tiendas y bazares
+                        30, // Papelerias
+                        34, // Abarrotes
+                        37, // Calzado
+                        39, // Otros
+
+                        // =============================================
+                        // CATEGORY: TEXTIL (ID: 7)
+                        // =============================================
+
+                        60, // Venta de ropa
+                        61, // Venta de telas
+                        62, // Boutique
+                        64, // Ropa y complementos
+
+                        // IDs originales pendientes de identificar
+                        27, 31, 32, 33, 35, 36, 38,
+                        49, 54, 55, 59, 63,
+
                     ],
 
                     color: {
@@ -115,19 +180,81 @@
 
         },
 
-        select2: {
+        carousel: {
+
             enabled: true,
+
             category: {
+
                 enabled: true,
-                allowClear: true,
-                minimumResultsForSearch: 0
+
+                items: 4,
+
+                margin: 8,
+
+                slideBy: 1,
+
+                autoWidth: false,
+
+                loop: false,
+
+                rewind: false,
+
+                nav: true,
+
+                dots: false,
+
+                mouseDrag: true,
+
+                touchDrag: true,
+
+                autoplay: false,
+
+                smartSpeed: 250,
+
+                responsive: {
+
+                    0: {
+                        items: 4
+                    },
+
+                    576: {
+                        items: 4
+                    },
+
+                    768: {
+                        items: 4
+                    }
+                }
             },
+
             subcategory: {
+
                 enabled: true,
-                multiple: true,
-                allowClear: true,
-                closeOnSelect: false,
-                maximumSelectionLength: 0
+
+                items: 3,
+
+                margin: 8,
+
+                slideBy: 1,
+
+                autoWidth: true,
+
+                loop: false,
+
+                rewind: false,
+
+                nav: true,
+
+                dots: false,
+
+                mouseDrag: true,
+
+                touchDrag: true,
+
+                autoplay: false,
+
+                smartSpeed: 250
             }
         },
         selector: '#yapita-business-filter',
@@ -292,7 +419,8 @@
                 marks: [1, 5, 10, 15, 20],
                 defaultValue: 6,
                 emptyValue: 6,
-                enabled: true
+                enabled: true,
+                alwaysVisible: true
             }
         ],
         // =========================================
@@ -381,6 +509,83 @@
     // YAPITA BUSINESS FILTER - CORE
     // =========================================================
     class YapitaBusinessFilter {
+        // =====================================================
+// GET AVAILABLE CATEGORIES BY DISCOVERY
+// =====================================================
+
+        getAvailableCategories(
+            mode = this.state?.discoveryMode ?? ''
+        ) {
+
+            const categories = this.config.categories || [];
+
+            const discovery = this.config.discovery?.enabled !== false
+                ? this.getDiscoveryOption(mode)
+                : null;
+
+            // Without discovery: return all categories
+            if (!discovery) {
+                return categories;
+            }
+
+            const allowedIds = new Set(
+                (discovery.subcategoryIds || []).map(String)
+            );
+
+            return categories
+
+                .map(category => {
+
+                    const subcategories = (
+                        category.subcategories || []
+                    ).filter(subcategory =>
+                        allowedIds.has(String(subcategory.id))
+                    );
+
+                    return {
+                        ...category,
+                        subcategories
+                    };
+                })
+
+                .filter(category =>
+                    category.subcategories.length > 0
+                );
+        }
+
+// =====================================================
+// GET AVAILABLE CATEGORY
+// =====================================================
+
+        getAvailableCategory(
+            categoryId,
+            mode = this.state?.discoveryMode ?? ''
+        ) {
+
+            return this.getAvailableCategories(mode)
+
+                .find(category =>
+                    String(category.id) === String(categoryId)
+                ) || null;
+        }
+
+// =====================================================
+// GET AVAILABLE SUBCATEGORIES
+// =====================================================
+
+        getAvailableSubcategories(
+            categoryId,
+            mode = this.state?.discoveryMode ?? ''
+        ) {
+
+            const category = this.getAvailableCategory(
+                categoryId,
+                mode
+            );
+
+            return category?.subcategories || [];
+        }
+
         // =====================================================
 // LIVE FILTERS - APPLY WITHOUT CLOSING ASIDE
 // =====================================================
@@ -563,23 +768,37 @@
             action = 'discovery-change'
         ) {
 
-            if (this.isDestroyed) {
+            if (
+                this.isDestroyed ||
+                this.config.discovery?.enabled === false
+            ) {
                 return this;
             }
 
             const option = this.getDiscoveryOption(mode);
 
-            if (!option) {
+            if (mode && !option) {
                 return this;
             }
 
-            if (this.state.discoveryMode === option.id) {
+            const currentMode = this.state.discoveryMode;
+
+            // Toggle discovery selection
+            const nextMode = currentMode === mode
+                ? ''
+                : option?.id ?? '';
+
+            if (currentMode === nextMode) {
                 return this;
             }
 
             return this.setFilters(
                 {
-                    discoveryMode: option.id
+                    discoveryMode: nextMode,
+
+                    // RESET DEPENDENT FILTERS
+                    categoryId: null,
+                    subcategoryIds: []
                 },
                 action
             );
@@ -690,20 +909,90 @@
         // =====================================================
         // INITIALIZATION
         // =====================================================
+        // =====================================================
+// INITIALIZATION
+// =====================================================
+
         init() {
+
+            // =================================================
+            // CACHE DOM ELEMENTS
+            // =================================================
+
             this.cacheElements();
+
+            // =================================================
+            // DISCOVERY OPTIONS
+            // =================================================
+
             this.initDiscoveryOptions();
+
+            // =================================================
+            // TEXTS
+            // =================================================
+
             this.initTexts();
+
+            // =================================================
+            // FEATURES
+            // =================================================
+
             this.initFeatures();
+
+            // =================================================
+            // ASIDE
+            // =================================================
+
             this.initAside();
-            this.initSelect2();
+
+            // =================================================
+            // INITIALIZE DEPENDENT SELECT2 CONTROLS
+            // =================================================
+
+            // Without discovery:
+            // All categories are available.
+            //
+            // With discovery:
+            // Only matching categories are available.
+            //
+            // Without category:
+            // Subcategories remain disabled.
+
+            this.refreshDependentSelects(this.state);
+
+            // =================================================
+            // PARENT EVENTS
+            // =================================================
+
             this.bindParentEvents();
+
+            // =================================================
+            // CHILD EVENTS
+            // =================================================
+
             this.bindChildEvents();
+
+            // =================================================
+            // STICKY MANAGEMENT
+            // =================================================
+
             this.initSticky();
+
+            // =================================================
+            // INITIAL RENDER
+            // =================================================
+
             this.render();
+
+            // =================================================
+            // INITIAL NOTIFICATION
+            // =================================================
+
             if (this.config.emitOnInit !== false) {
+
                 this.emitChange('init');
             }
+
             return this;
         }
 
@@ -799,6 +1088,7 @@
             };
             // CHILD ELEMENTS
             this.child = {
+                categoryCount: child('category-count'),
                 subcategoryCount: child('subcategory-count'),
                 subcategoryHelp: child('subcategory-help'),
                 title: child('aside-title'),
@@ -913,6 +1203,22 @@
                 ...this.clone(this.emptyValues), ...this.clone(input),
                 extra: {...this.emptyValues.extra, ...(input.extra || {})}
             };
+            // =================================================
+// DISCOVERY MODE - OPTIONAL DEPENDENCY
+// =================================================
+
+            const discoveryModeData = String(
+                result.discoveryMode ??
+                this.config.discovery?.defaultValue ??
+                ''
+            );
+
+            const discoveryOption =
+                this.config.discovery?.enabled !== false
+                    ? this.getDiscoveryOption(discoveryModeData)
+                    : null;
+
+            result.discoveryMode = discoveryOption?.id ?? '';
             // SEARCH
             result.searchQuery = features.search
                 ? String(result.searchQuery ?? '').trim()
@@ -925,8 +1231,8 @@
                 ? type.value
                 : null;
             // CATEGORY
-            const category = this.getCategory(
-                result.categoryId
+            const category = this.getAvailableCategory(
+                result.categoryId, result.discoveryMode
             );
             if (!features.categories || !category) {
                 result.categoryId = null;
@@ -981,25 +1287,6 @@
             delete result.subcategoryId;
             result.extra = extra;
 
-            // DISCOVERY MODE
-            const discoveryOptions =
-                this.config.discovery?.options || [];
-
-            const discoveryMode = String(
-                result.discoveryMode ??
-                this.config.discovery?.defaultValue ??
-                ''
-            );
-
-            result.discoveryMode =
-                this.config.discovery?.enabled !== false &&
-                discoveryOptions.some(option =>
-                    option.id === discoveryMode
-                )
-                    ? discoveryMode
-                    : (
-                        this.config.discovery?.defaultValue ?? null
-                    );
             return result;
         }
 
@@ -1016,24 +1303,159 @@
                 : null;
         }
 
+// =====================================================
+// DESTROY SELECT2
+// =====================================================
+
+        destroyCarousel(key = null) {
+            (key ? [key] : ['category', 'subcategory']).forEach(name => {
+                const $el = this.child[name];
+                if ($el?.data('owl.carousel')) {
+                    $el.trigger('destroy.owl.carousel');
+                }
+            });
+            return this;
+        }
+
+
+// =====================================================
+// REFRESH DEPENDENT SELECTS
+        refreshDependentSelects(
+            state = this.draft || this.state
+        ) {
+
+            this.renderCategories(state);
+
+            this.renderSubcategories(state);
+
+            return this;
+        }
+
         // =====================================================
         // SET FILTERS
         // =====================================================
+// =====================================================
+// SET FILTERS
+// =====================================================
+
         setFilters(filters, action = 'external') {
-            this.cancelSearchTimer();
-            const next = {
-                ...this.getFilters(), ...this.clone(filters),
-                extra: {...this.state.extra, ...(filters.extra || {})}
-            };
-            if (this.hasProperty(filters, 'categoryId') &&
-                String(filters.categoryId) !== String(this.state.categoryId) &&
-                !this.hasProperty(filters, 'subcategoryIds')) next.subcategoryIds = [];
-            this.state = this.normalizeState(next);
-            if (this.draft !== null || this.isAsideOpen) {
-                this.draft = this.getFilters();
-                this.renderAside();
+
+            if (this.isDestroyed) {
+                return this;
             }
+
+            this.cancelSearchTimer();
+
+            // =================================================
+            // PREVIOUS STATE
+            // =================================================
+
+            const previousState = this.getFilters();
+
+            const next = {
+                ...previousState,
+                ...this.clone(filters),
+
+                extra: {
+                    ...previousState.extra,
+                    ...(filters.extra || {})
+                }
+            };
+
+            // =================================================
+            // VALIDATE DISCOVERY - OPTIONAL
+            // =================================================
+
+            const discoveryOption =
+                this.config.discovery?.enabled !== false
+                    ? this.getDiscoveryOption(
+                        String(next.discoveryMode ?? '')
+                    )
+                    : null;
+
+            next.discoveryMode = discoveryOption?.id ?? '';
+
+            // =================================================
+            // DETECT DEPENDENCY CHANGES
+            // =================================================
+
+            const discoveryChanged =
+                previousState.discoveryMode !==
+                next.discoveryMode;
+
+            const categoryChanged =
+                String(previousState.categoryId) !==
+                String(next.categoryId);
+
+            // =================================================
+            // RESET DEPENDENT FILTERS
+            // =================================================
+
+            if (discoveryChanged) {
+
+                // Discovery selected, changed or removed
+                next.categoryId = null;
+
+                next.subcategoryIds = [];
+
+            } else if (
+                this.hasProperty(filters, 'categoryId') &&
+                categoryChanged &&
+                !this.hasProperty(filters, 'subcategoryIds')
+            ) {
+
+                // Preserve original category dependency
+                next.subcategoryIds = [];
+            }
+
+            // =================================================
+            // NORMALIZE MAIN STATE
+            // =================================================
+
+            this.state = this.normalizeState(next);
+
+            // =================================================
+            // DETECT FINAL DEPENDENT FILTER CHANGES
+            // =================================================
+
+            const dependentFiltersChanged = (
+
+                previousState.discoveryMode !==
+                this.state.discoveryMode ||
+
+                String(previousState.categoryId) !==
+                String(this.state.categoryId) ||
+
+                JSON.stringify(previousState.subcategoryIds) !==
+                JSON.stringify(this.state.subcategoryIds)
+            );
+
+            // =================================================
+            // SYNCHRONIZE CHILD STATE
+            // =================================================
+
+            if (this.draft !== null || this.isAsideOpen) {
+
+                this.draft = this.getFilters();
+
+                this.renderAside();
+
+            } else if (dependentFiltersChanged) {
+
+                // Synchronize Select2 even when aside is closed
+                this.refreshDependentSelects(this.state);
+            }
+
+            // =================================================
+            // UPDATE PARENT
+            // =================================================
+
             this.render();
+
+            // =================================================
+            // NOTIFY EXTERNAL COMPONENTS
+            // =================================================
+
             return this.emitChange(action);
         }
 
@@ -1054,6 +1476,8 @@
             if (this.isAsideOpen || this.draft !== null) {
                 this.draft = this.clone(this.state);
                 this.renderAside();
+            } else {
+                this.refreshDependentSelects(this.state);
             }
             // Actualizar completamente el parent
             this.render();
@@ -1108,193 +1532,529 @@
         // =====================================================
         // ACTIVE FILTERS
         // =====================================================
-        getActiveFilters(state = this.state) {
+        // =====================================================
+// ACTIVE FILTERS
+// =====================================================
+
+        getActiveFilters(
+            state = this.state,
+            includeDefaults = false
+        ) {
+
             const active = [];
+
+            // =================================================
             // BUSINESS TYPE
+            // =================================================
+
             const type = this.getBusinessType(
                 state.businessType
             );
+
             if (type) {
+
                 active.push({
+
                     key: 'businessType',
+
                     value: type.value,
+
                     label: type.label,
+
                     icon: type.icon
                 });
             }
+
+            // =================================================
             // CATEGORY
+            // =================================================
+
             const category = this.getCategory(
                 state.categoryId
             );
+
             if (category) {
+
                 active.push({
+
                     key: 'categoryId',
+
                     value: category.id,
+
                     label: category.name,
+
                     icon: category.icon
                 });
+
+                // =============================================
+                // SUBCATEGORIES
+                // =============================================
+
                 (state.subcategoryIds || []).forEach(id => {
-                    const item = this.getSubcategory(category.id, id);
-                    if (item) active.push({
-                        key: `subcategoryIds.${item.id}`, value: item.id,
-                        label: item.name, icon: 'bi-tags'
-                    });
+
+                    const item = this.getSubcategory(
+                        category.id,
+                        id
+                    );
+
+                    if (item) {
+
+                        active.push({
+
+                            key: `subcategoryIds.${item.id}`,
+
+                            value: item.id,
+
+                            label: item.name,
+
+                            icon: 'bi-tags'
+                        });
+                    }
                 });
             }
+
+            // =================================================
             // EXTRA FILTERS
+            // =================================================
+
             this.getExtraFilters().forEach(filter => {
+
                 const value = state.extra[filter.key];
+
                 const emptyValue =
                     this.emptyValues.extra[filter.key];
-                if (value === emptyValue) {
+
+                // =============================================
+                // DEFAULT STATE
+                // =============================================
+
+                const isDefault = value === emptyValue;
+
+                // =============================================
+                // ALWAYS VISIBLE FILTERS
+                // =============================================
+
+                const alwaysVisible =
+
+                    includeDefaults &&
+
+                    filter.alwaysVisible === true;
+
+                // =============================================
+                // IGNORE UNMODIFIED FILTERS
+                // =============================================
+
+                if (isDefault && !alwaysVisible) {
+
                     return;
                 }
-                let label = filter.activeLabel || filter.label;
+
+                // =============================================
+                // FILTER LABEL
+                // =============================================
+
+                let label =
+                    filter.activeLabel || filter.label;
+
                 if (filter.type === 'range') {
+
                     label = `${value} ${filter.unit || ''}`.trim();
                 }
+
+                // =============================================
+                // REGISTER FILTER
+                // =============================================
+
                 active.push({
+
                     key: `extra.${filter.key}`,
+
                     value: value,
+
                     label: label,
-                    icon: filter.icon
+
+                    icon: filter.icon,
+
+                    // NEW
+                    isDefault: isDefault,
+
+                    alwaysVisible:
+                        filter.alwaysVisible === true,
+
+                    removable: !isDefault
                 });
             });
+
             return active;
         }
-
         // =====================================================
         // METADATA
         // =====================================================
+// =====================================================
+// METADATA
+// =====================================================
+
         getMetadata(action = 'change') {
 
+            // =================================================
+            // MODIFIED FILTERS
+            // =================================================
 
             const activeFilters = this.getActiveFilters();
-            const hasSearch = this.state.searchQuery.length > 0;
+
+            // =================================================
+            // VISIBLE SUMMARY FILTERS
+            // =================================================
+
+            const summaryFilters = this.getActiveFilters(
+                this.state,
+                true
+            );
+
+            // =================================================
+            // SEARCH
+            // =================================================
+
+            const hasSearch =
+                this.state.searchQuery.length > 0;
+
+            // =================================================
+            // DISCOVERY
+            // =================================================
+
+            const hasDiscovery =
+                Boolean(this.state.discoveryMode);
+
             return {
+
                 discoveryMode: this.state.discoveryMode,
+
                 discoverySubcategoryIds:
                     this.getDiscoverySubcategoryIds(),
+
                 action: action,
+
                 revision: this.revision,
+
+                // =============================================
+                // ACTIVE FILTERS
+                // =============================================
+
                 activeCount: activeFilters.length,
+
                 hasActiveFilters: activeFilters.length > 0,
+
+                activeFilters: activeFilters,
+
+                // =============================================
+                // SUMMARY FILTERS - NEW
+                // =============================================
+
+                summaryFilters: summaryFilters,
+
+                summaryCount: summaryFilters.length,
+
+                hasSummaryFilters: summaryFilters.length > 0,
+
+                // =============================================
+                // SEARCH
+                // =============================================
+
                 hasSearch: hasSearch,
+
+                // =============================================
+                // CHANGES
+                // =============================================
+
                 hasChanges: (
+
                     hasSearch ||
+
+                    hasDiscovery ||
+
                     activeFilters.length > 0
                 ),
-                activeFilters: activeFilters,
+
+                // =============================================
+                // DISTANCE
+                // =============================================
+
                 radiusKm: this.state.extra.radius,
-                radiusMeters: this.state.extra.radius * 1000,
-                diameterKm: this.state.extra.radius * 2,
-                diameterMeters: this.state.extra.radius * 2000,
+
+                radiusMeters:
+                    this.state.extra.radius * 1000,
+
+                diameterKm:
+                    this.state.extra.radius * 2,
+
+                diameterMeters:
+                    this.state.extra.radius * 2000,
+
+                // =============================================
+                // RESULTS
+                // =============================================
+
                 totalResults: this.totalResults
             };
         }
-
         // =====================================================
         // RENDER PARENT
         // =====================================================
+        // =====================================================
+// RENDER PARENT
+// =====================================================
+
         render(options = {}) {
+
             const metadata = this.getMetadata();
+
             this.renderDiscoveryOptions();
+
             const features = this.config.features;
+
+            // =================================================
             // SEARCH
+            // =================================================
+
             if (options.syncSearch !== false) {
+
                 if (
                     this.parent.search.val() !==
                     this.state.searchQuery
                 ) {
+
                     this.parent.search.val(
                         this.state.searchQuery
                     );
                 }
             }
+
             this.parent.clearSearch.prop(
+
                 'hidden',
+
                 !metadata.hasSearch
             );
+
+            // =================================================
             // FILTER BUTTON
+            // =================================================
+
             this.parent.openMore.toggleClass(
+
                 'yapita-business-filter__filter-button--active',
+
                 metadata.hasActiveFilters
             );
-            // BADGE
+
+            // =================================================
+            // ACTIVE FILTER BADGE
+            // =================================================
+
             this.parent.filterCount
+
                 .text(metadata.activeCount)
+
                 .prop(
+
                     'hidden',
+
                     !metadata.hasActiveFilters
                 );
-            // ACTIVE FILTERS
+
+            // =================================================
+            // SUMMARY FILTERS - NEW
+            // =================================================
+
             this.renderActiveFilters(
-                metadata.activeFilters
+                metadata.summaryFilters
             );
+
             this.parent.activeFilters.prop(
+
                 'hidden',
+
                 !features.activeFilters ||
-                !metadata.hasActiveFilters
+
+                !metadata.hasSummaryFilters
             );
+
+            // =================================================
             // CLEAR ALL
+            // =================================================
+
             this.parent.clearAll.prop(
+
                 'hidden',
+
                 !features.clearButton ||
+
                 !metadata.hasChanges
             );
+
+            // =================================================
             // TOTAL RESULTS
+            // =================================================
+
             this.parent.resultsCount.text(
                 this.totalResults
             );
-            // FIXED
+
+            // =================================================
+            // FIXED / STICKY
+            // =================================================
+
             this.scheduleSticky();
+
             return this;
         }
-
         // =====================================================
         // RENDER ACTIVE FILTER CHIPS
         // =====================================================
-        renderActiveFilters2(filters) {
+        // =====================================================
+// RENDER ACTIVE FILTER CHIPS
+// =====================================================
+
+        renderActiveFilters(filters = []) {
+
             const $container = this.parent.activeFilters;
+
             const previousScroll = $container.scrollLeft();
+
             $container.empty();
+
             if (!this.config.features.activeFilters) {
-                return;
+
+                return this;
             }
+
             filters.forEach(filter => {
+
+                // =============================================
+                // FILTER CHIP
+                // =============================================
+
                 const $chip = $('<div>', {
+
                     class: 'yapita-business-filter__chip',
+
                     'data-filter-key': filter.key
                 });
+
+                // =============================================
+                // DEFAULT FILTER STYLE - NEW
+                // =============================================
+
+                $chip.toggleClass(
+
+                    'yapita-business-filter__chip--default',
+
+                    filter.isDefault === true
+                );
+
+                // =============================================
+                // FILTER ICON
+                // =============================================
+
+                const iconClass =
+
+                    typeof filter.icon === 'string' &&
+
+                    /^bi-[a-z0-9-]+$/.test(filter.icon)
+
+                        ? filter.icon
+
+                        : 'bi-funnel';
+
+                const $icon = $('<i>', {
+
+                    class: [
+
+                        'bi',
+
+                        iconClass,
+
+                        'yapita-business-filter__chip-icon'
+
+                    ].join(' '),
+
+                    'aria-hidden': 'true'
+                });
+
+                // =============================================
+                // FILTER LABEL
+                // =============================================
+
                 const $label = $('<span>', {
+
                     class: 'yapita-business-filter__chip-label',
+
                     text: filter.label
                 });
-                const removeLabel =
-                    `${this.config.texts.removeFilter}: ${filter.label}`;
-                const $remove = $('<button>', {
-                    type: 'button',
-                    class: 'yapita-business-filter__chip-remove',
-                    'data-role': 'remove-filter',
-                    'data-filter-key': filter.key,
-                    'aria-label': removeLabel,
-                    title: removeLabel
-                });
-                $remove.append(
-                    $('<i>', {
-                        class: 'bi bi-x-lg',
-                        'aria-hidden': 'true'
-                    })
-                );
+
+                // =============================================
+                // BUILD CHIP
+                // =============================================
+
                 $chip.append(
-                    $label,
-                    $remove
+
+                    $icon,
+
+                    $label
                 );
+
+                // =============================================
+                // REMOVE BUTTON - OPTIONAL
+                // =============================================
+
+                if (filter.removable !== false) {
+
+                    const removeLabel =
+                        `${this.config.texts.removeFilter}: ${filter.label}`;
+
+                    const $remove = $('<button>', {
+
+                        type: 'button',
+
+                        class: 'yapita-business-filter__chip-remove',
+
+                        'data-role': 'remove-filter',
+
+                        'data-filter-key': filter.key,
+
+                        'aria-label': removeLabel,
+
+                        title: removeLabel
+                    });
+
+                    $remove.append(
+
+                        $('<i>', {
+
+                            class: 'bi bi-x-lg',
+
+                            'aria-hidden': 'true'
+                        })
+                    );
+
+                    $chip.append($remove);
+                }
+
+                // =============================================
+                // APPEND FILTER
+                // =============================================
+
                 $container.append($chip);
             });
-            $container.scrollLeft(previousScroll);
-        }
 
+            // =================================================
+            // RESTORE HORIZONTAL SCROLL
+            // =================================================
+
+            $container.scrollLeft(previousScroll);
+
+            return this;
+        }
         /**
          * RENDER ACTIVE FILTER CHIPS
          *
@@ -1307,102 +2067,6 @@
          * @param {Array} filters
          * @returns {YapitaBusinessFilter}
          */
-        renderActiveFilters(filters = []) {
-
-            const $container = this.parent.activeFilters;
-
-            const previousScroll = $container.scrollLeft();
-
-            $container.empty();
-
-            if (!this.config.features.activeFilters) {
-                return this;
-            }
-
-            filters.forEach(filter => {
-
-                // ==========================================
-                // FILTER CHIP
-                // ==========================================
-
-                const $chip = $('<div>', {
-                    class: 'yapita-business-filter__chip',
-                    'data-filter-key': filter.key
-                });
-
-                // ==========================================
-                // FILTER ICON
-                // ==========================================
-
-                const iconClass =
-                    typeof filter.icon === 'string' &&
-                    /^bi-[a-z0-9-]+$/.test(filter.icon)
-                        ? filter.icon
-                        : 'bi-funnel';
-
-                const $icon = $('<i>', {
-                    class: [
-                        'bi',
-                        iconClass,
-                        'yapita-business-filter__chip-icon'
-                    ].join(' '),
-                    'aria-hidden': 'true'
-                });
-
-                // ==========================================
-                // FILTER LABEL
-                // ==========================================
-
-                const $label = $('<span>', {
-                    class: 'yapita-business-filter__chip-label',
-                    text: filter.label
-                });
-
-                // ==========================================
-                // REMOVE BUTTON
-                // ==========================================
-
-                const removeLabel =
-                    `${this.config.texts.removeFilter}: ${filter.label}`;
-
-                const $remove = $('<button>', {
-                    type: 'button',
-                    class: 'yapita-business-filter__chip-remove',
-                    'data-role': 'remove-filter',
-                    'data-filter-key': filter.key,
-                    'aria-label': removeLabel,
-                    title: removeLabel
-                });
-
-                $remove.append(
-                    $('<i>', {
-                        class: 'bi bi-x-lg',
-                        'aria-hidden': 'true'
-                    })
-                );
-
-                // ==========================================
-                // BUILD CHIP
-                // ==========================================
-
-                $chip.append(
-                    $icon,
-                    $label,
-                    $remove
-                );
-
-                $container.append($chip);
-
-            });
-
-            // ==========================================
-            // RESTORE HORIZONTAL SCROLL
-            // ==========================================
-
-            $container.scrollLeft(previousScroll);
-
-            return this;
-        }
 
         // =====================================================
         // RESULTS MANAGEMENT
@@ -1644,15 +2308,41 @@
         // =====================================================
         // RENDER CHILD
         // =====================================================
+        // =====================================================
+// RENDER CHILD / ASIDE
+// =====================================================
+
         renderAside() {
-            if (!this.draft) {
-                return;
+
+            if (!this.draft || this.isDestroyed) {
+                return this;
             }
+
+            // =================================================
+            // BUSINESS TYPES
+            // =================================================
+
             this.renderBusinessTypes();
-            this.renderCategories();
-            this.renderSubcategories();
+
+            // =================================================
+            // DEPENDENT CATEGORIES AND SUBCATEGORIES
+            // =================================================
+
+            this.refreshDependentSelects(this.draft);
+
+            // =================================================
+            // EXTRA FILTERS
+            // =================================================
+
             this.renderExtraFilters();
+
+            // =================================================
+            // DRAFT ACTIONS
+            // =================================================
+
             this.renderDraftActions();
+
+            return this;
         }
 
         // =====================================================
@@ -1676,6 +2366,7 @@
             const hasChanges = (
                 draftActiveCount > 0 ||
                 stateActiveCount > 0 ||
+                Boolean(this.state.discoveryMode || this.draft.discoveryMode) ||
                 hasSearch
             );
             // Estado del botón limpiar
@@ -1744,54 +2435,171 @@
         // =====================================================
         // RENDER CATEGORIES
         // =====================================================
-        renderCategories() {
-            const $select = this.child.category.empty();
-            $select.append($('<option>', {value: '', text: this.config.texts.categoryPlaceholder}));
-            (this.config.categories || []).forEach(c => $select.append($('<option>', {value: c.id, text: c.name})));
-            $select.val(this.draft.categoryId ?? '').trigger('change.select2');
+        // =====================================================
+// RENDER CATEGORIES BY DISCOVERY
+// =====================================================
+
+        renderCategories(state = this.draft || this.state) {
+            const items = this.config.features.categories ? this.getAvailableCategories(state.discoveryMode) : [];
+            this.child.categoryCount.text(items.length).prop('hidden', !items.length);
+            this.syncCarouselItems('category', items, state);
+            return this;
         }
 
-        initSelect2() {
-            this.child.subcategory.prop('multiple', true);
-            if (!this.config.select2?.enabled || typeof $.fn.select2 !== 'function') return;
-            const common = {
-                width: '100%', dropdownParent: this.$aside,
-                language: {
-                    noResults: () => this.config.texts.selectNoResults,
-                    searching: () => this.config.texts.selectSearching
-                }
-            };
-            for (const key of ['category', 'subcategory']) {
-                const $el = this.child[key];
-                const options = this.config.select2[key];
-                if (options?.enabled && !$el.hasClass('select2-hidden-accessible')) {
-                    $el.select2({...common, ...options, placeholder: this.config.texts[key + 'Placeholder']});
-                }
+// =====================================================
+// INITIALIZE SELECT2 - INDEPENDENT CONTROLS
+// =====================================================
+
+        initCarousel(key = null) {
+            (key ? [key] : ['category', 'subcategory']).forEach(name => {
+                const $el = this.child[name];
+                const options = this.config.carousel?.[name] || {};
+                if (!$el?.length || !$el.children().length) return;
+                if ($el.data('owl.carousel')) return;
+                if (!$el.is(':visible') || !$el.width()) return;
+                if (this.config.carousel?.enabled === false || options.enabled === false || typeof $.fn.owlCarousel !== 'function') return;
+                const {enabled, ...settings} = options;
+                $el.owlCarousel({
+                    items: 3, margin: 8, nav: true, dots: false,
+                    mouseDrag: true, touchDrag: true, autoplay: false,
+                    smartSpeed: 250, ...settings, loop: false,
+                    navText: ['<i class="bi bi-chevron-left" aria-hidden="true"></i>', '<i class="bi bi-chevron-right" aria-hidden="true"></i>']
+                });
+                $el.find('.owl-prev').attr('aria-label', this.config.texts.carouselPrevious || 'Previous');
+                $el.find('.owl-next').attr('aria-label', this.config.texts.carouselNext || 'Next');
+            });
+            return this;
+        }
+
+        refreshCarousels() {
+            this.initCarousel();
+            ['category', 'subcategory'].forEach(name => {
+                const $el = this.child[name];
+                if ($el.is(':visible') && $el.data('owl.carousel')) $el.trigger('refresh.owl.carousel');
+            });
+            return this;
+        }
+
+        getCategoryIcon(id) {
+            return ({
+                1: 'bi-cup-hot',
+                2: 'bi-ticket-perforated',
+                3: 'bi-shop',
+                4: 'bi-tools',
+                5: 'bi-heart-pulse',
+                6: 'bi-bricks',
+                7: 'bi-bag'
+            })[id] || 'bi-grid';
+        }
+
+        syncCarouselItems(key, items, state) {
+            const $el = this.child[key];
+            const base = 'yapita-business-filter-aside__';
+            const signature = JSON.stringify(items.map(item => [item.id, item.name]));
+            if ($el.data('ybfSignature') !== signature) {
+                this.destroyCarousel(key);
+                $el.empty();
+                items.forEach(item => {
+                    const $button = $('<button>', {
+                        type: 'button',
+                        class: base + key + '-item',
+                        'data-role': key + '-item',
+                        'data-value': item.id,
+                        'aria-pressed': 'false'
+                    });
+                    if (key === 'category') {
+                        $button.append($('<i>', {
+                            class: 'bi bi-check-circle-fill ' + base + 'category-check',
+                            'aria-hidden': 'true'
+                        }));
+                        $button.append($('<i>', {
+                            class: 'bi ' + this.getCategoryIcon(item.id) + ' ' + base + 'category-icon',
+                            'aria-hidden': 'true'
+                        }));
+                    } else {
+                        $button.append($('<i>', {
+                            class: 'bi bi-plus ' + base + 'subcategory-icon',
+                            'aria-hidden': 'true'
+                        }));
+                    }
+                    $button.append($('<span>', {class: base + key + '-name', text: item.name}));
+                    $el.append($button);
+                });
+                $el.data('ybfSignature', signature);
             }
+            const selected = new Set((key === 'category' ? [state.categoryId] : state.subcategoryIds || []).filter(id => id != null).map(String));
+            $el.find(`[data-role="${key}-item"]`).each(function () {
+                const $button = $(this);
+                const active = selected.has(String($button.attr('data-value')));
+                $button.toggleClass(base + key + '-item--active', active).attr('aria-pressed', String(active));
+                if (key === 'subcategory') $button.find('.' + base + 'subcategory-icon').toggleClass('bi-plus', !active).toggleClass('bi-check', active);
+            });
+            this.initCarousel(key);
+            return this;
         }
 
-        renderSubcategoryInfo() {
-            const category = this.getCategory(this.draft.categoryId);
-            const count = this.draft.subcategoryIds.length;
+// =====================================================
+// RENDER SUBCATEGORY INFORMATION
+// =====================================================
+
+        renderSubcategoryInfo(
+            state = this.draft || this.state
+        ) {
+
+            const category = this.getAvailableCategory(
+                state.categoryId,
+                state.discoveryMode
+            );
+
+            const items = category?.subcategories || [];
+
+            const selectedIds = new Set(
+                (state.subcategoryIds || []).map(String)
+            );
+
+            const count = items.filter(item =>
+                selectedIds.has(String(item.id))
+            ).length;
+
             const t = this.config.texts;
-            this.child.subcategoryCount.text(`${count} ${t.subcategorySelected}`).prop('hidden', !count);
-            this.child.subcategoryHelp.text(!category ? t.subcategoryEmptyHelp : !category.subcategories?.length ? t.subcategoryNoResults : t.subcategoryHelp);
+
+            this.child.subcategoryCount
+
+                .text(`${count} ${t.subcategorySelected}`)
+
+                .prop('hidden', count === 0);
+
+            let message = t.subcategoryHelp;
+
+            if (!category) {
+
+                message = t.subcategoryEmptyHelp;
+
+            } else if (!items.length) {
+
+                message = t.subcategoryNoResults;
+            }
+
+            this.child.subcategoryHelp.text(message);
+
+            return this;
         }
 
         // =====================================================
         // RENDER SUBCATEGORIES
         // =====================================================
-        renderSubcategories() {
-            const $select = this.child.subcategory;
-            if ($select.hasClass('select2-hidden-accessible')) $select.select2('close');
-            const category = this.getCategory(this.draft.categoryId);
-            const items = category?.subcategories || [];
-            this.child.subcategorySection.prop('hidden', !this.config.features.categories);
-            $select.empty().prop('disabled', !items.length || !this.config.features.categories);
-            items.forEach(item => $select.append($('<option>', {value: item.id, text: item.name})));
-            this.draft.subcategoryIds = items.filter(item => (this.draft.subcategoryIds || []).some(id => String(id) === String(item.id))).map(item => item.id);
-            $select.val(this.draft.subcategoryIds.map(String)).trigger('change.select2');
-            this.renderSubcategoryInfo();
+        // =====================================================
+// RENDER SUBCATEGORIES BY DISCOVERY AND CATEGORY
+// =====================================================
+
+        renderSubcategories(state = this.draft || this.state) {
+            const category = this.getAvailableCategory(state.categoryId, state.discoveryMode);
+            const enabled = this.config.features.categories && Boolean(category);
+            const items = enabled ? this.getAvailableSubcategories(state.categoryId, state.discoveryMode) : [];
+            this.child.subcategorySection.prop('hidden', !enabled);
+            this.syncCarouselItems('subcategory', items, state);
+            this.renderSubcategoryInfo(state);
+            return this;
         }
 
         // =====================================================
@@ -1995,6 +2803,9 @@
 // =====================================================
 // CHILD EVENTS - LIVE FILTERS
 // =====================================================
+// =====================================================
+// CHILD EVENTS
+// =====================================================
 
         bindChildEvents() {
 
@@ -2002,6 +2813,9 @@
             const ns = this.namespace;
 
             this.$aside.off(ns);
+            this.$aside.on(`shown.bs.offcanvas${ns}`, function () {
+                if (!self.isDestroyed) self.refreshCarousels();
+            });
 
             // =================================================
             // ASIDE SHOW
@@ -2045,6 +2859,7 @@
                     );
 
                     if (!self.isDestroyed) {
+
                         self.parent.openMore.trigger('focus');
                     }
                 }
@@ -2112,82 +2927,31 @@
 
             // =================================================
             // CATEGORY
+            // OPTIONAL DISCOVERY DEPENDENCY
             // =================================================
 
-            this.$aside.on(
-                `change${ns}`,
-                '[data-role="category"]',
-                function () {
+            this.$aside.on(`click${ns}`, '[data-role="category-item"]', function () {
+                if (!self.draft || self.isDestroyed) return;
+                const category = self.getAvailableCategory($(this).attr('data-value'), self.draft.discoveryMode);
+                if (!category) return;
+                self.draft.categoryId = String(self.draft.categoryId) === String(category.id) ? null : category.id;
+                self.draft.subcategoryIds = [];
+                self.renderCategories(self.draft);
+                self.renderSubcategories(self.draft);
+                self.applyLiveFilters('category');
+            });
 
-                    if (!self.draft) {
-                        return;
-                    }
-
-                    const category = self.getCategory(
-                        $(this).val()
-                    );
-
-                    const categoryId = category?.id ?? null;
-
-                    const changed =
-                        String(self.draft.categoryId) !==
-                        String(categoryId);
-
-                    self.draft.categoryId = categoryId;
-
-                    // Reset dependent subcategories
-                    if (changed) {
-                        self.draft.subcategoryIds = [];
-                    }
-
-                    // Load second level
-                    self.renderSubcategories();
-
-                    // LIVE APPLY
-                    self.applyLiveFilters('category');
-                }
-            );
-
-            // =================================================
-            // MULTIPLE SUBCATEGORIES
-            // =================================================
-
-            this.$aside.on(
-                `change${ns}`,
-                '[data-role="subcategory"]',
-                function () {
-
-                    if (!self.draft) {
-                        return;
-                    }
-
-                    const values = $(this).val() || [];
-
-                    const category = self.getCategory(
-                        self.draft.categoryId
-                    );
-
-                    const subcategories =
-                        category?.subcategories || [];
-
-                    self.draft.subcategoryIds = subcategories
-
-                        .filter(subcategory =>
-                            values.some(value =>
-                                String(value) ===
-                                String(subcategory.id)
-                            )
-                        )
-
-                        .map(subcategory => subcategory.id);
-
-                    // Update selection counter
-                    self.renderSubcategoryInfo();
-
-                    // LIVE APPLY
-                    self.applyLiveFilters('subcategories');
-                }
-            );
+            this.$aside.on(`click${ns}`, '[data-role="subcategory-item"]', function () {
+                if (!self.draft || self.isDestroyed) return;
+                const id = String($(this).attr('data-value'));
+                const items = self.getAvailableSubcategories(self.draft.categoryId, self.draft.discoveryMode);
+                if (!items.some(item => String(item.id) === id)) return;
+                const selected = new Set((self.draft.subcategoryIds || []).map(String));
+                if (selected.has(id)) selected.delete(id); else selected.add(id);
+                self.draft.subcategoryIds = items.filter(item => selected.has(String(item.id))).map(item => item.id);
+                self.renderSubcategories(self.draft);
+                self.applyLiveFilters('subcategories');
+            });
 
             // =================================================
             // EXTRA FILTERS - SWITCH
@@ -2326,190 +3090,6 @@
             );
         }
 
-        // =====================================================
-        // CHILD EVENTS
-        // =====================================================
-        bindChildEvents2() {
-            const self = this;
-            const ns = this.namespace;
-            this.$aside.off(ns);
-            // ASIDE SHOW
-            this.$aside.on(
-                `show.bs.offcanvas${ns}`,
-                function () {
-                    self.isAsideOpen = true;
-                    if (!self.draft) {
-                        self.draft = self.clone(self.state);
-                        self.renderAside();
-                    }
-                    self.parent.openMore.attr(
-                        'aria-expanded',
-                        'true'
-                    );
-                }
-            );
-            // ASIDE HIDDEN
-            this.$aside.on(
-                `hidden.bs.offcanvas${ns}`,
-                function () {
-                    self.isAsideOpen = false;
-                    self.draft = null;
-                    self.parent.openMore.attr(
-                        'aria-expanded',
-                        'false'
-                    );
-                    if (!self.isDestroyed) {
-                        self.parent.openMore.trigger('focus');
-                    }
-                }
-            );
-            // CLOSE
-            this.$aside.on(
-                `click${ns}`,
-                '[data-role="close-more"]',
-                function () {
-                    self.closeAside();
-                }
-            );
-            // BUSINESS TYPE
-            this.$aside.on(
-                `click${ns}`,
-                '[data-role="business-type"]',
-                function () {
-                    if (!self.draft) {
-                        return;
-                    }
-                    const value = $(this).attr('data-value');
-                    self.draft.businessType =
-                        self.draft.businessType === value
-                            ? null
-                            : value;
-                    // UPDATE BUTTONS WITHOUT REBUILDING DOM
-                    self.child.types
-                        .find('[data-role="business-type"]')
-                        .each(function () {
-                            const $button = $(this);
-                            const active =
-                                $button.attr('data-value') ===
-                                self.draft.businessType;
-                            $button.toggleClass(
-                                'yapita-business-filter-aside__type--active',
-                                active
-                            );
-                            $button.attr(
-                                'aria-pressed',
-                                active ? 'true' : 'false'
-                            );
-                        });
-                    self.renderDraftActions();
-                }
-            );
-            // CATEGORY
-            this.$aside.on(
-                `change${ns}`,
-                '[data-role="category"]',
-                function () {
-                    if (!self.draft) {
-                        return;
-                    }
-                    const category = self.getCategory(
-                        $(this).val()
-                    );
-                    self.draft.categoryId =
-                        category?.id ?? null;
-                    self.draft.subcategoryIds = [];
-                    self.renderSubcategories();
-                    self.renderDraftActions();
-                }
-            );
-            // SUBCATEGORY
-            this.$aside.on(
-                `change${ns}`,
-                '[data-role="subcategory"]',
-                function () {
-                    if (!self.draft) {
-                        return;
-                    }
-                    const ids = $(this).val() || [];
-                    const items = self.getCategory(self.draft.categoryId)?.subcategories || [];
-                    self.draft.subcategoryIds = items.filter(item => ids.includes(String(item.id))).map(item => item.id);
-                    self.renderSubcategoryInfo();
-                    self.renderDraftActions();
-                }
-            );
-            // SWITCH
-            this.$aside.on(
-                `change${ns}`,
-                '[data-role="extra-switch"]',
-                function () {
-                    if (!self.draft) {
-                        return;
-                    }
-                    const $input = $(this);
-                    const key = $input.attr('data-key');
-                    const filter = self.getExtraFilter(key);
-                    if (!filter || filter.type !== 'switch') {
-                        return;
-                    }
-                    const value = $input.is(':checked');
-                    self.draft.extra[key] = value;
-                    $input.closest(
-                        '.yapita-business-filter-aside__switch'
-                    ).toggleClass(
-                        'yapita-business-filter-aside__switch--active',
-                        value
-                    );
-                    self.renderDraftActions();
-                }
-            );
-            // RANGE
-            this.$aside.on(
-                `input${ns} change${ns}`,
-                '[data-role="extra-range"]',
-                function () {
-                    if (!self.draft) {
-                        return;
-                    }
-                    const $input = $(this);
-                    const key = $input.attr('data-key');
-                    const filter = self.getExtraFilter(key);
-                    if (!filter || filter.type !== 'range') {
-                        return;
-                    }
-                    const value = Number($input.val());
-                    self.draft.extra[key] = value;
-                    const formattedValue =
-                        self.formatRangeValue(filter, value);
-                    $input.closest(
-                        '[data-range-key]'
-                    ).find(
-                        '[data-role="range-value"]'
-                    ).text(formattedValue);
-                    $input.attr(
-                        'aria-valuetext',
-                        formattedValue
-                    );
-                    self.updateRangeProgress($input, filter, value);
-                    self.renderDraftActions();
-                }
-            );
-            // CLEAR DRAFT
-            this.$aside.on(
-                `click${ns}`,
-                '[data-role="clear-draft"]',
-                function () {
-                    self.clearDraft();
-                }
-            );
-            // APPLY
-            this.$aside.on(
-                `click${ns}`,
-                '[data-role="apply"]',
-                function () {
-                    self.applyDraft();
-                }
-            );
-        }
 
         // =====================================================
         // STICKY / FIXED INITIALIZATION
@@ -2800,11 +3380,13 @@
             this.initTexts();
             this.initFeatures();
             this.render();
-            if (this.isAsideOpen) {
+            if (this.isAsideOpen || this.draft !== null) {
                 this.draft = this.normalizeState(
                     this.draft || this.state
                 );
                 this.renderAside();
+            } else {
+                this.refreshDependentSelects(this.state);
             }
             return this;
         }
@@ -2817,11 +3399,7 @@
                 return;
             }
             this.isDestroyed = true;
-            if (typeof $.fn.select2 === 'function') {
-                [this.child.category, this.child.subcategory].forEach($el => {
-                    if ($el.hasClass('select2-hidden-accessible')) $el.select2('destroy');
-                });
-            }
+            this.destroyCarousel();
             this.cancelSearchTimer();
             if (this.stickyFrame !== null) {
                 cancelAnimationFrame(
