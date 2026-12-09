@@ -1518,11 +1518,7 @@ if (env('allowAllInOne')) {
         <!-- Content-->
         <div class="content content-render-process">
             @yield('content')
-
         </div>
-
-
-        <!-- Content end -->
     </div>
     @yield('aside-manager')
     <!-- wrapper end -->

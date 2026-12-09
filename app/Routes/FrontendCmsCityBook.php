@@ -11,15 +11,7 @@ class FrontendCmsCityBook
     }
 
     public function initRoutes($params)
-    {/*
-        Route::group(['prefix' => 'api-rest/cms', 'middleware' => ['frontendCityBook']], function () {
-            //
-            Route::get('/CMS/getDataListBusinessGet', 'Api\CmsController@getDataListBusiness')->name('getDataListBusinessGet');
-            Route::post('/CMS/getDataListBusiness', 'Api\CmsController@getDataListBusiness')->name('getDataListBusiness');
-
-
-        });
-*/
+    {
         Route::get('/', function () {
 
             $lang = App::getLocale();
@@ -159,6 +151,7 @@ class FrontendCmsCityBook
 
 
 
+            Route::get('/shop-business-resource/{slug}', 'Frontend\FrontendPagesDynamicController@renderDynamicPage')->where('slug', '[a-zA-Z0-9-]+')->name('shopBusinessResource');
 
         });
  }
