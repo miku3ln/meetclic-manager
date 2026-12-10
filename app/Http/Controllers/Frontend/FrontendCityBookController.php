@@ -4,26 +4,19 @@ namespace App\Http\Controllers\Frontend;
 
 
 use App\Http\Controllers\FrontendBaseController;
-use App\Mail\Gamification\TaskRewardMail;
 use App\Models\Events\EventBusinessPrize;
 use App\Models\Events\MapZoneEvent;
 use App\Models\FrontendCityBookManager;
 use App;
 use App\Services\BusinessAppService;
-use App\Utils\YapitaJsonLdUtil;
+use App\Utils\Tracking\TrackingReportUtil;
 use Auth;
-use App\Models\TemplateInformation;
-use App\Utils\Util;
-
-
-use App\Utils\FrontendMenu;
-
-use App\Components\EmailUtil;
-
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Request;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
-
+use InvalidArgumentException;
+use Throwable;
+use Illuminate\Support\Facades\Validator;
 
 class FrontendCityBookController extends FrontendBaseController
 {
@@ -1314,6 +1307,428 @@ class FrontendCityBookController extends FrontendBaseController
         $data = $this->serviceUser->getCategoriesBusiness($params);
         $paramsSend["categories"]=$data;
         return view($renderView, $paramsSend);
+    }
+    public function reportViewManager($language = 'es')
+    {
+        $nameProcess = 'reportViewManager';
+        $renderView = self::LAYOUT_MAIN . '.web.report-view-manager';
+        $languageManager = $this->modelInitLanguage->managerLanguagePage($language);
+        $language = $languageManager['language'];
+        $paramsRequest = [];
+        $paramsRequest['language'] = $language;
+        $modelPage = $this->modelInit;
+        $paramsSend = $modelPage->getParamsPage([
+            'page' => $nameProcess,
+            'paramsRequest' => $paramsRequest
+
+        ]);
+
+        $reportFilterConfig =
+            TrackingReportUtil::getFilterConfig();
+        $paramsSend["dataManagerPage"]["managerDataReports"]=$reportFilterConfig;
+        return view($renderView, $paramsSend);
+    }
+    /**
+     * Validates report filters and returns statistical data
+     * for the available report dimensions.
+     */
+    private function getTrackingReportDiagnostics(
+        Request $request,
+        array $filters = [],
+        array $scope = []
+    ): array {
+
+        $database = DB::selectOne("
+        SELECT
+            VERSION() AS database_version,
+            @@GLOBAL.sql_mode AS global_sql_mode,
+            @@SESSION.sql_mode AS session_sql_mode,
+            @@GLOBAL.time_zone AS global_timezone,
+            @@SESSION.time_zone AS session_timezone
+    ");
+
+        $connection = config('database.default');
+
+        return [
+
+            'environment' => app()->environment(),
+
+            'phpVersion' => PHP_VERSION,
+
+            'laravelVersion' => app()->version(),
+
+            'database' => [
+
+                'connection' => $connection,
+
+                'driver' => config(
+                    "database.connections.{$connection}.driver"
+                ),
+
+                'version' => $database->database_version,
+
+                'globalSqlMode' => $database->global_sql_mode,
+
+                'sessionSqlMode' => $database->session_sql_mode,
+
+                'globalTimezone' => $database->global_timezone,
+
+                'sessionTimezone' => $database->session_timezone,
+
+                'strict' => config(
+                    "database.connections.{$connection}.strict"
+                ),
+
+                'modes' => config(
+                    "database.connections.{$connection}.modes"
+                ),
+
+                'onlyFullGroupBy' => in_array(
+                    'ONLY_FULL_GROUP_BY',
+                    explode(',', $database->session_sql_mode),
+                    true
+                )
+
+            ],
+
+            'filters' => [
+
+                'received' => $request->input('filters', []),
+
+                'validated' => $filters,
+
+                'businessIdReceived' => $request->input(
+                    'filters.business.businessId'
+                ),
+
+                'businessIdValidated' =>
+                    $filters['business']['businessId'] ?? null
+
+            ],
+
+            'scope' => $scope
+
+        ];
+    }
+    public function getTrackingReportData(Request $request)
+    {
+
+        $result = [
+            'success' => false,
+            'message' => '',
+            'errors' => [],
+            'data' => null
+        ];
+
+        // TEMPORARY DIAGNOSTICS
+        // Disable after comparing environments.
+
+        $debug = true;
+
+        try {
+
+            // ==========================================
+            // VALIDATION
+            // ==========================================
+
+            $validator = Validator::make(
+                $request->all(),
+                [
+
+                    'filters' => 'required|array',
+
+                    // ==================================
+                    // BUSINESS FILTER
+                    // ==================================
+
+                    'filters.business' =>
+                        'nullable|array',
+
+                    'filters.business.businessId' =>
+                        'nullable|integer|min:1|exists:business,id',
+
+                    // ==================================
+                    // TEMPORAL FILTER
+                    // ==================================
+
+                    'filters.temporal' =>
+                        'required|array',
+
+                    'filters.temporal.period' =>
+                        'required|string',
+
+                    'filters.temporal.startDate' =>
+                        'required|date_format:Y-m-d',
+
+                    'filters.temporal.endDate' =>
+                        'required|date_format:Y-m-d|after_or_equal:filters.temporal.startDate',
+
+                    'filters.temporal.groupBy' =>
+                        'required|in:hour,day,week,month,year',
+
+                    'filters.temporal.comparePrevious' =>
+                        'nullable|boolean'
+
+                ],
+                [
+
+                    'filters.required' =>
+                        'Los filtros son obligatorios.',
+
+                    // ==================================
+                    // BUSINESS MESSAGES
+                    // ==================================
+
+                    'filters.business.array' =>
+                        'El filtro empresarial no es válido.',
+
+                    'filters.business.businessId.integer' =>
+                        'El identificador de la empresa no es válido.',
+
+                    'filters.business.businessId.min' =>
+                        'El identificador de la empresa debe ser mayor a cero.',
+
+                    'filters.business.businessId.exists' =>
+                        'La empresa seleccionada no existe.',
+
+                    // ==================================
+                    // TEMPORAL MESSAGES
+                    // ==================================
+
+                    'filters.temporal.required' =>
+                        'Los filtros temporales son obligatorios.',
+
+                    'filters.temporal.startDate.required' =>
+                        'La fecha inicial es obligatoria.',
+
+                    'filters.temporal.endDate.required' =>
+                        'La fecha final es obligatoria.',
+
+                    'filters.temporal.endDate.after_or_equal' =>
+                        'La fecha final no puede ser menor a la fecha inicial.',
+
+                    'filters.temporal.groupBy.in' =>
+                        'La agrupación temporal no es válida.'
+
+                ]
+            );
+
+            if ($validator->fails()) {
+
+                $result['message'] =
+                    $validator->errors()->first();
+
+                $result['errors'] =
+                    $validator->errors()->toArray();
+
+                return response()->json($result, 422);
+            }
+
+            // ==========================================
+            // VALIDATED FILTERS
+            // ==========================================
+
+            $validated = $validator->validated();
+
+            $filters = $validated['filters'];
+
+            // ==========================================
+            // REPORT SCOPE
+            // ==========================================
+
+            $scope = [];
+
+            // ==========================================
+            // TEMPORARY DIAGNOSTICS
+            // ==========================================
+
+            if ($debug) {
+
+                $result['debug'] =
+                    $this->getTrackingReportDiagnostics(
+                        $request,
+                        $filters,
+                        $scope
+                    );
+            }
+
+            // ==========================================
+            // GET REPORT DATA
+            // ==========================================
+
+            $data = TrackingReportUtil::getReportData(
+                $filters,
+                $scope
+            );
+
+            // ==========================================
+            // SUCCESS RESPONSE
+            // ==========================================
+
+            $result['success'] = true;
+
+            $result['message'] =
+                'Información obtenida correctamente.';
+
+            $result['data'] = $data;
+
+            return response()->json($result, 200);
+
+        } catch (InvalidArgumentException $exception) {
+
+            $result['message'] =
+                $exception->getMessage();
+
+            return response()->json($result, 422);
+
+        } catch (Throwable $exception) {
+
+            report($exception);
+
+            $result['message'] =
+                'No fue posible obtener la información del reporte.';
+
+            // ==========================================
+            // TEMPORARY EXCEPTION DIAGNOSTICS
+            // ==========================================
+
+            if ($debug) {
+
+                $result['debug']['exception'] = [
+
+                    'type' => get_class($exception),
+
+                    'message' => $exception->getMessage(),
+
+                    'code' => $exception->getCode(),
+
+                    'file' => $exception->getFile(),
+
+                    'line' => $exception->getLine()
+
+                ];
+            }
+
+            return response()->json($result, 500);
+        }
+    }
+    public function getTrackingReportData2 (Request $request)
+    {
+
+        $result = [
+            'success' => false,
+            'message' => '',
+            'errors' => [],
+            'data' => null
+        ];
+
+        try {
+
+            // ==========================================
+            // VALIDATION
+            // ==========================================
+            $validator = Validator::make(
+                $request->all(),
+                [
+                    'filters' => 'required|array',
+
+                    'filters.temporal' => 'required|array',
+
+                    'filters.temporal.period' =>
+                        'required|string',
+
+                    'filters.temporal.startDate' =>
+                        'required|date_format:Y-m-d',
+
+                    'filters.temporal.endDate' =>
+                        'required|date_format:Y-m-d|after_or_equal:filters.temporal.startDate',
+
+                    'filters.temporal.groupBy' =>
+                        'required|in:hour,day,week,month,year',
+
+                    'filters.temporal.comparePrevious' =>
+                        'nullable|boolean'
+                ],
+                [
+                    'filters.required' =>
+                        'Los filtros son obligatorios.',
+
+                    'filters.temporal.required' =>
+                        'Los filtros temporales son obligatorios.',
+
+                    'filters.temporal.startDate.required' =>
+                        'La fecha inicial es obligatoria.',
+
+                    'filters.temporal.endDate.required' =>
+                        'La fecha final es obligatoria.',
+
+                    'filters.temporal.endDate.after_or_equal' =>
+                        'La fecha final no puede ser menor a la fecha inicial.',
+
+                    'filters.temporal.groupBy.in' =>
+                        'La agrupación temporal no es válida.'
+                ]
+            );
+
+            if ($validator->fails()) {
+
+                $result['message'] =
+                    $validator->errors()->first();
+
+                $result['errors'] =
+                    $validator->errors()->toArray();
+
+                return response()->json($result, 422);
+            }
+
+            // ==========================================
+            // VALIDATED FILTERS
+            // ==========================================
+
+            $validated = $validator->validated();
+
+            $filters = $validated['filters'];
+
+            // ==========================================
+            // REPORT SCOPE
+            // ==========================================
+
+            $scope = [];
+
+            // ==========================================
+            // GET REPORT DATA
+            // ==========================================
+
+            $data = TrackingReportUtil::getReportData(
+                $filters,
+                $scope
+            );
+
+            $result['success'] = true;
+
+            $result['message'] =
+                'Información obtenida correctamente.';
+
+            $result['data'] = $data;
+
+            return response()->json($result, 200);
+
+        } catch (InvalidArgumentException $exception) {
+
+            $result['message'] =
+                $exception->getMessage();
+
+            return response()->json($result, 422);
+
+        } catch (Throwable $exception) {
+
+            report($exception);
+
+            $result['message'] =
+                'No fue posible obtener la información del reporte.'.$exception->getMessage();
+
+            return response()->json($result, 500);
+        }
     }
     public function maskana($language = 'es')
     {

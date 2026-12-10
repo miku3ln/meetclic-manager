@@ -78,6 +78,8 @@ class FrontendCmsCityBook
             Route::get('/howItWorks', 'Frontend\FrontendCityBookController@howItWorks')->name('howItWorks');//GAMIFICATION ROUTE
             Route::get('/ourAllies', 'Frontend\FrontendCityBookController@ourAllies')->name('ourAllies');//GAMIFICATION ROUTE
             Route::get('/shop-business', 'Frontend\FrontendCityBookController@shopBusiness')->name('shopBusiness');//GAMIFICATION ROUTE
+            Route::get('/report-view-manager', 'Frontend\FrontendCityBookController@reportViewManager')->name('reportViewManager');//GAMIFICATION ROUTE
+            Route::post('/tracking/reports/getReportData', 'Frontend\FrontendCityBookController@getTrackingReportData')->name('getTrackingReportData');//GAMIFICATION ROUTE
 
             Route::get('/prices', 'Frontend\FrontendCityBookController@prices')->name('prices');
 
