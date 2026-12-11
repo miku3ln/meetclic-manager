@@ -152,8 +152,13 @@ class FrontendCmsCityBook
             Route::post('/measure-conversion/by-type', 'Frontend\ManagerDocumentController@measureConversionByType')->name('measureConversionByType');
 
 
-
             Route::get('/shop-business-resource/{slug}', 'Frontend\FrontendPagesDynamicController@renderDynamicPage')->where('slug', '[a-zA-Z0-9-]+')->name('shopBusinessResource');
+            Route::get('/rondin-manager', 'Frontend\FrontendPagesDynamicController@rondinManager')->name('rondinManager');
+            Route::post('/rondin/score/save-data', 'Frontend\FrontendPagesDynamicController@rondinManagerSave')->name('rondin.score.saveData');
+
+
+
+
 
         });
  }

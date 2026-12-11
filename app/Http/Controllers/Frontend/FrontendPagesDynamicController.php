@@ -5,8 +5,15 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\FrontendBaseController;
 use App\Models\FrontendCityBookManager;
 use App\Models\LanguageConfigManager;
+use App\Models\Rondin\RondinGrouping;
+use App\Models\Rondin\RondinInstrument;
+use App\Models\Rondin\RondinScore;
+use App\Models\Rondin\RondinScoreImage;
+use App\Models\Rondin\RondinTuning;
 use App\Services\BusinessAppService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class FrontendPagesDynamicController extends FrontendBaseController
 {
@@ -78,6 +85,165 @@ class FrontendPagesDynamicController extends FrontendBaseController
             . '.web.dynamic-page';
 
         return view($renderView, $paramsSend);
+    }
+    /**
+     * Recupera una imagen almacenada de una partitura.
+     *
+     * Valida:
+     * - Existencia del registro.
+     * - Propietario de la partitura.
+     * - Existencia del archivo físico.
+     *
+     * @param int $id
+     * @return mixed
+     */
+    public function getImage(int $id)
+    {
+        $step = 1;
+        $stepName = 'GET_IMAGE';
+
+        try {
+
+            // ==========================================
+            // STEP 1 - GET IMAGE
+            // ==========================================
+
+            $image = RondinScoreImage::query()
+                ->where('id', $id)
+                ->first();
+
+            if (!$image) {
+
+                return response()->json([
+                    'success' => false,
+                    'msj' => 'Imagen no encontrada.',
+                    'data' => [],
+                    'step' => $step,
+                    'stepName' => $stepName
+                ], 404);
+            }
+
+            // ==========================================
+            // STEP 2 - VALIDATE STORAGE
+            // ==========================================
+
+            $step = 2;
+            $stepName = 'VALIDATE_STORAGE';
+
+            $storage = Storage::disk($image->disk);
+
+            // ==========================================
+            // STEP 3 - VALIDATE FILE
+            // ==========================================
+
+            $step = 3;
+            $stepName = 'VALIDATE_FILE';
+
+            if (!$storage->exists($image->file_path)) {
+
+                return response()->json([
+                    'success' => false,
+                    'msj' => 'El archivo físico no existe.',
+                    'data' => [],
+                    'step' => $step,
+                    'stepName' => $stepName
+                ], 404);
+            }
+
+            // ==========================================
+            // STEP 4 - RETURN IMAGE
+            // ==========================================
+
+            $step = 4;
+            $stepName = 'RETURN_IMAGE';
+
+            return $storage->response(
+
+                $image->file_path,
+
+                null,
+
+                [
+                    'Content-Type' => $image->mime_type,
+                    'Cache-Control' => 'private, no-cache',
+                    'X-Content-Type-Options' => 'nosniff'
+                ]
+
+            );
+
+        } catch (\Throwable $e) {
+
+
+            return response()->json([
+
+                'success' => false,
+
+                'msj' => 'No se pudo recuperar la imagen.',
+
+                'data' => [],
+
+                'step' => $step,
+
+                'stepName' => $stepName,
+
+                'errors' => [
+                    'image' => [
+                        config('app.debug')
+                            ? $e->getMessage()
+                            : 'Error recuperando la imagen.'
+                    ]
+                ]
+
+            ], 500);
+        }
+    }
+    public function rondinManager(
+        $language = 'es',
+    )
+    {
+        $languageManager = $this->modelInitLanguage
+            ->managerLanguagePage($language);
+
+        $language = $languageManager['language'];
+
+
+        // Configuración principal del frontend.
+        $paramsSend = $this->modelInit->getParamsPage([
+            'page' => "rondin-manager",
+            'paramsRequest' => [
+                'language' => $language
+            ]
+        ]);
+
+        $modelRondinScore = new RondinScore();
+        $renderView = self::LAYOUT_MAIN
+            . '.web.rondin-manager';
+        $paramsSend["dataManagerPage"]["configProcessCurrent"] = $modelRondinScore->getRondinConfiguration();
+        $scoreId = request()->query('id');
+        if(!$scoreId){
+            $scoreId=-1;
+        }
+        $paramsSend["dataManagerPage"]["dataGetSave"] = $modelRondinScore->getDataByParent(["id"=>$scoreId]);
+        return view($renderView, $paramsSend);
+    }
+
+    public function rondinManagerSave(Request $request
+    )
+    {
+        $model = new RondinScore();
+
+        $result = $model->saveDataByParent([
+            'attributesPost' =>
+                $request->input(
+                    'attributesPost',
+                    $request->all()
+                )
+        ]);
+
+        $status = 200;
+        return response()->json(
+            $result
+        );
     }
 
     /**

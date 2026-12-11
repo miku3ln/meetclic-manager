@@ -51,7 +51,9 @@ if (env('templateConfig') == 1) {
     $controllerConfigHomeTwo = 'Frontend\EducationMainController';
 }
 
-
+Route::get('/rondin/score/image/{id}', 'Frontend\FrontendPagesDynamicController@getImage')
+    ->whereNumber('id')
+    ->name('rondin.score.image');
 
 //HOME INIT MANAGER
 if (env('managerBusinessFrontendType') == 2) {
