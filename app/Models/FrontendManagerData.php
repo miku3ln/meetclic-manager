@@ -83,7 +83,13 @@ class FrontendManagerData extends ModelManager
                 'allowManager' => env('allowMenuLeftMyPointOfSaleFrontEnd'),
                 'active' => false,
             ],
-
+            'rondinManagement' => [
+                'text' => __('frontend.account.menu.records.six'),
+                'link' => route('rondin-management', app()->getLocale()),
+                'icon' => 'fa fa-music',
+                'allowManager' => true,
+                'active' => false,
+            ],
 
         ];
 
@@ -130,10 +136,10 @@ class FrontendManagerData extends ModelManager
         $typeView = 'OK';
         $data = [];
 
-        $pageConfig = [
+        $pageConfig = [//MENU CUSTOMER
             //VERIFY
-            "dictionary-words-management",//PROTECTED PROCESS
-            "dictionaryWordsManagement",//PROTECTED PROCESS
+           "rondinManagement",
+            "dictionaryWordsManagement",
             "boardingEmbarkation","boardingEmbarkationManagement",
             'account', 'myProfile', 'password', 'business', 'businessEmployer', 'orders', 'suggestionsMailBox', 'listings', 'bee', 'reviewsTo', 'pointsSales'
         ];
@@ -220,7 +226,6 @@ class FrontendManagerData extends ModelManager
                     $allowPointsSalesEvents = $countEventsCurrent > 0 ? true : false;
                 }
                 $menuItemsTwo = $this->getItemsManagerFrontend();
-
 
                 $menuCurrentItems = $menuItemsTwo;
                 foreach ($menuCurrentItems as $key => $pageRow) {

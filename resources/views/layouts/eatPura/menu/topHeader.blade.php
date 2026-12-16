@@ -4,13 +4,18 @@ $rootUrlLogout=route("homePage")."/".app()->getLocale()."/logout";
 $rootUrlLogin=route("homePage")."/".app()->getLocale()."/login";
 $rootUrlRegister=route("homePage")."/".app()->getLocale()."/register";
 $managerBusinessMenu = [];
+$case="none";
 if ($isUser) {
     $modelFrontendManager = new  \App\Models\FrontendManagerData;
     $menuItemsTwo = $modelFrontendManager->getItemsManagerFrontend();
-
+    $case="user";
     if ($profileConfig['data']['isAdmin']) {
+        $case="isAdmin";
+
         // $managerBusinessMenu =$modelFrontendManager->getArrayByData(['haystack'=>$menuItemsTwo]);
     } else {
+        $case="isOtherUser";
+
         $keyAction = 'business';
         $roles = $profileConfig['data']['rolesObject'];
         $actionAllowConfigBusiness = $modelFrontendManager->getAllowAction([
@@ -20,6 +25,8 @@ if ($isUser) {
         ]);
 
         if ($actionAllowConfigBusiness) {
+            $case="isEmptyProcess";
+
             $businessManager = $menuItemsTwo[$keyAction];
             $result[] = $businessManager;
         }
@@ -28,7 +35,7 @@ if ($isUser) {
 
 
 ?>
-<nav class="navbar navbar-expand-lg navbar-light navbar-default bg-white osahan-second-nav py-0 shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-light navbar-default bg-white osahan-second-nav py-0 shadow-sm {{$case}}" id="nav-manager-option">
     <div class="container px-0 px-xl-3">
         <div class="offcanvas offcanvas-start p-4 p-lg-0" id="navbar-default">
             <div class="d-flex justify-content-between align-items-center mb-2 d-block d-lg-none">

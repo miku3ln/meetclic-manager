@@ -168,7 +168,7 @@ class RondinScore extends ModelManager
         if (!empty($params['search'])) {
             $search = $params['search'];
             $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', '%'.$search.'%')->orWhere('author', 'like', '%'.$search.'%');
+                $q->where('title', 'like', '%' . $search . '%')->orWhere('author', 'like', '%' . $search . '%');
             });
         }
         return $query->orderByDesc('updated_at')->orderByDesc('id')->get();
@@ -205,10 +205,11 @@ class RondinScore extends ModelManager
      * @return array
      */
     public static function getDataConfig(
-        int $id,
+        int      $id,
         callable $imageUrl,
-        bool $youtubeAvailable = true
-    ): array {
+        bool     $youtubeAvailable = true
+    ): array
+    {
 
         $success = false;
         $msj = '';
@@ -223,7 +224,7 @@ class RondinScore extends ModelManager
         $currentIndex = null;
         $currentId = null;
 
-        $traceId = (string) Str::uuid();
+        $traceId = (string)Str::uuid();
 
         // ==========================================
         // STEP MANAGER
@@ -468,8 +469,7 @@ class RondinScore extends ModelManager
             $score->load('media');
 
             $video = $score->media->first(
-                fn ($item) =>
-                    $item->provider === 'YOUTUBE' &&
+                fn($item) => $item->provider === 'YOUTUBE' &&
                     $item->type === 'VIDEO'
             );
 
@@ -482,7 +482,7 @@ class RondinScore extends ModelManager
                     'available' => $youtubeAvailable,
 
                     'enabled' =>
-                        $video ? (bool) $video->enabled : false,
+                        $video ? (bool)$video->enabled : false,
 
                     'url' =>
                         $video->url ?? '',
@@ -491,11 +491,11 @@ class RondinScore extends ModelManager
                         $video->position ?? 'bottom',
 
                     'autoplay' =>
-                        $video ? (bool) $video->autoplay : false,
+                        $video ? (bool)$video->autoplay : false,
 
                     'allowFullscreen' =>
                         $video
-                            ? (bool) $video->allow_fullscreen
+                            ? (bool)$video->allow_fullscreen
                             : true
                 ]
             ];
@@ -511,7 +511,7 @@ class RondinScore extends ModelManager
 
             $data = [
 
-                'id' => (int) $score->id,
+                'id' => (int)$score->id,
 
                 'uuid' => $score->uuid,
 
@@ -519,16 +519,16 @@ class RondinScore extends ModelManager
 
                 'author' => $score->author ?? '',
 
-                'bpm' => (int) $score->bpm,
+                'bpm' => (int)$score->bpm,
 
                 'visibility' => $score->visibility,
 
                 'status' => $score->status,
 
-                'revision' => (int) $score->revision,
+                'revision' => (int)$score->revision,
 
                 'schema_version' =>
-                    (int) $score->schema_version,
+                    (int)$score->schema_version,
 
                 // ======================================
                 // INSTRUMENT CONFIGURATION
@@ -546,17 +546,17 @@ class RondinScore extends ModelManager
                     $snapshot['groupingKey']
                     ?? $score->grouping->key,
 
-                'totalCells' => (int) (
+                'totalCells' => (int)(
                     $snapshot['totalCells']
                     ?? $score->instrument->total_cells
                 ),
 
-                'cellsPerGroup' => (int) (
+                'cellsPerGroup' => (int)(
                     $snapshot['cellsPerGroup']
                     ?? $score->grouping->cells_per_group
                 ),
 
-                'noteMap' => (object) (
+                'noteMap' => (object)(
                     $snapshot['noteMap'] ?? []
                 ),
 
@@ -612,7 +612,6 @@ class RondinScore extends ModelManager
                     $errorMessage
                 ]
             ];
-
 
 
             // ==========================================
@@ -671,9 +670,11 @@ class RondinScore extends ModelManager
             'traceId' => $traceId
         ];
     }
+
     protected function validatePersistenceCatalogs(
         array $data
-    ): array {
+    ): array
+    {
 
         $errors = [];
 
@@ -723,11 +724,13 @@ class RondinScore extends ModelManager
             'grouping' => $grouping
         ];
     }
+
     protected function validatePersistenceRelations(
         array $actions,
         array $repeats,
         array $catalogs
-    ): void {
+    ): void
+    {
 
         $errors = [];
 
@@ -755,11 +758,11 @@ class RondinScore extends ModelManager
 
             $type = $action['type'];
 
-            $cell = (int) $action['cell'];
+            $cell = (int)$action['cell'];
 
             $target = $action['target_cell'] ?? null;
 
-            if ((int) $action['sort_order'] !== $index) {
+            if ((int)$action['sort_order'] !== $index) {
 
                 $errors[$field . '.sort_order'][] =
                     'El orden no coincide con el índice.';
@@ -837,9 +840,9 @@ class RondinScore extends ModelManager
 
             $field = 'rondin_score_repeat.' . $index;
 
-            $start = (int) $repeat['start_action_index'];
+            $start = (int)$repeat['start_action_index'];
 
-            $end = (int) $repeat['end_action_index'];
+            $end = (int)$repeat['end_action_index'];
 
             if (
                 $start < 0 ||
@@ -874,10 +877,12 @@ class RondinScore extends ModelManager
             );
         }
     }
+
     protected function decodePersistenceImage(
         string $src,
         string $field
-    ): array {
+    ): array
+    {
 
         $pattern =
             '/^data:image\/(png|jpeg|webp);base64,'
@@ -972,9 +977,11 @@ class RondinScore extends ModelManager
             'extension' => $allowedTypes[$mime]
         ];
     }
+
     protected function getPersistenceYoutubeId(
         string $url
-    ): string {
+    ): string
+    {
 
         $parts = parse_url($url);
 
@@ -1049,10 +1056,12 @@ class RondinScore extends ModelManager
 
         return $videoId;
     }
+
     protected function cleanPersistenceFiles(
-        array $files,
+        array  $files,
         string $traceId
-    ): void {
+    ): void
+    {
 
         foreach ($files as $file) {
 
@@ -1092,6 +1101,7 @@ class RondinScore extends ModelManager
             }
         }
     }
+
     public function getRulesPersistence(): array
     {
         return [
@@ -1314,11 +1324,12 @@ class RondinScore extends ModelManager
 
     protected function savePersistenceImages(
         RondinScore $score,
-        array $images,
-        array &$createdFiles,
-        array &$obsoleteFiles,
+        array       $images,
+        array       &$createdFiles,
+        array       &$obsoleteFiles,
                     &$currentIndex
-    ): void {
+    ): void
+    {
 
         $scoreId = $score->id;
 
@@ -1503,6 +1514,7 @@ class RondinScore extends ModelManager
             }
         }
     }
+
     /**
      * Guarda la configuración completa de una partitura Rondín.
      *
@@ -1551,7 +1563,7 @@ class RondinScore extends ModelManager
 
         $steps = [];
 
-        $traceId = (string) Str::uuid();
+        $traceId = (string)Str::uuid();
 
         $setStep = function (
             $value,
@@ -1587,8 +1599,7 @@ class RondinScore extends ModelManager
                 'VALIDATE_AUTH'
             );
 
-            $userId =1;
-
+            $userId = 1;
 
 
             // ==========================================
@@ -1742,8 +1753,8 @@ class RondinScore extends ModelManager
 
                 if (
                     !isset($scoreData['revision']) ||
-                    (int) $scoreData['revision'] !==
-                    (int) $model->revision
+                    (int)$scoreData['revision'] !==
+                    (int)$model->revision
                 ) {
 
                     throw ValidationException::withMessages([
@@ -1755,13 +1766,13 @@ class RondinScore extends ModelManager
                 }
 
                 $model->revision =
-                    (int) $model->revision + 1;
+                    (int)$model->revision + 1;
 
             } else {
 
                 $model = new self();
 
-                $model->uuid = (string) Str::uuid();
+                $model->uuid = (string)Str::uuid();
 
                 $model->user_id = $userId;
 
@@ -1783,7 +1794,7 @@ class RondinScore extends ModelManager
                 $scoreData['author'] ?? null;
 
             $model->bpm =
-                (int) $scoreData['bpm'];
+                (int)$scoreData['bpm'];
 
             $model->rondin_instrument_id =
                 $catalogs['instrument']->id;
@@ -1811,10 +1822,10 @@ class RondinScore extends ModelManager
                     $catalogs['grouping']->key,
 
                 'totalCells' =>
-                    (int) $catalogs['instrument']->total_cells,
+                    (int)$catalogs['instrument']->total_cells,
 
                 'cellsPerGroup' =>
-                    (int) $catalogs['grouping']->cells_per_group,
+                    (int)$catalogs['grouping']->cells_per_group,
 
                 'noteMap' =>
                     $scoreData['configuration']['noteMap']
@@ -2086,13 +2097,13 @@ class RondinScore extends ModelManager
                         'position' => $mediaItem['position'],
 
                         'enabled' =>
-                            (bool) $mediaItem['enabled'],
+                            (bool)$mediaItem['enabled'],
 
                         'autoplay' =>
-                            (bool) $mediaItem['autoplay'],
+                            (bool)$mediaItem['autoplay'],
 
                         'allow_fullscreen' =>
-                            (bool) $mediaItem['allow_fullscreen'],
+                            (bool)$mediaItem['allow_fullscreen'],
 
                         'sort_order' => $index
                     ]);
@@ -2264,6 +2275,7 @@ class RondinScore extends ModelManager
     }
 
     //DATA BY SOCRE
+
     /**
      * Recupera una partitura guardada y transforma
      * sus relaciones al formato de RondinEditor.
@@ -2281,7 +2293,7 @@ class RondinScore extends ModelManager
         $step = 1;
         $stepName = 'VALIDATE_AUTH';
 
-        $traceId = (string) Str::uuid();
+        $traceId = (string)Str::uuid();
 
         try {
 
@@ -2290,7 +2302,6 @@ class RondinScore extends ModelManager
             // ==========================================
 
             $userId = 1;
-
 
 
             // ==========================================
@@ -2306,7 +2317,7 @@ class RondinScore extends ModelManager
 
             ])->validate();
 
-            $scoreId = (int) $validated['id'];
+            $scoreId = (int)$validated['id'];
 
             // ==========================================
             // STEP 3 - GET SCORE
@@ -2425,6 +2436,7 @@ class RondinScore extends ModelManager
 
         ];
     }
+
     public function getRondinConfiguration(): array
     {
         return [
@@ -2434,7 +2446,7 @@ class RondinScore extends ModelManager
             'initialRows' => 4,
             'storageKey' => 'rondin-v2',
             'mode' => 'edit',
-            'noteMap' => (object) [],
+            'noteMap' => (object)[],
 
             // DEFAULT CONFIGURATION
             'instrumentKey' => 'rondin_24',
@@ -2459,5 +2471,492 @@ class RondinScore extends ModelManager
             ]
 
         ];
+    }
+    /**
+     * COMPONENT: RondinScoreAdmin
+     *
+     * Get paginated scores for the administration grid.
+     *
+     * Features:
+     * - Dynamic filters.
+     * - Search by score and catalog information.
+     * - Secure sorting.
+     * - Pagination / all records.
+     * - Related entity counters.
+     * - Soft delete support.
+     * - ONLY_FULL_GROUP_BY compatibility.
+     *
+     * @param array $params
+     * @return array
+     */
+    /**
+     * COMPONENT: RondinScoreAdmin
+     *
+     * Get paginated scores with direct catalog relationships.
+     *
+     * - Score information.
+     * - Instrument information.
+     * - Tuning information.
+     * - Grouping information.
+     * - Dynamic filters.
+     * - Search and sorting.
+     * - Pagination.
+     * - Soft delete support.
+     *
+     * @param array $params
+     * @return array
+     */
+    public function getRondinScoreAdmin($params)
+    {
+        $table = $this->table;
+
+        // ==========================================
+        // DEFAULT CONFIGURATION
+        // ==========================================
+
+        $sort = 'desc';
+        $field = 'created_at';
+
+        $filters = $params['filters'] ?? [];
+
+        $page = max(1, (int)($params['current'] ?? 1));
+
+        $perpage = max(0, (int)($params['rowCount'] ?? 10));
+
+        $searchPhrase = trim(
+            (string)($params['searchPhrase'] ?? '')
+        );
+
+        // ==========================================
+        // FILTER CONFIGURATION
+        // ==========================================
+
+        $userId = $filters['user_id']
+            ?? $filters['entity_manager_id']
+            ?? null;
+
+        // ==========================================
+        // BASE QUERY
+        // ==========================================
+
+        $baseQuery = DB::table($table);
+
+        $baseQuery->whereNull("{$table}.deleted_at");
+
+        // ==========================================
+        // INSTRUMENT RELATIONSHIP
+        // ==========================================
+
+        $baseQuery->join(
+            'rondin_instrument',
+            'rondin_instrument.id',
+            '=',
+            "{$table}.rondin_instrument_id"
+        );
+
+        // ==========================================
+        // TUNING RELATIONSHIP
+        // ==========================================
+
+        $baseQuery->join(
+            'rondin_tuning',
+            'rondin_tuning.id',
+            '=',
+            "{$table}.rondin_tuning_id"
+        );
+
+        // ==========================================
+        // GROUPING RELATIONSHIP
+        // ==========================================
+
+        $baseQuery->join(
+            'rondin_grouping',
+            'rondin_grouping.id',
+            '=',
+            "{$table}.rondin_grouping_id"
+        );
+
+        // ==========================================
+        // USER FILTER
+        // ==========================================
+
+        if ($userId !== null && $userId !== '') {
+
+            $baseQuery->where(
+                "{$table}.user_id",
+                '=',
+                $userId
+            );
+
+        }
+
+        // ==========================================
+        // CATALOG FILTERS
+        // ==========================================
+
+        $catalogFilters = [
+            'rondin_instrument_id',
+            'rondin_tuning_id',
+            'rondin_grouping_id'
+        ];
+
+        foreach ($catalogFilters as $catalogField) {
+
+            $value = $filters[$catalogField] ?? null;
+
+            if ($value !== null && $value !== '') {
+
+                $baseQuery->where(
+                    "{$table}.{$catalogField}",
+                    '=',
+                    $value
+                );
+
+            }
+
+        }
+
+        // ==========================================
+        // STATUS FILTER
+        // ==========================================
+
+        $status = $filters['status'] ?? null;
+
+        if (in_array($status, [
+            self::STATE_DRAFT,
+            self::STATE_PUBLISHED,
+            self::STATE_INACTIVE
+        ], true)) {
+
+            $baseQuery->where(
+                "{$table}.status",
+                '=',
+                $status
+            );
+
+        }
+
+        // ==========================================
+        // VISIBILITY FILTER
+        // ==========================================
+
+        $visibility = $filters['visibility'] ?? null;
+
+        if (in_array($visibility, [
+            self::VISIBILITY_PUBLIC,
+            self::VISIBILITY_PRIVATE,
+            self::VISIBILITY_UNLISTED
+        ], true)) {
+
+            $baseQuery->where(
+                "{$table}.visibility",
+                '=',
+                $visibility
+            );
+
+        }
+
+        // ==========================================
+        // SEARCH ENGINE
+        // ==========================================
+
+        if ($searchPhrase !== '') {
+
+            $likeSet = '%' . $searchPhrase . '%';
+
+            $searchFields = [
+
+                "{$table}.title",
+                "{$table}.author",
+                "{$table}.description",
+                "{$table}.slug",
+                "{$table}.uuid",
+
+                'rondin_instrument.name',
+                'rondin_instrument.key',
+
+                'rondin_tuning.name',
+                'rondin_tuning.key',
+                'rondin_tuning.musical_note',
+
+                'rondin_grouping.name',
+                'rondin_grouping.key'
+
+            ];
+
+            $baseQuery->where(function ($query) use (
+                $searchFields,
+                $likeSet
+            ) {
+
+                foreach ($searchFields as $searchField) {
+
+                    $query->orWhere(
+                        $searchField,
+                        'like',
+                        $likeSet
+                    );
+
+                }
+
+            });
+
+        }
+
+        // ==========================================
+        // TOTAL RECORDS
+        // ==========================================
+
+        $total = (int)(clone $baseQuery)
+            ->count("{$table}.id");
+
+        // ==========================================
+        // DATA QUERY
+        // ==========================================
+
+        $query = clone $baseQuery;
+
+        $query->select([
+
+            // ======================================
+            // SCORE INFORMATION
+            // ======================================
+
+            "{$table}.id",
+            "{$table}.uuid",
+            "{$table}.user_id",
+
+            "{$table}.title",
+            "{$table}.slug",
+            "{$table}.author",
+            "{$table}.description",
+            "{$table}.cover_image",
+
+            "{$table}.bpm",
+            "{$table}.visibility",
+            "{$table}.status",
+            "{$table}.configuration",
+
+            "{$table}.schema_version",
+            "{$table}.revision",
+
+            "{$table}.published_at",
+            "{$table}.created_at",
+            "{$table}.updated_at",
+            "{$table}.deleted_at",
+
+            // ======================================
+            // INSTRUMENT INFORMATION
+            // ======================================
+
+            "{$table}.rondin_instrument_id",
+
+            'rondin_instrument.key as instrument_key',
+            'rondin_instrument.name as instrument_name',
+            'rondin_instrument.total_cells as total_cells',
+
+            // ======================================
+            // TUNING INFORMATION
+            // ======================================
+
+            "{$table}.rondin_tuning_id",
+
+            'rondin_tuning.key as tuning_key',
+            'rondin_tuning.name as tuning_name',
+            'rondin_tuning.musical_note as musical_note',
+            'rondin_tuning.mode as tuning_mode',
+
+            // ======================================
+            // GROUPING INFORMATION
+            // ======================================
+
+            "{$table}.rondin_grouping_id",
+
+            'rondin_grouping.key as grouping_key',
+            'rondin_grouping.name as grouping_name',
+            'rondin_grouping.cells_per_group as cells_per_group'
+
+        ]);
+
+        // ==========================================
+        // ALLOWED SORT FIELDS
+        // ==========================================
+
+        $allowedSortFields = [
+
+            'id' => "{$table}.id",
+            'uuid' => "{$table}.uuid",
+            'user_id' => "{$table}.user_id",
+
+            'title' => "{$table}.title",
+            'slug' => "{$table}.slug",
+            'author' => "{$table}.author",
+            'bpm' => "{$table}.bpm",
+
+            'status' => "{$table}.status",
+            'visibility' => "{$table}.visibility",
+
+            'revision' => "{$table}.revision",
+            'schema_version' => "{$table}.schema_version",
+
+            'created_at' => "{$table}.created_at",
+            'updated_at' => "{$table}.updated_at",
+            'published_at' => "{$table}.published_at",
+
+            'rondin_instrument_id' =>
+                "{$table}.rondin_instrument_id",
+
+            'rondin_tuning_id' =>
+                "{$table}.rondin_tuning_id",
+
+            'rondin_grouping_id' =>
+                "{$table}.rondin_grouping_id",
+
+            'instrument_key' => 'rondin_instrument.key',
+            'instrument_name' => 'rondin_instrument.name',
+            'total_cells' => 'rondin_instrument.total_cells',
+
+            'tuning_key' => 'rondin_tuning.key',
+            'tuning_name' => 'rondin_tuning.name',
+            'musical_note' => 'rondin_tuning.musical_note',
+            'tuning_mode' => 'rondin_tuning.mode',
+
+            'grouping_key' => 'rondin_grouping.key',
+            'grouping_name' => 'rondin_grouping.name',
+            'cells_per_group' => 'rondin_grouping.cells_per_group'
+
+        ];
+
+        // ==========================================
+        // REQUEST SORT
+        // ==========================================
+
+        if (
+            isset($params['sort']) &&
+            is_array($params['sort']) &&
+            !empty($params['sort'])
+        ) {
+
+            $requestedField = array_key_first(
+                $params['sort']
+            );
+
+            $requestedSort = strtolower(
+                (string)$params['sort'][$requestedField]
+            );
+
+            if (isset($allowedSortFields[$requestedField])) {
+
+                $field = $requestedField;
+
+            }
+
+            if (in_array($requestedSort, ['asc', 'desc'], true)) {
+
+                $sort = $requestedSort;
+
+            }
+
+        }
+
+        $query->orderBy(
+            $allowedSortFields[$field],
+            $sort
+        );
+
+        // Stable pagination.
+
+        if ($field !== 'id') {
+
+            $query->orderBy("{$table}.id", 'desc');
+
+        }
+
+        // ==========================================
+        // PAGINATION
+        // ==========================================
+
+        if ($perpage > 0) {
+
+            $pages = max(
+                1,
+                (int)ceil($total / $perpage)
+            );
+
+            $page = min($page, $pages);
+
+            $offset = ($page - 1) * $perpage;
+
+            $query->offset($offset);
+
+            $query->limit($perpage);
+
+        } else {
+
+            // rowCount = 0: Return all records.
+
+            $page = 1;
+
+        }
+
+        // ==========================================
+        // EXECUTE QUERY
+        // ==========================================
+
+        $data = $query->get()->toArray();
+
+        // ==========================================
+        // RESPONSE
+        // ==========================================
+
+        return [
+
+            'total' => $total,
+
+            'rows' => $data,
+
+            'current' => $page,
+
+            'rowCount' => $perpage
+
+        ];
+    }
+
+    public function getRondinScoreData($params)
+    {
+        try {
+            $paramsSendConfig = [];
+            $paramsSendConfig["configProcessCurrent"] = $this->getRondinConfiguration();
+
+            $resultData = $this->getRondinScoreAdmin($params);
+            $data = $resultData['rows'];
+
+            foreach ($data as $item => $value) {
+                $scoreId = $value->id;
+                $setPush = $value;
+
+                $paramsSendConfig["dataGetSave"] = $this->getDataByParent(["id" => $scoreId]);
+                $setPush->managerConfig=$paramsSendConfig;
+                $resultData['rows'][$item] = $setPush;
+
+            }
+
+            return $resultData;
+
+        } catch (\Exception $e) {
+
+            // Puedes relanzar o devolver una estructura de error
+            return [
+                'total' => 0,
+                'rows' => [],
+                'current' => -1,
+                'rowCount' => -10,
+                'error' => [
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                ]
+            ];
+        }
     }
 }

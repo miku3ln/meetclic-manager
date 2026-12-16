@@ -1266,6 +1266,7 @@ class TrackingUtil
             'boardingEmbarkationManagement',
 
             "dictionary-words-management",
+            "rondin-management"
         ];
 
         return in_array($actionCurrent, $actionsUserLogin);

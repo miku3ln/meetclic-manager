@@ -5,6 +5,7 @@ namespace App\Models;
 
 use App\Models\ProductDistributions\ProductParentByProduct;
 use App\Models\Products\Product;
+use App\Models\Rondin\RondinScore;
 use App\Models\Whatsapp\WhatsappConfigs;
 use App\Support\Dictionary\DictionaryCountsNumbersUtil;
 use App\Support\Dictionary\DictionaryMorphemeCatalog;
@@ -442,7 +443,23 @@ class FrontendCityBookManager extends ModelManager
 
             ];
             $dataManagerPage['allowVue'] = true;
-        } else if ($page == 'howItWorks') {
+        }  else if ($page == 'rondinManagement') {
+
+            $modelRondinScore = new RondinScore();
+            $dataManagerPage['breadcrumb']['active'] = __('frontend.account.menu.my-business');
+            $dataCatalogue = array();
+            $pathCurrentResources = 'cityBook/management/rondinManagement';
+            $configPartial = [
+                'moduleFolder' => 'rondinManagement',
+                'moduleCamel' => 'rondinManagement',
+                'moduleMain' => 'management',
+                'managementNameCurrent' => 'BoardingEmbarkationManagement',
+                'dataCatalogue' => $dataCatalogue,
+                'moduleResource' => 'rondinManagement',
+"configProcessCurrent"=> $modelRondinScore->getRondinConfiguration()
+            ];
+            $dataManagerPage['allowVue'] = true;
+        }else if ($page == 'howItWorks') {
 
         } else if ($page == 'dictionaryType') {//CMS-TEMPLATE-MENU-DATA---KICHWA-CASTILIAN
 

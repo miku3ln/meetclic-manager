@@ -157,6 +157,7 @@ class FrontendCmsCityBook
             Route::post('/rondin/score/save-data', 'Frontend\FrontendPagesDynamicController@rondinManagerSave')->name('rondin.score.saveData');
 
 
+            Route::get('/rondin-management', 'Frontend\FrontendCityBookController@rondinManagement')->name('rondin-management');
 
 
 

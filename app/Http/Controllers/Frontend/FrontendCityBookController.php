@@ -1252,6 +1252,22 @@ class FrontendCityBookController extends FrontendBaseController
 
         return view($renderView, $paramsSend);
     }
+    public function rondinManagement($language = 'es')
+    {
+
+        $renderView = self::LAYOUT_MAIN . '.management.rondinManagement.index';
+        $languageManager = $this->modelInitLanguage->managerLanguagePage($language);
+        $language = $languageManager['language'];
+        $paramsRequest = [];
+        $paramsRequest['language'] = $language;
+        $modelPage = $this->modelInit;
+        $paramsSend = $modelPage->getParamsPage([
+            'page' => 'rondinManagement',
+            'paramsRequest' => $paramsRequest
+
+        ]);
+        return view($renderView, $paramsSend);
+    }
     public function participantes($language = 'es',$idEvent=0)
     {
         $nameProcess = 'participantes';

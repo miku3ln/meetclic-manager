@@ -1,1 +1,1 @@
-<div class="not-view" id="yapita-tracking-link-manager"></div>
+<div class="" id="yapita-tracking-link-manager"></div>

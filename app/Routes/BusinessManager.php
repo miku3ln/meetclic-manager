@@ -1365,6 +1365,7 @@ class BusinessManager
             Route::post("measureConversion/admin", "ProductsMeasure\MeasureConversionController@getAdmin")->name('measureConversionGetAdmin');
             Route::post("measureConversion/save", "ProductsMeasure\MeasureConversionController@saveData")->name('measureConversionSaveData');
 
+            Route::post("rondin/get-rondin-score-data", "Rondin\RondinScoreController@getRondinScoreData")->name('getRondinScoreData');
 
 
 

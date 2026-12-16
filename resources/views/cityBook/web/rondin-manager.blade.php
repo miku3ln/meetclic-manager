@@ -17,9 +17,20 @@
         rel="stylesheet"
         type="text/css"
     >
-
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+    <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+    >
     @include('partials.custom.rondin-manager.assets.css-manager')
-
+    <style>
+        a#manager-contact-whatsapp-main {
+            display: none;
+        }
+    </style>
 @endsection
 
 
@@ -27,18 +38,29 @@
     <script>
         const configurationRondin = <?php echo json_encode($dataManagerPage["configProcessCurrent"]) ?>;
         const dataGetSave = <?php echo json_encode($dataManagerPage["dataGetSave"]) ?>;
-
+        let configInstrumentAppearance = {};
         $(function () {
-            initConfig();
+            configInstrumentAppearance = {
+                logoUrl: '<?php echo asset('public/uploads/aya-rondin-2da-edicion/assets/logo.png') ?>',
+                logoAlt: 'Rondín',
+                showLogo: true
+            };
+            initConfigRondin({
+                configurationRondin:configurationRondin,
+                configInstrumentAppearance:configInstrumentAppearance,
+                dataGetSave: dataGetSave,
+
+            });
         });
 
-        function initConfig() {
+        function initConfigRondin(params) {
 
-
-
+            var configurationRondinManagement=params.configurationRondin;
             const editor = new RondinEditor('#rondin-editor', {
-                ...configurationRondin,
-                persistenceMode: 'external'
+                ...configurationRondinManagement,
+                persistenceMode: 'external',
+                instrumentAppearance: params.configInstrumentAppearance
+
             });
             window.rondinEditor = editor;
             // ==========================================
@@ -174,9 +196,9 @@
                 });
 
             });
-            if (dataGetSave !== null) {
+            if (params.dataGetSave !== null) {
 
-                const result = editor.loadData(dataGetSave.data);
+                const result = editor.loadData(params.dataGetSave.data);
 
                 if (!result.success) {
 
@@ -186,11 +208,9 @@
                     editor.setMode('view');
 
                     console.error(
-
                         '[Rondin] Configuration load failed:',
 
                         result.errors
-
                     );
                 }
             }
@@ -209,8 +229,14 @@
         id="save-score-save-data"
         value="{{ route('rondin.score.saveData',app()->getLocale()) }}"
     >
-    @include('partials.custom.rondin-manager.html-manager')
+    <div class="manager-crud-plugin">
 
+
+        @include('partials.custom.rondin-manager.html-manager')
+    </div>
+    <div class="manager-registers-plugin">
+
+    </div>
 @endsection
 
 

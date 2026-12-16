@@ -72,6 +72,8 @@ class BusinessManagerController extends BusinessBaseController
                 ]);
 
                 $successView = $allowViewsResult['success'];
+
+
                 if ($successView) {
                     $menuConfigByRole = $allowViewsResult;
                     $renderView = "";

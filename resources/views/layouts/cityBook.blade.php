@@ -1036,6 +1036,16 @@
         }
 
     </style>
+
+    <style>
+        @if($nameRoute=="rondin-management")
+         .mc-toast-stack{
+            display:none !important;
+        }
+
+        @endif
+
+    </style>
     @include('cityBook.web.partials.bootgrid.assets.css.source')
     @include('partials.toast-meetclic',["allowCss"=>true])
     @if(env('allowCustomerCss'))
@@ -1065,7 +1075,7 @@
             .show-reg-form--login {
                 top: 63px;
                 margin-left: 121px;
-                margin-right: <?php echo $cssLabelSing ?>  !important;
+                margin-right: <?php echo $cssLabelSing ?>   !important;
             }
 
             .nav-button-wrap--menu-mobiles {
@@ -1077,7 +1087,7 @@
 
             .manager-language {
 
-                right: <?php echo $cssLabelTranslator ?> !important;
+                right: <?php echo $cssLabelTranslator ?>  !important;
             }
 
             .main-menu {

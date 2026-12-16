@@ -22,7 +22,14 @@ class ActionAuthorize
     {
         // [S1] Autenticación obligatoria
         if (!$this->isAuthenticated()) {
-            return $this->unauthorized($request);
+
+            return $this->unauthorized(
+                $request,
+                401,
+                'No tienes una sesión activa. Por favor inicia sesión.',
+                'UNAUTHENTICATED',
+                'SESSION_REQUIRED'
+            );
         }
 
         // [S2] Datos base de la request
@@ -51,10 +58,16 @@ class ActionAuthorize
 
         // [S5] Autorización por roles/acciones (MISMAS CONSULTAS que ya tenías)
         $allowed = $this->isAllowedForRoles($user, $urlComparable);
-
         // [S6] Manejo de no autorizado (excepto main/unauthorized)
         if (!$allowed && !$this->isExplicitUnauthorizedPath($segments)) {
-            return $this->unauthorized($request);
+
+            return $this->unauthorized(
+                $request,
+                403,
+                'No tienes los permisos necesarios para acceder a este módulo.',
+                'FORBIDDEN',
+                'ACTION_NOT_ALLOWED'
+            );
         }
 
         // [S7] Continuar request (responder JSON si el cliente lo espera)
@@ -189,11 +202,38 @@ class ActionAuthorize
         return $next($request);
     }
 
-    private function unauthorized(Request $request)
-    {
+    private function unauthorized(
+        Request $request,
+        int $status = 401,
+        ?string $message = null,
+        ?string $type = null,
+        ?string $reason = null
+    ) {
+        $message = $message ?? 'Acceso no autorizado.';
+
+        $data = [
+            'success' => false,
+            'status'  => $status,
+            'message' => $message,
+            'type'    => $type,
+            'reason'  => $reason,
+        ];
+
+        // =====================================
+        // AJAX / API / JSON
+        // =====================================
         if ($request->expectsJson() || $request->ajax()) {
-            return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
+
+            return response()->json($data, $status);
         }
-        abort(401);
+
+        // =====================================
+        // VISTA BLADE
+        // =====================================
+        return response()->view(
+            'errors.401',
+            $data,
+            $status
+        );
     }
 }

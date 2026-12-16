@@ -9,12 +9,51 @@
         class RondinEditor {
             constructor(selector, options = {}) {
                 this.$root = $(selector);
+
+                if (this.$root.length !== 1) {
+
+                    throw new Error(
+                        '[RondinEditor] Se requiere un único contenedor.'
+                    );
+
+                }
+
+// ==========================================
+// DESTROY PREVIOUS INSTANCE
+// ==========================================
+
+                const previousInstance = this.$root.data('rondinEditor');
+
+                if (previousInstance) {
+
+                    previousInstance.destroy();
+
+                }
+
+// ==========================================
+// INSTANCE LIFECYCLE
+// ==========================================
+
+                this.destroyed = false;
+
+                this.statusTimer = null;
+
+                this.pendingReaders = new Set();
+
+                this.persistenceContext = {};
+
+                this.saving = false;
                 this.options = $.extend(true, {
                     groups: 8,
                     cellsPerGroup: 3,
                     bpm: 90,
                     tuning: 'Em',
                     noteMap: {},
+                    instrumentAppearance: {
+                        logoUrl: '',
+                        logoAlt: 'Rondín',
+                        showLogo: true
+                    },
                     storageKey: 'rondin-v2',
                     initialRows: 4,
                     media: {
@@ -38,23 +77,55 @@
                 this.run = 0;
                 this.playing = false;
                 this.mode = 'edit';
-                console.group('[RondinEditor] Constructor');
+                try {
 
-                console.trace('Origen de la inicialización');
+                    this.init();
 
-                console.log('Selector:', selector);
-                console.log('Options:', options);
+                    this.$root.data('rondinEditor', this);
 
-                console.log('Instruments:', options.instruments);
-                console.log('Tunings:', options.tunings);
-                console.log('Groupings:', options.groupings);
+                } catch (error) {
 
-                console.groupEnd();
-                this.init();
+                    this.destroy();
+
+                    throw error;
+
+                }
             }
 
             init() {
-                this.$root.html(`<div class="rondin-editor__toolbar"><button type="button" data-action="edit" aria-pressed="true">✎ Editar</button><button type="button" data-action="view" aria-pressed="false">◉ Ver</button><input data-role="title" placeholder="Título"><input data-role="author" placeholder="Autor"><label>BPM <input data-role="bpm" type="number" min="30" max="240" value="${this.options.bpm}"></label><button data-action="play">▶ Play</button><button data-action="stop">■ Stop</button><button data-action="save">Guardar</button><button data-action="load">Abrir</button><button data-action="export">JSON</button><button data-action="print">Imprimir</button></div><div class="rondin-editor__tools"></div><div class="rondin-editor__scroll"><div class="rondin-editor__paper"><h2 data-role="heading">Nueva melodía</h2><p class="rondin-editor__author" data-role="author-heading"></p><div data-role="instrument"></div><div data-role="rows"></div><button data-action="add">＋ Agregar fila</button><div data-role="images" class="rondin-editor__images"></div></div></div><label>Imagen / QR <input type="file" accept="image/png,image/jpeg,image/webp" data-role="image"></label><p data-role="status" aria-live="polite"></p>`);
+                var dataHtmlManager=[`<div class="rondin-editor__toolbar"><button type="button" data-action="edit" aria-pressed="true">✎ Editar</button><button type="button" data-action="view" aria-pressed="false">◉ Ver</button><input data-role="title" placeholder="Título"><input data-role="author" placeholder="Autor"><label>BPM <input data-role="bpm" type="number" min="30" max="240" value="${this.options.bpm}"></label><button data-action="play">▶ Play</button><button data-action="stop">■ Stop</button><button data-action="save">Guardar</button><button data-action="load">Abrir</button><button data-action="export">JSON</button><button data-action="print">Imprimir</button></div><div class="rondin-editor__tools"></div><div class="rondin-editor__scroll"><div class="rondin-editor__paper"><h2 data-role="heading">Nueva melodía</h2><p class="rondin-editor__author" data-role="author-heading"></p><div data-role="instrument"></div><div data-role="rows"></div><button data-action="add">＋ Agregar fila</button><div data-role="images" class="rondin-editor__images"></div></div></div><label>Imagen / QR <input type="file" accept="image/png,image/jpeg,image/webp" data-role="image"></label>`,
+                    `<div class="rondin-editor__status-component"
+     data-role="status"
+     data-status-type="info"
+     hidden>
+
+    <div class="rondin-editor__status-icon">
+        <i data-role="status-icon" class="bi bi-info-circle"></i>
+    </div>
+
+    <div class="rondin-editor__status-content"
+         role="status"
+         aria-live="polite"
+         aria-atomic="true">
+
+        <strong data-role="status-title"></strong>
+
+        <span data-role="status-message"></span>
+
+    </div>
+
+    <button type="button"
+            class="rondin-editor__status-close"
+            data-action="status-close"
+            aria-label="Cerrar notificación">
+
+        <i class="bi bi-x-lg"></i>
+
+    </button>
+
+</div>`
+                ];
+                this.$root.html(dataHtmlManager.join(""));
                 const tools = {
                     blow: '↓ Soplar',
                     draw: '↑ Inhalar',
@@ -90,16 +161,169 @@
                 return {type: 'rest', cell: 1, count: 1, register: 'normal', beats: 1, target: 2, start: 1, end: 1};
             }
 
+            /**
+             * COMPONENT: InstrumentComponent
+             *
+             * Render the instrument using its current configuration.
+             *
+             * - Dynamic cells
+             * - Double hole structure
+             * - Dynamic tuning
+             * - Custom center logo
+             * - Dynamic cell grouping
+             * - Playback compatibility
+             */
             renderInstrument() {
-                let $i = this.$root.find('[data-role="instrument"]').empty();
-                let $body = $('<div class="rondin-editor__instrument">');
-                for (let i = 1; i <= this.total; i++) $body.append($('<div class="rondin-editor__hole">').attr('data-hole', i).append('<i></i><i></i>').append($('<small>').text(i)));
-                $i.append($('<div class="rondin-editor__cap">').text('Rondín · ' + this.options.tuning), $body);
-                let $g = $('<div class="rondin-editor__groups">');
-                for (let i = 1; i <= this.options.groups; i++) $g.append($('<span>').text(i).css("grid-column", `span ${Math.min(this.options.cellsPerGroup, this.total - (i - 1) * this.options.cellsPerGroup)}`));
 
-                $i.append($g);
-                this.$root[0].style.setProperty('--cells', this.total);
+                const $container = this.$root
+                    .find('[data-role="instrument"]')
+                    .empty();
+
+                const appearance = this.options.instrumentAppearance || {};
+
+                // ==========================================
+                // INSTRUMENT COMPONENT
+                // ==========================================
+
+                const $instrument = $(`
+        <div class="rondin-editor__instrument-component">
+
+            <div class="rondin-editor__instrument-cover">
+
+                <div class="rondin-editor__instrument-wing
+                            rondin-editor__instrument-wing--left">
+
+                    <span class="rondin-editor__instrument-screw"></span>
+
+                </div>
+
+                <div class="rondin-editor__cap">
+
+                    <div class="rondin-editor__instrument-brand"></div>
+
+                </div>
+
+                <div class="rondin-editor__instrument-wing
+                            rondin-editor__instrument-wing--right">
+
+                    <span class="rondin-editor__instrument-screw"></span>
+
+                </div>
+
+            </div>
+
+            <div class="rondin-editor__instrument-mouthpiece">
+
+                <div class="rondin-editor__instrument-tuning"
+                     data-role="instrument-tuning">
+                </div>
+
+                <div class="rondin-editor__instrument"></div>
+
+                <div class="rondin-editor__instrument-end"></div>
+
+            </div>
+
+            <div class="rondin-editor__groups"></div>
+
+        </div>
+    `);
+
+                // ==========================================
+                // INSTRUMENT TUNING
+                // ==========================================
+
+                $instrument
+                    .find('[data-role="instrument-tuning"]')
+                    .text(this.options.tuning);
+
+                // ==========================================
+                // INSTRUMENT BRAND / LOGO
+                // ==========================================
+
+                const $brand = $instrument.find(
+                    '.rondin-editor__instrument-brand'
+                );
+
+                if (appearance.showLogo !== false && appearance.logoUrl) {
+
+                    const $logo = $('<img>', {
+                        class: 'rondin-editor__instrument-logo',
+                        src: appearance.logoUrl,
+                        alt: appearance.logoAlt || 'Rondín',
+                        draggable: false
+                    });
+
+                    $logo.on('error', function () {
+                        $(this).prop('hidden', true);
+                    });
+
+                    $brand.append($logo);
+                }
+
+                // ==========================================
+                // INSTRUMENT CELLS
+                // ==========================================
+
+                const $body = $instrument.find(
+                    '.rondin-editor__instrument'
+                );
+
+                for (let i = 1; i <= this.total; i++) {
+
+                    const $hole = $('<div>', {
+                        class: 'rondin-editor__hole',
+                        'data-hole': i,
+                        'aria-label': `Celda ${i}`
+                    });
+
+                    $hole.append(
+                        '<i></i>',
+                        '<i></i>'
+                    );
+
+                    $body.append($hole);
+                }
+
+                // ==========================================
+                // INSTRUMENT GROUPS
+                // ==========================================
+
+                const $groups = $instrument.find(
+                    '.rondin-editor__groups'
+                );
+
+                for (let i = 1; i <= this.options.groups; i++) {
+
+                    const span = Math.min(
+                        this.options.cellsPerGroup,
+                        this.total -
+                        (i - 1) * this.options.cellsPerGroup
+                    );
+
+                    $groups.append(
+                        $('<span>')
+                            .text(i)
+                            .css('grid-column', `span ${span}`)
+                    );
+                }
+
+                // ==========================================
+                // SYNCHRONIZE GRID CONFIGURATION
+                // ==========================================
+
+                this.$root[0].style.setProperty(
+                    '--cells',
+                    this.total
+                );
+
+                // ==========================================
+                // RENDER INSTRUMENT
+                // ==========================================
+
+                $container.append($instrument);
+
+                return this;
             }
 
             symbol(r) {
@@ -114,75 +338,251 @@
             }
 
             renderRows() {
-                let $list = this.$root.find('[data-role="rows"]').empty();
+
+                const $list = this.$root
+                    .find('[data-role="rows"]')
+                    .empty();
+
                 this.rows.forEach((r, i) => {
-                    let $row = $('<div class="rondin-editor__row">').attr('data-row', i);
-                    let $grid = $('<div class="rondin-editor__grid">');
+
+                    // ==========================================
+                    // ROW CONTAINER
+                    // ==========================================
+
+                    const $row = $('<div>', {
+                        class: 'rondin-editor__row',
+                        'data-row': i
+                    });
+
+                    // ==========================================
+                    // MUSICAL GRID
+                    // ==========================================
+
+                    const $grid = $('<div>', {
+                        class: 'rondin-editor__grid'
+                    });
+
+                    // ==========================================
+                    // BUILD INSTRUMENT CELLS
+                    // ==========================================
+
                     for (let c = 1; c <= this.total; c++) {
-                        let $cell = $('<button type="button" class="rondin-editor__cell">').attr({
+
+                        const $cell = $('<button>', {
+                            type: 'button',
+                            class: 'rondin-editor__cell',
                             'data-cell': c,
                             'aria-label': `Fila ${i + 1}, celda ${c}`
                         });
-                        if ((c - 1) % this.options.cellsPerGroup === 0) $cell.addClass('is-group');
-                        if (r.cell === c && r.type !== 'repeat' && r.type !== 'rest') $cell.text((r.count > 1 ? r.count : '') + this.symbol(r) + (r.register === 'low' ? 'ₗ' : r.register === 'high' ? 'ʰ' : ''));
+
+                        // ==========================================
+                        // INSTRUMENT GROUP SEPARATOR
+                        // ==========================================
+
+                        if (
+                            (c - 1) % this.options.cellsPerGroup === 0
+                        ) {
+
+                            $cell.addClass('is-group');
+                        }
+
+                        // ==========================================
+                        // VERIFY MUSICAL ACTION
+                        // ==========================================
+
+                        const hasMusicalAction =
+                            r.cell === c &&
+                            r.type !== 'repeat' &&
+                            r.type !== 'rest';
+
+                        if (hasMusicalAction) {
+
+                            const count =
+                                r.count > 1
+                                    ? r.count
+                                    : '';
+
+                            const symbol = this.symbol(r);
+
+                            const register =
+                                r.register === 'low'
+                                    ? 'ₗ'
+                                    : r.register === 'high'
+                                        ? 'ʰ'
+                                        : '';
+
+                            $cell.text(
+                                `${count}${symbol}${register}`
+                            );
+                        }
+
                         $grid.append($cell);
                     }
-                    let $controls = $('<div class="rondin-editor__row-controls">').append($('<b>').text(i + 1 + ' · ' + this.symbol(r)));
-                    const field = (key, values) => {
-                        let $s = $('<select>').attr('data-field', key);
-                        values.forEach(([v, t]) => $s.append($('<option>').val(v).text(t)));
-                        return $s.val(String(r[key]));
-                    };
-                    const num = (key, min, max) => $('<input type="number">').attr({
-                        'data-field': key,
-                        min,
-                        max,
-                        title: key,
-                        'aria-label': key
-                    }).val(r[key]);
-                    $controls.append(field('type', [['rest', 'Silencio'], ['blow', 'Soplar'], ['draw', 'Inhalar'], ['blow-slide', 'Soplar →'], ['draw-slide', 'Inhalar ←'], ...(r.type === 'repeat' ? [['repeat', 'Repetir (anterior)']] : [])]));
-                    if (r.type === 'repeat') $controls.append(' Desde ', num('start', 1, i || 1), ' hasta ', num('end', 1, i || 1), ' veces ', num('count', 2, 16)); else $controls.append(field('register', [['normal', 'Normal'], ['low', 'Grave'], ['high', 'Aguda']]), ' veces ', num('count', 1, 16), ' pulsos ', num('beats', 0.25, 16).attr('step', '.25'));
-                    if (r.type.includes('slide')) $controls.append(' destino ', num('target', 1, this.total));
-                    $controls.append('<button data-action="insert">＋</button><button data-action="delete">✕</button>');
+
+                    // ==========================================
+                    // LEGACY REPEAT
+                    // ==========================================
+
                     if (r.type === 'repeat') {
-                        $grid.append($('<span class="rondin-editor__repeat">').text('↶ ×' + r.count + ' · ' + r.start + '–' + r.end));
+
+                        $grid.append(
+                            $('<span>', {
+                                class: 'rondin-editor__repeat'
+                            }).text(
+                                `↶ ×${r.count} · ${r.start}–${r.end}`
+                            )
+                        );
                     }
-                    $row.append($grid, $('<button type="button" class="rondin-editor__row-menu" aria-label="Configurar acción" aria-expanded="false">⋮</button>'), $controls.attr('hidden', true));
+
+                    // ==========================================
+                    // ROW CONFIGURATION BUTTON
+                    // ==========================================
+
+                    const $rowMenu = $('<button>', {
+                        type: 'button',
+                        class: 'rondin-editor__row-menu',
+                        'aria-label': 'Configurar acción',
+                        'aria-expanded': 'false'
+                    }).append(
+                        $('<i>', {
+                            class: 'bi bi-three-dots-vertical',
+                            'aria-hidden': 'true'
+                        })
+                    );
+
+                    // ==========================================
+                    // RESPONSIVE ROW CONTROLS
+                    // ==========================================
+
+                    const $controls = this.buildRowControls(r, i);
+
+                    $controls.prop('hidden', true);
+
+                    // ==========================================
+                    // BUILD COMPLETE MUSICAL ROW
+                    // ==========================================
+
+                    $row.append(
+                        $grid,
+                        $rowMenu,
+                        $controls
+                    );
+
+                    // ==========================================
+                    // APPEND ROW TO SCORE
+                    // ==========================================
+
                     $list.append($row);
+
                 });
             }
 
             bindEvents() {
                 let self = this, $r = this.$root;
-                $r.on('click.rondin', '.rondin-editor__row-menu', function () {
-                    const $panel = $(this).siblings('.rondin-editor__row-controls');
-                    const open = $panel.prop('hidden');
-                    $r.find('.rondin-editor__row-controls').prop('hidden', true);
-                    $r.find('.rondin-editor__row-menu').attr('aria-expanded', 'false');
-                    $panel.prop('hidden', !open);
-                    $(this).attr('aria-expanded', String(open));
-                });
+                $r.on(
+                    'click.rondin',
+                    '.rondin-editor__row-menu',
+                    function () {
+
+                        if (self.mode !== 'edit') return;
+
+                        const $row = $(this).closest('[data-row]');
+
+                        const rowIndex = Number(
+                            $row.attr('data-row')
+                        );
+
+                        const isHidden = $row
+                            .find('.rondin-editor__row-controls')
+                            .prop('hidden');
+
+                        self.setRowControlsVisible(
+                            rowIndex,
+                            isHidden
+                        );
+                    }
+                );
                 $r.on('click.rondin', '[data-tool]', function () {
                     self.tool = this.dataset.tool;
                     $r.find('[data-tool]').removeClass('is-selected');
                     $(this).addClass('is-selected');
                 }).on('dragstart.rondin', '[data-tool]', function (e) {
                     e.originalEvent.dataTransfer.setData('text/plain', this.dataset.tool);
-                }).on('dragover.rondin', '[data-cell], .rondin-editor__paper', e => e.preventDefault()).on('drop.rondin', '[data-cell]', function (e) {
-                    e.preventDefault();
-                    if (e.originalEvent.dataTransfer.files.length) return;
-                    let t = e.originalEvent.dataTransfer.getData('text/plain');
-                    if (self.mode !== 'edit') return;
-                    self.place(+$(this).closest('[data-row]').attr('data-row'), +this.dataset.cell, t);
+                }).on('dragover.rondin', '[data-cell], .rondin-editor__paper', e => e.preventDefault())
+                    .on('drop.rondin', '[data-cell]', function (e) {
+
+                        e.preventDefault();
+
+                        if (self.mode !== 'edit') return;
+
+                        const transfer = e.originalEvent.dataTransfer;
+
+                        if (transfer.files.length) return;
+
+                        e.stopPropagation();
+
+                        const tool = transfer.getData('text/plain');
+
+                        const rowIndex = Number(
+                            $(this).closest('[data-row]').attr('data-row')
+                        );
+
+                        const cell = Number(this.dataset.cell);
+
+                        if (!self.rows[rowIndex]) return;
+
+                        if (![
+                            'blow',
+                            'draw',
+                            'blow-slide',
+                            'draw-slide',
+                            'rest',
+                            'repeat'
+                        ].includes(tool)) return;
+
+                        self.place(rowIndex, cell, tool);
+
+                        self.setRowControlsVisible(rowIndex, true);
                 }).on('click.rondin', '[data-cell]', function () {
                     if (self.mode !== 'edit') return;
-                    self.place(+$(this).closest('[data-row]').attr('data-row'), +this.dataset.cell, self.tool);
+                    const rowIndex = Number(
+                        $(this).closest('[data-row]').attr('data-row')
+                    );
+                    const cell = Number(this.dataset.cell);
+                    self.handleCellClick(rowIndex, cell);
                 }).on('change.rondin', '[data-field]', function () {
+                    if (self.mode !== 'edit') return;
+
+                    const rowIndex = Number(
+                        $(this).closest('[data-row]').attr('data-row')
+                    );
+
+                    const field = this.dataset.field;
+
+                    if (!self.rows[rowIndex]) return;
+
                     self.stop();
-                    let i = +$(this).closest('[data-row]').attr('data-row'), k = this.dataset.field;
-                    self.rows[i][k] = this.type === 'number' ? Math.max(+this.min, Math.min(+this.max, +this.value || +this.min)) : this.value;
+
+                    // UPDATE FIELD VALUE
+
+                    self.rows[rowIndex][field] =
+                        this.type === 'number'
+                            ? Math.max(
+                                +this.min,
+                                Math.min(
+                                    +this.max,
+                                    +this.value || +this.min
+                                )
+                            )
+                            : this.value;
+
+                    // RENDER MUSICAL ACTIONS
+
                     self.renderRows();
-                    self.$root.find(`[data-row="${i}"] .rondin-editor__row-menu`).trigger('click');
+
+                    // KEEP CONFIGURATION OPEN
+
+                    self.setRowControlsVisible(rowIndex, true);
                 }).on('input.rondin', '[data-role="title"]', function () {
                     $r.find('[data-role="heading"]').text(this.value || 'Nueva melodía');
                 }).on('input.rondin', '[data-role="author"]', function () {
@@ -194,6 +594,26 @@
                     self.emit('action:' + action, {action, rowIndex: ['insert', 'delete'].includes(action) ? i : null});
                     self.emit('action', {action, rowIndex: ['insert', 'delete'].includes(action) ? i : null});
                     switch (this.dataset.action) {
+                        case 'status-close':
+
+                            self.hideStatus();
+
+                            break;
+                        case 'configuration':
+
+                            self.toggleConfiguration();
+
+                            break;
+                        case 'row-controls-close':
+
+                            self.setRowControlsVisible(null, false);
+
+                            break;
+                        case 'configuration-close':
+
+                            self.setConfigurationVisible(false);
+
+                            break;
                         case 'edit':
                             self.setMode('edit');
                             break;
@@ -227,14 +647,30 @@
                         case 'print':
                             window.print();
                             break;
+
+
                     }
                 }).on('change.rondin', '[data-role="image"]', function () {
                     self.addImage(this.files[0]);
                     this.value = '';
                 }).on('drop.rondin', '.rondin-editor__paper', function (e) {
+
                     e.preventDefault();
-                    let f = e.originalEvent.dataTransfer.files[0];
-                    if (f && self.mode === 'edit') self.addImage(f, e.originalEvent.clientX, e.originalEvent.clientY);
+
+                    if (self.mode !== 'edit') return;
+
+                    const transfer = e.originalEvent.dataTransfer;
+
+                    if (!transfer.files.length) return;
+
+                    self.addImage(
+                        transfer.files[0],
+                        e.originalEvent.clientX,
+                        e.originalEvent.clientY
+                    );
+
+
+
                 });
             }
 
@@ -266,27 +702,210 @@
                 this.renderRows();
             }
 
-            status(t) {
-                this.$root.find('[data-role="status"]').text(t);
-            }
+            /**
+             * COMPONENT: StatusComponent
+             *
+             * Display a floating notification.
+             *
+             * @param {String} message
+             * @param {String} type
+             * @param {Object} options
+             * @returns {RondinEditor}
+             */
+            status(message, type = 'info', options = {}) {
 
+                const configuration = {
+
+                    success: {
+                        title: 'Operación exitosa',
+                        icon: 'bi-check-circle-fill',
+                        duration: 4000
+                    },
+
+                    error: {
+                        title: 'No se pudo completar',
+                        icon: 'bi-exclamation-circle-fill',
+                        duration: 0
+                    },
+
+                    warning: {
+                        title: 'Verifica la información',
+                        icon: 'bi-exclamation-triangle-fill',
+                        duration: 6000
+                    },
+
+                    info: {
+                        title: 'Información',
+                        icon: 'bi-info-circle-fill',
+                        duration: 4000
+                    },
+
+                    loading: {
+                        title: 'Procesando',
+                        icon: 'bi-arrow-repeat',
+                        duration: 0
+                    }
+
+                };
+
+                const statusType = Object.prototype.hasOwnProperty.call(
+                    configuration, type
+                ) ? type : 'info';
+
+                const settings = {
+                    ...configuration[statusType],
+                    ...options
+                };
+
+                const $status = this.$root.find('[data-role="status"]');
+
+                clearTimeout(this.statusTimer);
+
+                if (!message) {
+                    return this.hideStatus();
+                }
+
+                // STATUS TYPE
+
+                $status.attr('data-status-type', statusType);
+
+                // STATUS ICON
+
+                $status.find('[data-role="status-icon"]')
+                    .attr('class', `bi ${settings.icon}`);
+
+                // STATUS TITLE
+
+                $status.find('[data-role="status-title"]')
+                    .text(settings.title);
+
+                // STATUS MESSAGE
+
+                $status.find('[data-role="status-message"]')
+                    .text(message);
+
+                // SHOW NOTIFICATION
+
+                $status.prop('hidden', false);
+
+                // AUTO DISMISS
+
+                if (settings.duration > 0) {
+
+                    this.statusTimer = setTimeout(() => {
+
+                        this.hideStatus();
+
+                    }, settings.duration);
+
+                }
+
+                return this;
+            }
+            /**
+             * COMPONENT: StatusComponent
+             *
+             * Hide the current notification.
+             */
+            hideStatus() {
+
+                clearTimeout(this.statusTimer);
+
+                this.statusTimer = null;
+
+                this.$root
+                    .find('[data-role="status"]')
+                    .prop('hidden', true);
+
+                return this;
+            }
             addImage(file, clientX, clientY) {
-                if (this.mode !== 'edit') return;
-                if (!file || !['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 2000000) {
-                    this.status('Imagen inválida o mayor a 2 MB');
+
+                if (this.destroyed || this.mode !== 'edit') {
                     return;
                 }
-                const rect = this.$root.find('.rondin-editor__paper')[0].getBoundingClientRect();
+
+                if (
+                    !file ||
+                    !['image/png', 'image/jpeg', 'image/webp']
+                        .includes(file.type) ||
+                    file.size > 2000000
+                ) {
+
+                    this.status(
+                        'Imagen inválida o mayor a 2 MB',
+                        'warning'
+                    );
+
+                    return;
+                }
+
+                const paper = this.$root.find(
+                    '.rondin-editor__paper'
+                )[0];
+
+                if (!paper) return;
+
+                const rect = paper.getBoundingClientRect();
+
                 const reader = new FileReader();
+
+                // REGISTER PENDING READER
+
+                this.pendingReaders.add(reader);
+
                 reader.onload = () => {
+
+                    if (this.destroyed) return;
+
                     this.images.push({
+
                         src: reader.result,
-                        x: clientX == null ? 75 : Math.max(0, Math.min(80, (clientX - rect.left) / rect.width * 100)),
-                        y: clientY == null ? 45 : Math.max(0, Math.min(80, (clientY - rect.top) / rect.height * 100)),
+
+                        x: clientX == null || !rect.width
+                            ? 75
+                            : Math.max(
+                                0,
+                                Math.min(
+                                    80,
+                                    (clientX - rect.left) /
+                                    rect.width * 100
+                                )
+                            ),
+
+                        y: clientY == null || !rect.height
+                            ? 45
+                            : Math.max(
+                                0,
+                                Math.min(
+                                    80,
+                                    (clientY - rect.top) /
+                                    rect.height * 100
+                                )
+                            ),
+
                         width: 20
+
                     });
+
                     this.renderImages();
                 };
+
+                reader.onerror = () => {
+
+                    if (this.destroyed) return;
+
+                    this.status(
+                        'No se pudo procesar la imagen.',
+                        'error'
+                    );
+                };
+
+                reader.onloadend = () => {
+
+                    this.pendingReaders.delete(reader);
+                };
+
                 reader.readAsDataURL(file);
             }
 
@@ -445,6 +1064,488 @@
 
         const proto = RondinEditor.prototype;
         /**
+         * Build responsive musical row configuration.
+         *
+         * @param {Object} row
+         * @param {number} rowIndex
+         * @returns {jQuery}
+         */
+        proto.buildRowControls = function (row, rowIndex) {
+
+            const self = this;
+
+            const actionLabels = {
+                rest: 'Silencio',
+                blow: 'Soplar',
+                draw: 'Inhalar',
+                'blow-slide': 'Soplar y mover',
+                'draw-slide': 'Inhalar y mover',
+                repeat: 'Repetir'
+            };
+
+            const $controls = $(`
+        <div class="rondin-editor__row-controls" hidden>
+
+            <header class="rondin-editor__row-controls-header">
+
+                <div class="rondin-editor__row-controls-identity">
+
+                    <div class="rondin-editor__row-controls-symbol"></div>
+
+                    <div class="rondin-editor__row-controls-heading">
+
+                        <strong data-role="row-action-name"></strong>
+
+                        <small data-role="row-action-description"></small>
+
+                    </div>
+
+                </div>
+
+                <button
+                    type="button"
+                    data-action="row-controls-close"
+                    class="rondin-editor__row-controls-close"
+                    aria-label="Cerrar configuración">
+
+                    <i class="bi bi-x-lg"></i>
+
+                </button>
+
+            </header>
+
+            <div class="rondin-editor__row-controls-body"></div>
+
+            <footer class="rondin-editor__row-controls-footer">
+
+                <button type="button" data-action="insert">
+
+                    <i class="bi bi-plus-lg"></i>
+
+                    <span>Insertar fila</span>
+
+                </button>
+
+                <button type="button" data-action="delete">
+
+                    <i class="bi bi-trash3"></i>
+
+                    <span>Eliminar fila</span>
+
+                </button>
+
+            </footer>
+
+        </div>
+    `);
+
+            // ==========================================
+            // HEADER INFORMATION
+            // ==========================================
+
+            $controls
+                .find('.rondin-editor__row-controls-symbol')
+                .text(this.symbol(row));
+
+            $controls
+                .find('[data-role="row-action-name"]')
+                .text(actionLabels[row.type] || 'Acción musical');
+
+            $controls
+                .find('[data-role="row-action-description"]')
+                .text(
+                    row.type === 'rest' || row.type === 'repeat'
+                        ? `Fila ${rowIndex + 1}`
+                        : `Fila ${rowIndex + 1} · Celda ${row.cell}`
+                );
+
+            const $body = $controls.find(
+                '.rondin-editor__row-controls-body'
+            );
+
+            // ==========================================
+            // FIELD CONTAINER
+            // ==========================================
+
+            const createField = (
+                key,
+                label,
+                icon,
+                $input
+            ) => {
+
+                const $field = $('<label>', {
+                    class: 'rondin-editor__row-field',
+                    'data-row-field': key
+                });
+
+                const $label = $('<span>', {
+                    class: 'rondin-editor__row-field-label'
+                });
+
+                $label.append(
+                    $('<i>', {
+                        class: `bi ${icon}`
+                    }),
+                    $('<span>').text(label)
+                );
+
+                $field.append($label, $input);
+
+                return $field;
+            };
+
+            // ==========================================
+            // SELECT FIELD
+            // ==========================================
+
+            const field = (key, label, icon, values) => {
+
+                const $select = $('<select>').attr({
+                    'data-field': key,
+                    'aria-label': label
+                });
+
+                values.forEach(([value, text]) => {
+
+                    $select.append(
+                        $('<option>')
+                            .val(value)
+                            .text(text)
+                    );
+
+                });
+
+                $select.val(String(row[key]));
+
+                return createField(
+                    key,
+                    label,
+                    icon,
+                    $select
+                );
+            };
+
+            // ==========================================
+            // NUMERIC FIELD
+            // ==========================================
+
+            const num = (
+                key,
+                label,
+                icon,
+                min,
+                max,
+                step = 1
+            ) => {
+
+                const $input = $('<input>', {
+                    type: 'number',
+                    'data-field': key,
+                    'aria-label': label,
+                    min,
+                    max,
+                    step
+                }).val(row[key]);
+
+                return createField(
+                    key,
+                    label,
+                    icon,
+                    $input
+                );
+            };
+
+            // ==========================================
+            // MUSICAL ACTION TYPE
+            // ==========================================
+
+            $body.append(
+                field(
+                    'type',
+                    'Acción musical',
+                    'bi-music-note-beamed',
+                    [
+                        ['rest', '— Silencio'],
+                        ['blow', '↓ Soplar'],
+                        ['draw', '↑ Inhalar'],
+                        ['blow-slide', '↓→ Soplar y mover'],
+                        ['draw-slide', '←↑ Inhalar y mover'],
+
+                        ...(row.type === 'repeat'
+                            ? [['repeat', 'Repetir (anterior)']]
+                            : [])
+                    ]
+                )
+            );
+
+            // ==========================================
+            // LEGACY REPEAT CONFIGURATION
+            // ==========================================
+
+            if (row.type === 'repeat') {
+
+                $body.append(
+                    num(
+                        'start',
+                        'Desde fila',
+                        'bi-arrow-bar-up',
+                        1,
+                        rowIndex || 1
+                    ),
+
+                    num(
+                        'end',
+                        'Hasta fila',
+                        'bi-arrow-bar-down',
+                        1,
+                        rowIndex || 1
+                    ),
+
+                    num(
+                        'count',
+                        'Repeticiones',
+                        'bi-repeat',
+                        2,
+                        16
+                    )
+                );
+
+            } else {
+
+                // ==========================================
+                // REGISTER
+                // ==========================================
+
+                $body.append(
+                    field(
+                        'register',
+                        'Registro',
+                        'bi-soundwave',
+                        [
+                            ['normal', 'Normal'],
+                            ['low', 'Grave'],
+                            ['high', 'Aguda']
+                        ]
+                    ),
+
+                    // ==========================================
+                    // ACTION COUNT
+                    // ==========================================
+
+                    num(
+                        'count',
+                        'Veces',
+                        'bi-repeat',
+                        1,
+                        16
+                    ),
+
+                    // ==========================================
+                    // ACTION DURATION
+                    // ==========================================
+
+                    num(
+                        'beats',
+                        'Pulsos',
+                        'bi-clock',
+                        0.25,
+                        16,
+                        0.25
+                    )
+                );
+
+            }
+
+            // ==========================================
+            // SLIDE DESTINATION
+            // ==========================================
+
+            if (row.type.includes('slide')) {
+
+                $body.append(
+                    num(
+                        'target',
+                        'Celda destino',
+                        'bi-arrow-left-right',
+                        1,
+                        self.total
+                    )
+                );
+
+            }
+
+            return $controls;
+        };
+        /**
+         * Manage musical cell interaction.
+         *
+         * - Empty cell: place selected musical action.
+         * - Existing action: open its configuration.
+         * - Selected cell: toggle configuration.
+         *
+         * @param {number} rowIndex
+         * @param {number} cell
+         * @returns {RondinEditor}
+         */
+        proto.handleCellClick = function (rowIndex, cell) {
+
+            if (this.mode !== 'edit') {
+                return this;
+            }
+
+            const row = this.rows[rowIndex];
+
+            if (!row || cell < 1 || cell > this.total) {
+                return this;
+            }
+
+            // ==========================================
+            // VERIFY EXISTING MUSICAL ACTION
+            // ==========================================
+
+            const hasAction =
+                row.cell === cell &&
+                row.type !== 'rest' &&
+                row.type !== 'repeat';
+
+            // ==========================================
+            // VERIFY CURRENT CONFIGURATION STATE
+            // ==========================================
+
+            const $currentRow = this.$root.find(
+                `[data-row="${rowIndex}"]`
+            );
+
+            const isOpen = !$currentRow
+                .find('.rondin-editor__row-controls')
+                .prop('hidden');
+
+            // ==========================================
+            // EXISTING ACTION
+            // ==========================================
+
+            if (hasAction) {
+
+                this.setRowControlsVisible(
+                    rowIndex,
+                    !isOpen
+                );
+
+                return this;
+            }
+
+            // ==========================================
+            // PLACE NEW MUSICAL ACTION
+            // ==========================================
+
+            this.place(
+                rowIndex,
+                cell,
+                this.tool
+            );
+
+            // ==========================================
+            // OPEN CONFIGURATION AFTER RENDER
+            // ==========================================
+
+            this.setRowControlsVisible(
+                rowIndex,
+                true
+            );
+
+            return this;
+        };
+        /**
+         * Manage musical row configuration visibility.
+         *
+         * @param {number} rowIndex
+         * @param {boolean} visible
+         * @returns {RondinEditor}
+         */
+        /**
+         * Manage musical row configuration visibility.
+         *
+         * @param {number|null} rowIndex
+         * @param {boolean} visible
+         * @returns {RondinEditor}
+         */
+        proto.setRowControlsVisible = function (
+            rowIndex,
+            visible = true
+        ) {
+
+            const $r = this.$root;
+
+            const $row = $r.find(
+                `[data-row="${rowIndex}"]`
+            );
+
+            const isVisible =
+                Boolean(visible) &&
+                this.mode === 'edit' &&
+                $row.length > 0;
+
+            // ==========================================
+            // RESET ALL ROWS
+            // ==========================================
+
+            $r.find('.rondin-editor__row-controls')
+                .prop('hidden', true);
+
+            $r.find('.rondin-editor__row-menu')
+                .attr('aria-expanded', 'false');
+
+            $r.find('.rondin-editor__row')
+                .removeClass('is-configuring');
+
+            $r.find('.rondin-editor__cell')
+                .removeClass('is-active-cell');
+
+            // ==========================================
+            // CLOSE CONFIGURATION
+            // ==========================================
+
+            if (!isVisible) {
+
+                this.renderRepeats();
+
+                return this;
+            }
+
+            // ==========================================
+            // OPEN SELECTED ROW
+            // ==========================================
+
+            $row.find('.rondin-editor__row-controls')
+                .prop('hidden', false);
+
+            $row.find('.rondin-editor__row-menu')
+                .attr('aria-expanded', 'true');
+
+            $row.addClass('is-configuring');
+
+            // ==========================================
+            // HIGHLIGHT SELECTED CELL
+            // ==========================================
+
+            const row = this.rows[rowIndex];
+
+            if (row) {
+
+                $row.find(`[data-cell="${row.cell}"]`)
+                    .addClass('is-active-cell');
+            }
+
+            // ==========================================
+            // UPDATE REPEAT POSITIONS
+            // ==========================================
+
+            this.renderRepeats();
+
+            return this;
+        };
+        /**
          * Load external score configuration.
          *
          * Supports:
@@ -456,7 +1557,19 @@
          * Does not use localStorage.
          */
         proto.loadData = function (data = null) {
+            if (this.destroyed) {
 
+                return {
+                    success: false,
+                    loaded: false,
+                    errors: {
+                        load: [
+                            'La instancia del editor fue destruida.'
+                        ]
+                    },
+                    data: null
+                };
+            }
             let step = 1;
             let stepName = 'VALIDATE_DATA';
 
@@ -522,25 +1635,19 @@
                 for (const [catalog, key] of catalogs) {
 
                     const exists = this.options[catalog].some(
-
                         item => item.key === selection[key]
-
                     );
 
                     if (!exists) {
 
                         throw new Error(
-
                             `Configuración no disponible: ${key} = ${selection[key]}`
-
                         );
                     }
                 }
 
                 const instrument = this.options.instruments.find(
-
                     item => item.key === selection.instrumentKey
-
                 );
 
                 const totalCells = Number(instrument.totalCells);
@@ -611,7 +1718,6 @@
                 stepName = 'PREPARE_REPEATS';
 
                 const repeats = (data.repeats ?? []).map(
-
                     (repeat, index) => {
 
                         const item = {
@@ -635,9 +1741,7 @@
                         ) {
 
                             throw new Error(
-
                                 `Repetición inválida: ${index + 1}.`
-
                             );
                         }
 
@@ -754,7 +1858,6 @@
                 stepName = 'PERSISTENCE_CONTEXT';
 
                 this.setPersistenceContext(
-
                     data.id
 
                         ? {
@@ -766,7 +1869,6 @@
                         }
 
                         : {}
-
                 );
 
                 // ==========================================
@@ -859,29 +1961,741 @@
                 return result;
             }
         };
+        /**
+         * Build Rondin Studio layout.
+         *
+         * - Sticky toolbar.
+         * - Configuration offcanvas.
+         * - Score workspace.
+         * - YouTube integration.
+         * - Fixed responsive musical tools.
+         *
+         * @returns {RondinEditor}
+         */
+        /**
+         * Build and initialize all Rondin Studio components.
+         *
+         * @returns {RondinEditor}
+         */
         proto.buildStudio = function () {
-            const $r = this.$root, $bar = $r.find('.rondin-editor__toolbar');
-            const $tools = $r.find('.rondin-editor__tools');
-            const $scroll = $r.find('.rondin-editor__scroll');
-            const $image = $r.children('label');
-            const $side = $('<aside class="rondin-editor__sidebar">');
-            const $meta = $('<div class="rondin-editor__meta">');
-            for (const [key, label] of [['title', 'Título de la melodía'], ['author', 'Autor']]) {
-                $meta.append($('<label>').text(label).append($bar.find(`[data-role="${key}"]`)));
-            }
-            this.buildInstrumentSettings($side);
-            $side.append('<h3>Melodía</h3>', $meta, '<h3>Acciones musicales</h3>', $tools, '<h3>Imagen / QR</h3>', $image);
-            $image.contents().filter(function () {
-                return this.nodeType === 3;
-            }).remove();
-            $image.prepend('Agregar imagen ');
-            $bar.prepend('<div class="rondin-editor__brand"><strong>Rondín Studio</strong><small>Editor de tablaturas</small></div>');
-            $r.append($('<div class="rondin-editor__workspace">').append($side, $scroll));
-            this.buildYouTube($side, $scroll);
-            $r.append($r.find('[data-role="status"]'));
-            $r.find('[data-action="add"]').text('＋ Agregar acción');
-        };
 
+            const $root = this.$root;
+
+            // ==========================================
+            // COMPONENT REFERENCES
+            // ==========================================
+
+            const $toolbar = $root.find(
+                '.rondin-editor__toolbar'
+            );
+
+            const $musicalTools = $root.find(
+                '.rondin-editor__tools'
+            );
+
+            const $scoreScroll = $root.find(
+                '.rondin-editor__scroll'
+            );
+
+            const $imageSettings = $root.children('label');
+
+            // ==========================================
+            // SCORE METADATA COMPONENT
+            // ==========================================
+
+            const $scoreMetadata =
+                this.buildScoreMetadata($toolbar);
+
+            // ==========================================
+            // IMAGE SETTINGS COMPONENT
+            // ==========================================
+
+            this.buildImageSettings($imageSettings);
+
+            // ==========================================
+            // CONFIGURATION SIDEBAR COMPONENT
+            // ==========================================
+
+            const $sidebar = this.buildConfigurationSidebar(
+                $scoreMetadata,
+                $imageSettings
+            );
+
+            // ==========================================
+            // TOOLBAR COMPONENT
+            // ==========================================
+
+            this.buildToolbar($toolbar);
+
+            // ==========================================
+            // WORKSPACE COMPONENT
+            // ==========================================
+
+            this.buildWorkspace(
+                $sidebar,
+                $scoreScroll
+            );
+
+            // ==========================================
+            // YOUTUBE COMPONENT
+            // ==========================================
+
+            this.buildYouTube(
+                $sidebar,
+                $scoreScroll
+            );
+
+            // ==========================================
+            // CONFIGURATION SIDEBAR LAYOUT
+            // ==========================================
+
+            this.buildConfigurationSidebarLayout($sidebar);
+
+            // ==========================================
+            // CONFIGURATION BACKDROP COMPONENT
+            // ==========================================
+
+            this.buildConfigurationBackdrop();
+
+            // ==========================================
+            // STATUS COMPONENT
+            // ==========================================
+
+            this.buildStatus();
+
+            // ==========================================
+            // SCORE ACTIONS COMPONENT
+            // ==========================================
+
+            this.buildScoreActions();
+
+            // ==========================================
+            // INITIAL CONFIGURATION STATE
+            // ==========================================
+
+            this.setConfigurationVisible(false);
+
+            // ==========================================
+            // MUSICAL TOOLS COMPONENT
+            // Desktop / Tablet / Mobile
+            // ==========================================
+
+            this.buildMusicalTools($musicalTools);
+
+            return this;
+        };
+        /**
+         * Build score metadata component.
+         *
+         * @param {jQuery} $toolbar
+         * @returns {jQuery}
+         */
+        proto.buildScoreMetadata = function ($toolbar) {
+
+            const $metadata = $('<div>', {
+                class: 'rondin-editor__meta'
+            });
+
+            const fields = [
+                {
+                    key: 'title',
+                    label: 'Título de la melodía'
+                },
+                {
+                    key: 'author',
+                    label: 'Autor'
+                }
+            ];
+
+            fields.forEach(field => {
+
+                const $input = $toolbar.find(
+                    `[data-role="${field.key}"]`
+                );
+
+                const $label = $('<label>')
+                    .text(field.label)
+                    .append($input);
+
+                $metadata.append($label);
+
+            });
+
+            return $metadata;
+        };
+        /**
+         * Build image settings component.
+         *
+         * @param {jQuery} $imageSettings
+         * @returns {RondinEditor}
+         */
+        proto.buildImageSettings = function ($imageSettings) {
+
+            $imageSettings.contents().filter(function () {
+
+                return this.nodeType === 3;
+
+            }).remove();
+
+            $imageSettings.prepend('Agregar imagen ');
+
+            return this;
+        };
+        /**
+         * Build configuration sidebar component.
+         *
+         * @param {jQuery} $scoreMetadata
+         * @param {jQuery} $imageSettings
+         * @returns {jQuery}
+         */
+        proto.buildConfigurationSidebar = function (
+            $scoreMetadata,
+            $imageSettings
+        ) {
+
+            const $sidebar = $(`
+        <aside
+            class="rondin-editor__sidebar"
+            aria-label="Configuración"
+            hidden
+        ></aside>
+    `);
+
+            // ==========================================
+            // INSTRUMENT SETTINGS COMPONENT
+            // ==========================================
+
+            this.buildInstrumentSettings($sidebar);
+
+            // ==========================================
+            // SCORE METADATA COMPONENT
+            // ==========================================
+
+            $sidebar.append(
+                '<h3>Melodía</h3>',
+                $scoreMetadata
+            );
+
+            // ==========================================
+            // IMAGE SETTINGS COMPONENT
+            // ==========================================
+
+            $sidebar.append(
+                '<h3>Imagen / QR</h3>',
+                $imageSettings
+            );
+
+            return $sidebar;
+        };
+        /**
+         * Build configuration sidebar layout.
+         *
+         * @param {jQuery} $sidebar
+         * @returns {RondinEditor}
+         */
+        proto.buildConfigurationSidebarLayout = function ($sidebar) {
+
+            // ==========================================
+            // SIDEBAR CONTENT
+            // ==========================================
+
+            const $content = $('<div>', {
+                class: 'rondin-editor__sidebar-content'
+            });
+
+            $content.append(
+                $sidebar.contents()
+            );
+
+            // ==========================================
+            // SIDEBAR HEADER
+            // ==========================================
+
+            const $header = $(`
+        <header class="rondin-editor__sidebar-header">
+
+            <div class="rondin-editor__sidebar-heading">
+
+                <i class="bi bi-sliders"
+                   aria-hidden="true"></i>
+
+                <span>Configuración</span>
+
+                <button
+                    type="button"
+                    data-action="configuration-close"
+                    aria-label="Cerrar configuración"
+                    title="Cerrar configuración"
+                >
+                    <i class="bi bi-x-lg"
+                       aria-hidden="true"></i>
+                </button>
+
+            </div>
+
+            <p>Personaliza tu instrumento y partitura.</p>
+
+        </header>
+    `);
+
+            // ==========================================
+            // BUILD SIDEBAR LAYOUT
+            // ==========================================
+
+            $sidebar.append(
+                $header,
+                $content
+            );
+
+            return this;
+        };
+        /**
+         * Build configuration backdrop component.
+         *
+         * @returns {RondinEditor}
+         */
+        proto.buildConfigurationBackdrop = function () {
+
+            const $backdrop = $(`
+        <div
+            class="rondin-editor__sidebar-backdrop"
+            data-action="configuration-close"
+            hidden
+        ></div>
+    `);
+
+            this.$root.append($backdrop);
+
+            return this;
+        };
+        /**
+         * Build main workspace component.
+         *
+         * @param {jQuery} $sidebar
+         * @param {jQuery} $scoreScroll
+         * @returns {RondinEditor}
+         */
+        proto.buildWorkspace = function (
+            $sidebar,
+            $scoreScroll
+        ) {
+
+            const $workspace = $('<div>', {
+                class: 'rondin-editor__workspace'
+            });
+
+            $workspace.append(
+                $sidebar,
+                $scoreScroll
+            );
+
+            this.$root.append($workspace);
+
+            return this;
+        };
+        /**
+         * Build editor status component.
+         *
+         * @returns {RondinEditor}
+         */
+        proto.buildStatus = function () {
+
+            const $status = this.$root.find(
+                '[data-role="status"]'
+            );
+
+            this.$root.append($status);
+
+            return this;
+        };
+        /**
+         * Build score actions component.
+         *
+         * @returns {RondinEditor}
+         */
+        proto.buildScoreActions = function () {
+
+            const $addButton = this.$root.find(
+                '[data-action="add"]'
+            );
+
+            $addButton.empty().append(
+
+                $('<i>', {
+                    class: 'bi bi-plus-lg',
+                    'aria-hidden': 'true'
+                }),
+
+                $('<span>').text('Agregar acción')
+
+            );
+
+            $addButton.attr({
+                type: 'button',
+                title: 'Agregar acción musical',
+                'aria-label': 'Agregar acción musical'
+            });
+
+            return this;
+        };
+        /**
+         * ==========================================
+         * COMPONENT: ToolbarComponent
+         * ==========================================
+         *
+         * Responsibilities:
+         * - Brand identity.
+         * - Configuration access.
+         * - Editor modes.
+         * - Playback controls.
+         * - Document actions.
+         * - Responsive layout.
+         *
+         * @param {jQuery} $toolbar
+         * @returns {RondinEditor}
+         */
+        proto.buildToolbar = function ($toolbar) {
+
+            // ==========================================
+            // BRAND COMPONENT
+            // ==========================================
+
+            const $brand = $(`
+        <div class="rondin-editor__brand">
+            <strong>Rondín Studio</strong>
+            <small>Editor de tablaturas</small>
+        </div>
+    `);
+
+            // ==========================================
+            // CONFIGURATION BUTTON
+            // ==========================================
+
+            const $configuration = $(`
+        <button
+            type="button"
+            class="rondin-editor__configuration-toggle"
+            data-action="configuration"
+            aria-expanded="false"
+            aria-label="Configuración"
+            title="Configuración"
+        >
+            <i class="bi bi-gear" aria-hidden="true"></i>
+        </button>
+    `);
+
+            // ==========================================
+            // ACTION DEFINITIONS
+            // ==========================================
+
+            const actions = [
+                {
+                    action: 'edit',
+                    icon: 'bi-pencil-square',
+                    label: 'Editar'
+                },
+                {
+                    action: 'view',
+                    icon: 'bi-eye',
+                    label: 'Ver'
+                },
+                {
+                    action: 'play',
+                    icon: 'bi-play-fill',
+                    label: 'Reproducir'
+                },
+                {
+                    action: 'stop',
+                    icon: 'bi-stop-fill',
+                    label: 'Detener'
+                },
+                {
+                    action: 'save',
+                    icon: 'bi-floppy',
+                    label: 'Guardar',
+                    showLabel: true
+                },
+                {
+                    action: 'load',
+                    icon: 'bi-folder2-open',
+                    label: 'Abrir',
+                    showLabel: true
+                },
+                {
+                    action: 'export',
+                    icon: 'bi-filetype-json',
+                    label: 'Exportar JSON',
+                    hidden: true
+                },
+                {
+                    action: 'print',
+                    icon: 'bi-printer',
+                    label: 'Imprimir',
+                    hidden: true
+                }
+            ];
+
+            // ==========================================
+            // BUILD ACTION BUTTONS
+            // ==========================================
+
+            const buttons = {};
+
+            actions.forEach(config => {
+
+                const $button = $toolbar.find(
+                    `[data-action="${config.action}"]`
+                );
+
+                $button.empty();
+
+                $button.attr({
+                    type: 'button',
+                    title: config.label,
+                    'aria-label': config.label
+                });
+
+                $button.addClass(
+                    config.showLabel
+                        ? 'rondin-editor__toolbar-button'
+                        : 'rondin-editor__toolbar-icon'
+                );
+
+                $button.append(
+                    $('<i>', {
+                        class: `bi ${config.icon}`,
+                        'aria-hidden': 'true'
+                    })
+                );
+
+                if (config.showLabel) {
+
+                    $button.append(
+                        $('<span>').text(config.label)
+                    );
+
+                }
+
+                $button.prop(
+                    'hidden',
+                    Boolean(config.hidden)
+                );
+
+                buttons[config.action] = $button;
+
+            });
+
+            // ==========================================
+            // BPM COMPONENT
+            // ==========================================
+
+            const $bpm = $toolbar
+                .find('[data-role="bpm"]')
+                .closest('label')
+                .addClass('rondin-editor__toolbar-bpm');
+
+            $bpm.find('input').attr({
+                'aria-label': 'Pulsos por minuto',
+                title: 'Pulsos por minuto'
+            });
+
+            // ==========================================
+            // MODE COMPONENT
+            // ==========================================
+
+            const $mode = $('<div>', {
+                class: 'rondin-editor__toolbar-mode'
+            }).append(
+                $configuration,
+                buttons.edit,
+                buttons.view
+            );
+
+            // ==========================================
+            // PLAYBACK COMPONENT
+            // ==========================================
+
+            const $playback = $('<div>', {
+                class: 'rondin-editor__toolbar-playback'
+            }).append(
+                $bpm,
+                buttons.play,
+                buttons.stop
+            );
+
+            // ==========================================
+            // DOCUMENT COMPONENT
+            // ==========================================
+
+            const $document = $('<div>', {
+                class: 'rondin-editor__toolbar-document'
+            }).append(
+                buttons.save,
+                buttons.load,
+                buttons.export,
+                buttons.print
+            );
+
+            // ==========================================
+            // BUILD TOOLBAR LAYOUT
+            // ==========================================
+
+            $toolbar.empty().append(
+                $brand,
+                $mode,
+                $playback,
+                $document
+            );
+
+            return this;
+        };
+        /**
+         * Build permanent musical tools panel.
+         *
+         * @param {jQuery} $tools
+         * @returns {RondinEditor}
+         */
+        proto.buildMusicalTools = function ($tools) {
+
+            if (!$tools || !$tools.length) {
+                return this;
+            }
+
+            const $sheet = $(`
+        <section class="rondin-editor__musical-sheet">
+
+            <header class="rondin-editor__musical-sheet-header">
+
+                <i class="bi bi-music-note-beamed"></i>
+
+                <span>Acciones musicales</span>
+
+            </header>
+
+            <div class="rondin-editor__musical-sheet-content">
+            </div>
+
+        </section>
+    `);
+
+            // MOVE EXISTING MUSICAL TOOLS
+
+            $sheet
+                .find('.rondin-editor__musical-sheet-content')
+                .append($tools);
+
+            // ADD TO EDITOR ROOT
+
+            this.$root.append($sheet);
+
+            // RESERVE AVAILABLE SPACE
+
+            this.initMusicalToolsLayout();
+
+            return this;
+        };
+        /**
+         * Synchronize musical tools height with editor layout.
+         *
+         * @returns {RondinEditor}
+         */
+        proto.initMusicalToolsLayout = function () {
+
+            const root = this.$root[0];
+
+            const sheet = this.$root
+                .find('.rondin-editor__musical-sheet')[0];
+
+            if (!root || !sheet) {
+                return this;
+            }
+
+            // CLEAN PREVIOUS OBSERVER
+
+            if (this.musicalToolsObserver) {
+
+                this.musicalToolsObserver.disconnect();
+
+            }
+
+            const updateLayout = () => {
+                if (this.destroyed) return;
+                const height = Math.ceil(
+                    sheet.getBoundingClientRect().height
+                );
+
+                root.style.setProperty(
+                    '--musical-sheet-height',
+                    `${height}px`
+                );
+
+            };
+
+            // OBSERVE RESPONSIVE HEIGHT CHANGES
+
+            this.musicalToolsObserver = new ResizeObserver(
+                updateLayout
+            );
+
+            this.musicalToolsObserver.observe(sheet);
+
+            updateLayout();
+
+            return this;
+        };
+        /**
+         * Show or hide the configuration sidebar.
+         *
+         * @param {boolean} visible
+         * @returns {RondinEditor}
+         */
+        proto.setConfigurationVisible = function (visible = false) {
+
+            const isVisible =
+                Boolean(visible) && this.mode === 'edit';
+
+            this.configurationVisible = isVisible;
+
+            // ROOT STATE
+
+            this.$root.toggleClass(
+                'rondin-editor--configuration-open',
+                isVisible
+            );
+
+            // SIDEBAR
+
+            this.$root
+                .find('.rondin-editor__sidebar')
+                .prop('hidden', !isVisible);
+
+            // BACKDROP
+
+            this.$root
+                .find('.rondin-editor__sidebar-backdrop')
+                .prop('hidden', !isVisible);
+
+            // CONFIGURATION BUTTON
+
+            this.$root
+                .find('[data-action="configuration"]')
+                .attr('aria-expanded', String(isVisible))
+                .toggleClass('is-active', isVisible);
+
+            return this;
+        };
+        /**
+         * Toggle the configuration sidebar.
+         *
+         * @returns {RondinEditor}
+         */
+        proto.toggleConfiguration = function () {
+
+            return this.setConfigurationVisible(
+                !this.configurationVisible
+            );
+
+        };
         const oldInit = proto.init, oldRender = proto.renderRows, oldData = proto.getData, oldLoad = proto.load,
             oldAdd = proto.addRow, oldDelete = proto.deleteRow;
         proto.init = function () {
@@ -946,11 +2760,17 @@
             });
             this.renderRepeats();
         };
+
         proto.renderRows = function () {
+
+            if (this.destroyed) return;
+
             oldRender.call(this);
+
             this.renderRepeats();
         };
         proto.renderRepeats = function () {
+            if (this.destroyed) return;
             const list = this.$root.find('[data-role=rows]')[0];
             if (!list) return;
             $(list).children('.rondin-repeat-layer').remove();
@@ -1229,15 +3049,43 @@
 
         // Persistence adapter: no HTTP dependency.
         proto.on = function (name, fn) {
-            this.$root.on('rondin:' + name, fn);
+
+            if (this.destroyed) return this;
+
+            this.$root.on(
+                'rondin:' + name + '.rondinExternal',
+                fn
+            );
+
             return this;
         };
+
         proto.off = function (name, fn) {
-            this.$root.off('rondin:' + name, fn);
+
+            if (!name) {
+
+                this.$root.off('.rondinExternal');
+
+                return this;
+            }
+
+            this.$root.off(
+                'rondin:' + name + '.rondinExternal',
+                fn
+            );
+
             return this;
         };
+
         proto.emit = function (name, data) {
-            this.$root.triggerHandler('rondin:' + name, [data, this]);
+
+            if (this.destroyed) return this;
+
+            this.$root.triggerHandler(
+                'rondin:' + name,
+                [data, this]
+            );
+
             return this;
         };
         proto.hasMusicalActions = function () {
@@ -1248,9 +3096,41 @@
             this.$root.find('[data-action=save]').prop('disabled', !enabled).attr('aria-disabled', String(!enabled));
             return enabled;
         };
+        /**
+         * COMPONENT: ScorePersistenceComponent
+         *
+         * Manage persistence loading state.
+         */
         proto.setSaving = function (value) {
-            this.saving = !!value;
+
+            this.saving = Boolean(value);
+
             this.updateSaveState();
+
+            if (this.saving) {
+
+                this.status(
+                    'Estamos guardando tu partitura.',
+                    'loading',
+                    {
+                        title: 'Guardando partitura'
+                    }
+                );
+
+            } else {
+
+                const $status = this.$root.find(
+                    '[data-role="status"]'
+                );
+
+                if ($status.attr('data-status-type') === 'loading') {
+
+                    this.hideStatus();
+
+                }
+
+            }
+
             return this;
         };
         proto.setPersistenceContext = function (value = {}) {
@@ -1365,20 +3245,74 @@
         proto.saveLocal = function () {
             return localSave.call(this);
         };
+        /**
+         * COMPONENT: ScorePersistenceComponent
+         *
+         * Validate and request score persistence.
+         */
         proto.requestSave = function () {
-            if (this.saving || this.mode !== 'edit') return {
-                success: false,
-                errors: {save: ['Guardado no disponible.']},
-                data: null
-            };
-            const result = this.getPersistenceData();
-            if (!result.success) {
-                this.status(Object.values(result.errors).flat().join(' '));
-                this.emit('save:error', result);
-                return result;
+            if (this.destroyed) {
+
+                return {
+                    success: false,
+                    errors: {
+                        save: [
+                            'La instancia del editor fue destruida.'
+                        ]
+                    },
+                    data: null
+                };
             }
-            if (this.options.persistenceMode !== 'external') this.saveLocal();
+            if (this.saving || this.mode !== 'edit') {
+
+                return {
+                    success: false,
+                    errors: {
+                        save: ['Guardado no disponible.']
+                    },
+                    data: null
+                };
+
+            }
+
+            const result = this.getPersistenceData();
+
+            // ==========================================
+            // VALIDATION ERROR
+            // ==========================================
+
+            if (!result.success) {
+
+                this.status(
+                    Object.values(result.errors).flat().join('\n'),
+                    'error',
+                    {
+                        title: 'No se pudo guardar'
+                    }
+                );
+
+                this.emit('save:error', result);
+
+                return result;
+
+            }
+
+            // ==========================================
+            // LOCAL PERSISTENCE
+            // ==========================================
+
+            if (this.options.persistenceMode !== 'external') {
+
+                this.saveLocal();
+
+            }
+
+            // ==========================================
+            // PERSISTENCE EVENT
+            // ==========================================
+
             this.emit('save:request', result);
+
             return result;
         };
         proto.save = function () {
@@ -1386,16 +3320,389 @@
         };
         const renderBeforePersistence = proto.renderRows;
         proto.renderRows = function () {
+            if (this.destroyed) return;
+
             renderBeforePersistence.call(this);
             this.updateSaveState();
         };
         const modeBeforePersistence = proto.setMode;
+
+        /**
+         * Manage editor mode, configuration visibility
+         * and persistence state.
+         */
         proto.setMode = function (mode) {
+            if (this.destroyed) return this;
+            // ==========================================
+            // ORIGINAL MODE MANAGEMENT
+            // ==========================================
+
             modeBeforePersistence.call(this, mode);
+
+            const isEdit = this.mode === 'edit';
+
+            // ==========================================
+            // CONFIGURATION BUTTON VISIBILITY
+            // ==========================================
+
+            this.$root
+                .find('[data-action="configuration"]')
+                .prop('hidden', !isEdit);
+
+            // ==========================================
+            // CONFIGURATION SIDEBAR
+            // ==========================================
+
+            if (!isEdit) {
+                this.setConfigurationVisible(false);
+
+                this.setRowControlsVisible(null, false);
+            }
+
+            // ==========================================
+            // PERSISTENCE STATE
+            // ==========================================
+
             this.updateSaveState();
+
             return this;
         };
+        /**
+         * Destroy the current RondinEditor instance.
+         *
+         * - Stop musical playback.
+         * - Disconnect observers.
+         * - Cancel timers.
+         * - Abort pending image readers.
+         * - Remove internal and external events.
+         * - Remove generated HTML.
+         * - Reset persistence context.
+         * - Release instance references.
+         *
+         * @returns {RondinEditor}
+         */
+        proto.destroy = function () {
 
+            // ==========================================
+            // PREVENT MULTIPLE DESTRUCTIONS
+            // ==========================================
+
+            if (this.destroyed) {
+
+                return this;
+
+            }
+
+            this.destroyed = true;
+
+            const $root = this.$root;
+
+            // ==========================================
+            // STOP MUSICAL PLAYBACK
+            // ==========================================
+
+            this.stop();
+
+            // ==========================================
+            // CLEAR STATUS TIMER
+            // ==========================================
+
+            clearTimeout(this.statusTimer);
+
+            this.statusTimer = null;
+
+            // ==========================================
+            // DISCONNECT MUSICAL TOOLS OBSERVER
+            // ==========================================
+
+            if (this.musicalToolsObserver) {
+
+                this.musicalToolsObserver.disconnect();
+
+                this.musicalToolsObserver = null;
+
+            }
+
+            // ==========================================
+            // DISCONNECT REPEAT OBSERVER
+            // ==========================================
+
+            if (this.repeatObserver) {
+
+                this.repeatObserver.disconnect();
+
+                this.repeatObserver = null;
+
+            }
+
+            // ==========================================
+            // ABORT PENDING IMAGE READERS
+            // ==========================================
+
+            if (this.pendingReaders) {
+
+                this.pendingReaders.forEach(reader => {
+
+                    reader.onload = null;
+
+                    reader.onerror = null;
+
+                    reader.onabort = null;
+
+                    reader.onloadend = null;
+
+                    if (reader.readyState === FileReader.LOADING) {
+
+                        reader.abort();
+
+                    }
+
+                });
+
+                this.pendingReaders.clear();
+
+            }
+
+            // ==========================================
+            // REMOVE PLUGIN EVENTS
+            // ==========================================
+
+            $root.off('.rondin');
+
+            $root.off('.rondinExternal');
+
+            // ==========================================
+            // REMOVE YOUTUBE PLAYER
+            // ==========================================
+
+            $root.find('iframe').remove();
+
+            // ==========================================
+            // RESET ROOT CLASSES
+            // ==========================================
+
+            $root.removeClass([
+
+                'rondin-editor--view',
+
+                'rondin-editor--edit',
+
+                'rondin-editor--configuration-open'
+
+            ].join(' '));
+
+            // ==========================================
+            // REMOVE CSS CUSTOM PROPERTIES
+            // ==========================================
+
+            const root = $root[0];
+
+            if (root) {
+
+                root.style.removeProperty('--cells');
+
+                root.style.removeProperty('--musical-sheet-height');
+
+            }
+
+            // ==========================================
+            // REMOVE GENERATED COMPONENTS
+            // ==========================================
+
+            $root.empty();
+
+            // ==========================================
+            // RESET MUSICAL DATA
+            // ==========================================
+
+            this.rows = [];
+
+            this.repeats = [];
+
+            this.images = [];
+
+            this.youtube = null;
+
+            this.tool = null;
+
+            // ==========================================
+            // RESET PERSISTENCE CONTEXT
+            // ==========================================
+
+            this.persistenceContext = {};
+
+            this.configurationVisible = false;
+
+            this.playing = false;
+
+            this.saving = false;
+
+            // ==========================================
+            // REMOVE REGISTERED INSTANCE
+            // ==========================================
+
+            if ($root.data('rondinEditor') === this) {
+
+                $root.removeData('rondinEditor');
+
+            }
+
+            return this;
+
+        };
+        /**
+         * COMPONENT: RondinEditorLifecycle
+         *
+         * Format a new editor instance.
+         *
+         * @param {String} selector
+         * @param {Object} params
+         * @returns {RondinEditor}
+         */
+        RondinEditor.format = function (selector, params = {}) {
+
+            const {
+                options = {},
+                data = null,
+                mode = 'edit',
+                events = {}
+            } = params;
+
+            // ==========================================
+            // NORMALIZE EXTERNAL DATA
+            // ==========================================
+
+            let scoreData = data;
+
+            if (
+                data &&
+                typeof data === 'object' &&
+                Object.prototype.hasOwnProperty.call(
+                    data,
+                    'success'
+                )
+            ) {
+
+                if (!data.success || !data.data) {
+
+                    throw new Error(
+                        'No se pudo obtener la partitura.'
+                    );
+                }
+
+                scoreData = data.data;
+            }
+
+            // ==========================================
+            // CREATE NEW INSTANCE
+            // Constructor destroys previous instance.
+            // ==========================================
+
+            const editor = new RondinEditor(
+
+                selector,
+
+                $.extend(true, {}, options, {
+
+                    mode: 'edit',
+
+                    persistenceMode: 'external'
+
+                })
+
+            );
+
+            try {
+
+                // ==========================================
+                // REGISTER EXTERNAL EVENTS
+                // ==========================================
+
+                Object.entries(events).forEach(
+                    ([name, callback]) => {
+
+                        if (typeof callback === 'function') {
+
+                            editor.on(name, callback);
+
+                        }
+
+                    }
+                );
+
+                // ==========================================
+                // LOAD SCORE DATA
+                // ==========================================
+
+                if (scoreData !== null) {
+
+                    const result = editor.loadData(scoreData);
+
+                    if (!result.success) {
+
+                        throw new Error(
+
+                            Object.values(result.errors || {})
+                                .flat()
+                                .join('\n') ||
+
+                            'No se pudo cargar la partitura.'
+
+                        );
+                    }
+
+                }
+
+                // ==========================================
+                // APPLY FINAL MODE
+                // ==========================================
+
+                editor.setMode(mode);
+
+                return editor;
+
+            } catch (error) {
+
+                editor.destroy();
+
+                throw error;
+            }
+
+        };
+
+
+        /**
+         * Get current instance by selector.
+         */
+        RondinEditor.getInstance = function (selector) {
+
+            const instance = $(selector).data('rondinEditor');
+
+            return instance && !instance.destroyed
+
+                ? instance
+
+                : null;
+
+        };
+
+
+        /**
+         * Destroy current instance by selector.
+         */
+        RondinEditor.destroy = function (selector) {
+
+            const instance = RondinEditor.getInstance(selector);
+
+            if (instance) {
+
+                instance.destroy();
+
+            }
+
+            return RondinEditor;
+
+        };
         window.RondinEditor = RondinEditor;
     })(jQuery);
 
