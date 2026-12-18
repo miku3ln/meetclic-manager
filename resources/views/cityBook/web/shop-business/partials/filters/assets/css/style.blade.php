@@ -1,4 +1,5 @@
 @include('cityBook.web.shop-business.partials.aside.assets.yapita-routes-panel.css-main')
+@include('cityBook.web.shop-business.partials.aside.assets.yapita-route-detail-aside.css-main')
 
 <style>
     /* =========================================

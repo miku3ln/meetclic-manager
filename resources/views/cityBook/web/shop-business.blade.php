@@ -6,6 +6,7 @@
     </span>
     </div>
 @endsection
+
 @section('data-modal')
     @include('cityBook.web.shop-business.partials.yapita.register.modal')
     @include('partials.custom.yapitas.modals.intro-manager-yapita')
@@ -1601,8 +1602,6 @@
 
 
 
-            @include('cityBook.web.shop-business.partials.filters.business-filter')
-            @include('cityBook.web.shop-business.partials.aside.yapita-routes-panel')
 
             <!-- ======================================
                  DETALLE DE EMPRESA
@@ -1733,4 +1732,9 @@
 @endsection
 @section('aside-manager')
     @include('cityBook.web.shop-business.partials.filters.business-filter-aside')
+    @include('cityBook.web.shop-business.partials.aside.yapita-route-detail-aside')
+
+    @include('cityBook.web.shop-business.partials.filters.business-filter')
+    @include('cityBook.web.shop-business.partials.aside.yapita-routes-panel')
+
 @endsection

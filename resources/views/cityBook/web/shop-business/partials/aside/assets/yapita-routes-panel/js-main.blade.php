@@ -946,6 +946,8 @@
 
     const YapitaRoutesMap = {
 
+
+        detailRequest: null,
         config: null,
 
         map: null,
@@ -962,7 +964,20 @@
         // ======================================
         // INITIALIZATION
         // ======================================
+        cancelDetailRequest() {
 
+            this.detailRequestVersion++;
+
+            const request = this.detailRequest;
+
+            this.detailRequest = null;
+
+            request?.abort?.();
+
+            this.selectedRouteId = null;
+
+            return this;
+        },
         init(options = {}) {
 
             this.destroy();
@@ -1409,8 +1424,202 @@
         // ======================================
 
 
-
         async focusRoute(routeId) {
+
+            // ==========================================
+            // VALIDATE ROUTE
+            // ==========================================
+
+            const id = Number(routeId);
+
+            if (
+                !Number.isSafeInteger(id) ||
+                id <= 0
+            ) {
+                return this;
+            }
+
+            const route = this.routes.get(id);
+
+            if (!route || !this.ensureLayers()) {
+                return this;
+            }
+
+            // ==========================================
+            // INVALIDATE PREVIOUS REQUEST
+            // ==========================================
+
+            const version = ++this.detailRequestVersion;
+
+            this.detailRequest?.abort?.();
+
+            this.detailRequest = null;
+
+            this.selectedRouteId = id;
+
+            // ==========================================
+            // CLEAR ONLY OLD DETAILS
+            // ==========================================
+
+            this.detailsLayer?.clearLayers();
+
+            // DO NOT CLEAR MAIN ROUTE MARKERS.
+
+            // ==========================================
+            // CENTER MAIN MAP
+            // ==========================================
+
+            const position = this.getRouteCoordinates(
+                route
+            );
+
+            if (position) {
+
+                this.map.stop();
+
+                this.map.setView(
+
+                    position,
+
+                    Math.max(
+                        this.map.getZoom(),
+                        this.config.markerZoom
+                    )
+                );
+            }
+
+            // ==========================================
+            // CLOSE ROUTES LIST
+            // ==========================================
+
+            this.config.onRouteSelect?.(
+                route,
+                id
+            );
+
+            // ==========================================
+            // OPEN ASIDE WITH LOADING
+            // ==========================================
+
+            YapitaRouteDetailAside.open(route);
+
+            // ==========================================
+            // REQUEST ROUTE DETAILS
+            // ==========================================
+
+            try {
+
+                if (
+                    typeof this.config.getRouteDetails
+                    !== 'function'
+                ) {
+
+                    throw new Error(
+                        'Endpoint de detalle no configurado.'
+                    );
+                }
+
+                const request = this.config.getRouteDetails(
+                    id,
+                    route
+                );
+
+                this.detailRequest = request;
+
+                const response = await request;
+
+                // ======================================
+                // IGNORE OLD RESPONSES
+                // ======================================
+
+                if (
+                    version !== this.detailRequestVersion ||
+                    this.selectedRouteId !== id ||
+                    !YapitaRouteDetailAside.isOpen
+                ) {
+                    return this;
+                }
+
+                if (response?.success === false) {
+
+                    throw new Error(
+                        response.message ||
+                        'No se pudo cargar la ruta.'
+                    );
+                }
+
+                const detail =
+                    response?.data ?? response;
+
+                if (
+                    !detail ||
+                    !Array.isArray(
+                        detail.routes_drawing_data
+                    )
+                ) {
+
+                    throw new Error(
+                        'La información de la ruta no es válida.'
+                    );
+                }
+
+                // ======================================
+                // RENDER SECONDARY MAP AND ASIDE
+                // ======================================
+
+                YapitaRouteDetailAside.render({
+
+                    ...route,
+
+                    ...detail
+                });
+
+                this.config.onDetailsRendered?.({
+
+                    selectedRouteId: id,
+
+                    layerCount:
+                        YapitaRouteDetailAside.layer
+                            ?.getLayers().length ?? 0,
+
+                    totalPoints:
+                    YapitaRouteDetailAside.points.length
+                });
+
+            } catch (error) {
+
+                if (
+                    version !== this.detailRequestVersion ||
+                    this.selectedRouteId !== id ||
+                    !YapitaRouteDetailAside.isOpen
+                ) {
+                    return this;
+                }
+
+                console.error(
+                    '[Chasqui Ñan] Detail error:',
+                    error
+                );
+
+                YapitaRouteDetailAside.showError(
+                    'No pudimos cargar la ruta. Inténtalo nuevamente.'
+                );
+
+                this.config.onError?.(error);
+
+            } finally {
+
+                if (version === this.detailRequestVersion) {
+
+                    this.detailRequest = null;
+
+                    YapitaRouteDetailAside.setLoading(false);
+                }
+            }
+
+            return this;
+        },
+        async focusRoute2(routeId) {
 
             // ==========================================
             // VALIDAR RUTA
@@ -1447,7 +1656,7 @@
             // LIMPIAR MAPA INMEDIATAMENTE
             // ==========================================
 
-            this.clearVisibleRoutes();
+          //  this.clearVisibleRoutes();
 
             console.log('🧹 [Chasqui Ñan] Mapa limpio:', {
                 markers: this.markersLayer.getLayers().length,
@@ -1520,7 +1729,7 @@
                 // DIBUJAR RUTA
                 // ======================================
 
-                this.renderDrawingData(drawings);
+               // this.renderDrawingData(drawings);
 
                 console.log('🎨 [Chasqui Ñan] Renderizado:', {
                     routeId: id,
@@ -2182,16 +2391,21 @@
 
         clear() {
 
-            this.detailRequestVersion++;
+            // Cancel previous detail requests.
+            this.cancelDetailRequest();
+
+            // Close and destroy secondary map.
+            YapitaRouteDetailAside.close(false);
 
             // Remove route markers.
             this.markersLayer?.clearLayers();
 
-            // Remove selected route drawings.
+            // Remove old drawings.
             this.detailsLayer?.clearLayers();
 
             // Reset internal references.
             this.markers.clear();
+
             this.routes.clear();
 
             this.selectedRouteId = null;

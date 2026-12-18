@@ -1,5 +1,6 @@
 @include('cityBook.web.shop-business.partials.filters.assets.js.yapita-routes-filters')
 @include('cityBook.web.shop-business.partials.aside.assets.yapita-routes-panel.js-main')
+@include('cityBook.web.shop-business.partials.aside.assets.yapita-route-detail-aside.js-main')
 
 <script id="util">
 
@@ -3920,7 +3921,78 @@
                 YapitaRoutesListManager.checkMore();
             }
         });
+// ==========================================
+// 4.1 ROUTE DETAIL ASIDE
+// ==========================================
 
+        YapitaRouteDetailAside.init({
+
+            selector: '#yapita-route-detail-aside',
+
+            mapId: 'yrda-map',
+
+            initialTab: 'overview',
+
+            maxFitZoom: 19,
+
+            pointZoom: 19,
+
+            maxZoom: 19,
+
+            getShareUrl: route => {
+
+                return route.share_url || '';
+            },
+
+            onClose: ({route}) => {
+
+                console.log(
+                    'Ruta cerrada:',
+                    route
+                );
+            },
+
+            onRetry: () => {
+
+                console.log(
+                    'Volver a consultar la ruta'
+                );
+
+                // Execute your existing AJAX request.
+            },
+
+            onPointSelected: data => {
+
+                console.log(
+                    'Parada seleccionada:',
+                    data
+                );
+            },
+
+            onTabChanged: data => {
+
+                console.log(
+                    'Pestaña seleccionada:',
+                    data.tab
+                );
+            },
+
+            onShare: data => {
+
+                console.log(
+                    'Ruta compartida:',
+                    data
+                );
+            },
+
+            onRendered: data => {
+
+                console.log(
+                    'Ruta cargada:',
+                    data
+                );
+            }
+        });
         // ==========================================
         // 4. ROUTES MAP
         // ==========================================
