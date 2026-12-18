@@ -1564,5 +1564,9 @@
     "frontend.yapita.map.search.apply": "Buscar en esta zona",
     "frontend.yapita.map.search.applyAriaLabel": "Buscar empresas en esta zona",
     "frontend.yapita.map.search.dismissAriaLabel": "Cerrar búsqueda en esta zona",
-    "frontend.yapita.map.search.close": "Cerrar"
+    "frontend.yapita.map.search.close": "Cerrar",
+    "frontend.yapita.filters.discovery.events": "Qué hacer",
+    "frontend.yapita.filters.discovery.eventsDescription": "Eventos, fiestas y actividades",
+    "frontend.yapita.filters.discovery.routes": "Dónde ir",
+    "frontend.yapita.filters.discovery.routesDescription": "Rutas, recorridos y lugares"
 }

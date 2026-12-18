@@ -910,6 +910,12 @@
             font-weight: 500;
         }
     </style>
+
+    <style>
+        .mc-toast-stack {
+            display: none !important;
+        }
+    </style>
     @include('cityBook.web.shop-business.partials.style-manager-maps')
     @include('partials.custom.map-business.assets.css.map-loading-business')
     @include('partials.custom.map-business.assets.css.marker-manager')
@@ -1533,10 +1539,19 @@
         >
         <input
             type="hidden"
+            id="search-nearby-routes-manager-action"
+            value="{{ route('searchNearbyRoutesManager') }}"
+        >
+        <input
+            type="hidden"
             id="update-location-business-maskana-action"
             value="{{ route('updateLocationBusinessMaskana') }}"
         >
-
+        <input
+            type="hidden"
+            id="route-detail-manager-action"
+            value="{{ route('getRouteManagerById') }}"
+        >
         <!-- ==========================================
              MAPA PRINCIPAL
         ========================================== -->
@@ -1587,6 +1602,7 @@
 
 
             @include('cityBook.web.shop-business.partials.filters.business-filter')
+            @include('cityBook.web.shop-business.partials.aside.yapita-routes-panel')
 
             <!-- ======================================
                  DETALLE DE EMPRESA

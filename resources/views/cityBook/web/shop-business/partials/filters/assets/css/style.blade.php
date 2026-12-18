@@ -1,3 +1,5 @@
+@include('cityBook.web.shop-business.partials.aside.assets.yapita-routes-panel.css-main')
+
 <style>
     /* =========================================
     YAPITA BUSINESS FILTER

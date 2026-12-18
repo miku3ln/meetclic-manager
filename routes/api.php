@@ -72,6 +72,8 @@ Route::middleware('publicApi')->group(function () {
         ]);
     });
 
+    Route::post('/business/searchNearbyRoutesManager', 'Api\BusinessAppController@searchNearbyRoutesManager')->name('searchNearbyRoutesManager');
+    Route::post('/route-manager/getRouteManagerById', 'Api\BusinessAppController@getRouteManagerById')->name('getRouteManagerById');
 
 });
 

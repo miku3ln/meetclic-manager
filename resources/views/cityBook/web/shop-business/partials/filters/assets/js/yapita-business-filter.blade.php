@@ -1,3 +1,174 @@
+@include('cityBook.web.shop-business.partials.filters.assets.js.yapita-routes-filters')
+@include('cityBook.web.shop-business.partials.aside.assets.yapita-routes-panel.js-main')
+
+<script id="util">
+
+
+    function getActiveDiscoveryMode() {
+
+        if (
+            typeof yapitaBusinessFilter === 'undefined' ||
+            !yapitaBusinessFilter ||
+            yapitaBusinessFilter.isDestroyed
+        ) {
+            // Do not assume Shop before initialization.
+            return '';
+        }
+
+        return String(
+            yapitaBusinessFilter
+                .getFilters()
+                .discoveryMode ?? ''
+        );
+    }
+
+
+
+
+    function searchDiscoveryInCurrentArea({
+                                              center = null,
+                                              searchShop = null,
+                                              searchEvents = null
+                                          } = {}) {
+
+        const mode = getActiveDiscoveryMode();
+
+        if (!yapitaBusinessFilter ||
+            yapitaBusinessFilter.isDestroyed) {
+            return false;
+        }
+
+        const filters = yapitaBusinessFilter.getFilters();
+
+        const position =
+            center || mapController?.map?.getCenter?.();
+
+        if (!position ||
+            !isValidMapSearchCenter(position)) {
+            return false;
+        }
+
+        const latitude = Number(position.lat);
+        const longitude = Number(position.lng);
+
+        switch (mode) {
+
+            case 'routes':
+
+                return YapitaRoutesListManager.search({
+                    searchPhrase: filters.searchQuery || '',
+                    radiusKm: filters.extra?.radius ?? 6,
+                    latitude,
+                    longitude,
+                    type_shortcut: [],
+                    adventure_type: []
+                }) != null;
+
+            case 'shop':
+
+                if (typeof searchShop !== 'function') {
+                    return false;
+                }
+
+                return searchShop(
+                    filters,
+                    { latitude, longitude }
+                ) !== false;
+
+            case 'events':
+
+                return typeof searchEvents === 'function'
+                    ? searchEvents(
+                    filters,
+                    { latitude, longitude }
+                ) !== false
+                    : false;
+
+            default:
+                return false;
+        }
+    }
+
+
+    function clearRoutesDiscovery() {
+
+        // Invalidate previous responses and stop pagination.
+        YapitaRoutesListManager.stop();
+
+        // Reset maps, cards, counters and scroll.
+        YapitaRoutesListManager.resetResults({
+            keepFooter: false,
+            keepPanelOpen: false,
+            showLoading: false
+        });
+
+        // Do not preserve old search parameters.
+        YapitaRoutesListManager.filters = {};
+
+        // Reset shared counter.
+        if (
+            typeof yapitaBusinessFilter !== 'undefined' &&
+            yapitaBusinessFilter &&
+            !yapitaBusinessFilter.isDestroyed
+        ) {
+            yapitaBusinessFilter.setResults(0);
+        }
+
+        setRoutesMapLoading(false);
+    }
+
+
+
+    function clearBusinessMapForRoutes() {
+
+        // Cancel pending business responses.
+        businessRequestSequence++;
+
+        if (
+            businessRequest &&
+            businessRequest.readyState !== 4
+        ) {
+            businessRequest.abort();
+        }
+
+        businessRequest = null;
+
+        if (!mapController || !businessMapInitialized) {
+            return;
+        }
+
+        // Close business details and grouped markers.
+        mapController.closeAsides();
+
+        // Clear business markers without destroying Leaflet.
+        mapController.setBusinesses([], {
+            fitOnRender: false,
+            closeAsides: false
+        });
+
+        // Clear stale business data.
+        businesses = [];
+
+        if (typeof managerBusiness !== 'undefined') {
+            managerBusiness.data = [];
+        }
+    }
+
+    function setRoutesMapLoading(loading) {
+
+        // Reuse your existing manager-map loading.
+        setBusinessLoading(loading);
+
+        $('#business-map-loading')
+            .find('.manager-map__loading-title')
+            .text(
+                loading
+                    ? 'Descubriendo rutas...'
+                    : 'Cargando empresas...'
+            );
+    }
+
+</script>
 <script>
     var allowInitLoad = false;
     const YapitaBusinessFilterConfigVersion = {
@@ -7,178 +178,90 @@
 // DISCOVERY OPTIONS
 // ==========================================
 
+
         discovery: {
             enabled: true,
 
-            // Explora selected by default.
-            defaultValue: '',
-
-            // Curated IDs from business_subcategories.
+            // SHOP SELECTED BY DEFAULT
+            defaultValue: 'shop',
 
             options: [
-
-                // =====================================================
-                // EXPLORE - EXPLORA
-                // =====================================================
-
                 {
-                    id: 'explore',
-
-                    name: @json(__('frontend.yapita.filters.discovery.explore')),
-                    description: @json(__('frontend.yapita.filters.discovery.exploreDescription')),
-
-                    icon: 'bi-signpost-split',
-
-                    subcategoryIds: [
-
-                        // =============================================
-                        // CATEGORY: OCIO (ID: 2)
-                        // =============================================
-
-                        19, // Galeria de Arte
-                        20, // Atracciones
-                        76, // Turismo Náutico
-
-                        // IDs originales pendientes de identificar
-                        17, 18, 21, 22, 23, 24, 25, 26,
-
-                        // =============================================
-                        // CATEGORY: OFICIOS / SERVICIOS (ID: 4)
-                        // =============================================
-
-                        41, // Hospedaje
-
-                    ],
-
+                    id: 'shop',
+                    name: @json(__('frontend.yapita.filters.discovery.shop')),
+                    description: @json(__('frontend.yapita.filters.discovery.shopDescription')),
+                    icon: 'bi-bag',
+                    contentType: 'business',
+                    filterMode: 'business',
                     color: {
-                        background: '#eaf3ff',
-                        text: '#123a96',
+                        background: '#fdeaf1',
+                        text: '#92214e',
                         border: 'transparent'
                     },
-
                     hover: {
-                        background: '#dceaff',
-                        text: '#123a96',
-                        border: '#95b8ff'
+                        background: '#fbdce9',
+                        text: '#92214e',
+                        border: '#eba3c1'
                     },
-
                     active: {
-                        background: '#dbeaff',
-                        text: '#123a96',
-                        border: '#4263eb'
+                        background: '#fbd5e5',
+                        text: '#92214e',
+                        border: '#d5578f'
                     }
                 },
-
-                // =====================================================
-                // TASTE - SABOREA
-                // =====================================================
-
                 {
-                    id: 'taste',
+                    id: 'events',
+                    name: @json(__('frontend.yapita.filters.discovery.events')),
+                    description: @json(__('frontend.yapita.filters.discovery.eventsDescription')),
+                    icon: 'bi-calendar-event',
 
-                    name: @json(__('frontend.yapita.filters.discovery.taste')),
-                    description: @json(__('frontend.yapita.filters.discovery.tasteDescription')),
-
-                    icon: 'bi-cup-hot',
-
-                    subcategoryIds: [
-
-                        // =============================================
-                        // CATEGORY: COMIDA Y BEBIDA (ID: 1)
-                        // =============================================
-
-                        1,  // Restaurantes
-                        2,  // Cafeterias
-                        3,  // Heladerias
-                        4,  // Reposteria
-                        5,  // Bar
-                        14, // Fast Food
-
-                        // IDs originales pendientes de identificar
-                        6, 7, 8, 9, 10, 11, 12, 13, 15,
-
-                    ],
+                    contentType: 'event',
+                    filterMode: 'events',
 
                     color: {
                         background: '#fff5df',
                         text: '#894000',
                         border: 'transparent'
                     },
-
                     hover: {
                         background: '#ffedc4',
                         text: '#894000',
                         border: '#f5c56c'
                     },
-
                     active: {
                         background: '#ffebbd',
                         text: '#894000',
                         border: '#e6a22b'
                     }
                 },
-
-                // =====================================================
-                // SHOP - COMPRA
-                // =====================================================
-
                 {
-                    id: 'shop',
+                    id: 'routes',
+                    name: @json(__('frontend.yapita.filters.discovery.routes')),
+                    description: @json(__('frontend.yapita.filters.discovery.routesDescription')),
+                    icon: 'bi-signpost-split',
 
-                    name: @json(__('frontend.yapita.filters.discovery.shop')),
-                    description: @json(__('frontend.yapita.filters.discovery.shopDescription')),
-
-                    icon: 'bi-bag',
-
-                    subcategoryIds: [
-
-                        // =============================================
-                        // CATEGORY: COMERCIOS / ESTABLECIMIENTOS (ID: 3)
-                        // =============================================
-
-                        28, // Estetica y belleza
-                        29, // Tiendas y bazares
-                        30, // Papelerias
-                        34, // Abarrotes
-                        37, // Calzado
-                        39, // Otros
-
-                        // =============================================
-                        // CATEGORY: TEXTIL (ID: 7)
-                        // =============================================
-
-                        60, // Venta de ropa
-                        61, // Venta de telas
-                        62, // Boutique
-                        64, // Ropa y complementos
-
-                        // IDs originales pendientes de identificar
-                        27, 31, 32, 33, 35, 36, 38,
-                        49, 54, 55, 59, 63,
-
-                    ],
+                    contentType: 'route',
+                    filterMode: 'routes',
 
                     color: {
-                        background: '#fdeaf1',
-                        text: '#92214e',
+                        background: '#eaf3ff',
+                        text: '#123a96',
                         border: 'transparent'
                     },
-
                     hover: {
-                        background: '#fbdce9',
-                        text: '#92214e',
-                        border: '#eba3c1'
+                        background: '#dceaff',
+                        text: '#123a96',
+                        border: '#95b8ff'
                     },
-
                     active: {
-                        background: '#fbd5e5',
-                        text: '#92214e',
-                        border: '#d5578f'
+                        background: '#dbeaff',
+                        text: '#123a96',
+                        border: '#4263eb'
                     }
                 }
             ]
-
         },
+
 
         carousel: {
 
@@ -341,7 +424,7 @@
         // DEFAULT VALUES
         // =========================================
         defaults: {
-            discoveryMode: '',
+            discoveryMode: 'shop',
             searchQuery: '',
             businessType: null,
             categoryId: null,
@@ -352,7 +435,7 @@
             }
         },
         emptyValues: {
-            discoveryMode: '',
+            discoveryMode: 'shop',
             searchQuery: '',
             businessType: null,
             categoryId: null,
@@ -423,15 +506,19 @@
                 alwaysVisible: true
             }
         ],
-        // =========================================
-        // EVENTS
-        // =========================================
+
+        // ==========================================
+        // EVENTS - DISCOVERY REQUEST ROUTER
+        // ==========================================
+
         onChange: function (filters, metadata) {
 
             const self = this;
 
+            // ==========================================
+            // VALIDATE CURRENT REVISION
+            // ==========================================
 
-            // Ignore outdated filters
             if (
                 self.isDestroyed ||
                 metadata.revision !== self.revision
@@ -439,68 +526,209 @@
                 return;
             }
 
-            console.log('ACTION:', metadata.action);
+            // Do not convert an unselected mode into Shop.
+            const discoveryMode = String(
+                filters.discoveryMode ?? ''
+            );
 
-            console.log('FILTERS:', filters);
+            const action = metadata.action || 'change';
 
-            console.log('METADATA:', metadata)
+            console.log(
+                '[Yapita Discovery] Mode:',
+                discoveryMode
+            );
 
+            console.log(
+                '[Yapita Discovery] Action:',
+                action
+            );
 
-            // =============================================
-            // DATA FOR BACKEND
-            // =============================================
+            // ==========================================
+            // PRESERVE EXISTING INITIAL LOAD
+            // ==========================================
 
-            const params = {
-                searchQuery: filters.searchQuery,
-                type: filters.businessType,
-                categoryId: filters.categoryId,
-                onlyPromotions: filters.extra.onlyPromotions,
-                radiusKm: filters.extra.radius,
-                subcategoryIds: filters.subcategoryIds,
-                // DISCOVERY
-                discoveryMode: filters.discoveryMode,
-                discoverySubcategoryIds:
-                    this.getDiscoverySubcategoryIds(
-                        filters.discoveryMode
-                    )
-            };
+            if (!allowInitLoad) {
 
-            console.log('PARAMS:', params);
-            if (allowInitLoad) {
-                updateBusinessFilters(params);
-            } else {
                 allowInitLoad = true;
+
+                // Your existing startup process loads Shop.
+                if (action === 'init') {
+                    return;
+                }
             }
-            // =============================================
-            // LEAFLET INFORMATION
-            // =============================================
 
-            const radiusKm = filters.extra.radius;
+            // ==========================================
+            // MODE TRANSITION
+            // ==========================================
 
-            const radiusMeters = radiusKm * 1000;
+            const previousMode =
+                window.yapitaDiscoveryPreviousMode ?? 'shop';
 
-            const diameterKm = radiusKm * 2;
+            const modeChanged =
+                previousMode !== discoveryMode;
 
-            const diameterMeters = radiusMeters * 2;
+            // ==========================================
+            // EXIT PREVIOUS MODE
+            // ==========================================
 
-            console.log({
-                radiusKm,
-                radiusMeters,
-                diameterKm,
-                diameterMeters
-            });
+            if (modeChanged) {
 
-            // =============================================
-            // YOUR BUSINESS REQUEST
-            // =============================================
+                // ------------------------------
+                // LEAVING ROUTES
+                // ------------------------------
 
-            // searchNearbyBusinesses(params);
+                if (previousMode === 'routes') {
 
-            // After receiving results:
-            // self.setResults(total, metadata.revision);
+                    clearRoutesDiscovery();
+                }
 
+                // ------------------------------
+                // LEAVING SHOP
+                // ------------------------------
 
-        }
+                if (previousMode === 'shop') {
+
+                    // Cancel Shop requests and clear
+                    // business markers.
+                    clearBusinessMapForRoutes();
+                }
+
+                // ------------------------------
+                // LEAVING EVENTS
+                // ------------------------------
+
+                if (previousMode === 'events') {
+
+                    // Future Events cleanup.
+                    // YapitaEventsManager?.clear();
+                }
+            }
+
+            window.yapitaDiscoveryPreviousMode =
+                discoveryMode;
+
+            // ==========================================
+            // ROUTES
+            // ==========================================
+
+            if (discoveryMode === 'routes') {
+
+                // Show footer immediately when entering.
+                if (modeChanged) {
+                    YapitaRoutesBottomSheet.enterRoutesMode();
+                }
+
+                // Search always starts from page 1.
+                // ListManager handles cancellation,
+                // pagination and rendering.
+                YapitaRoutesListManager.search({
+
+                    searchPhrase:
+                        filters.searchQuery || '',
+
+                    radiusKm:
+                        filters.extra?.radius ?? 6,
+
+                    type_shortcut: [],
+
+                    adventure_type: []
+                });
+
+                return;
+            }
+
+            // ==========================================
+            // EVENTS
+            // ==========================================
+
+            if (discoveryMode === 'events') {
+
+                if (modeChanged) {
+
+                    self.setResults(0);
+
+                    console.log(
+                        '[Yapita Events] Entering events mode.'
+                    );
+                }
+
+                // Future event-specific request:
+                //
+                // YapitaEventsManager.search({
+                //     searchPhrase: filters.searchQuery || '',
+                //     radiusKm: filters.extra?.radius ?? 6
+                // });
+                //
+                // It must not call updateBusinessFilters().
+
+                return;
+            }
+
+            // ==========================================
+            // SHOP
+            // ==========================================
+
+            if (discoveryMode === 'shop') {
+
+                // Reset stale counts when returning
+                // from Routes or Events.
+                if (modeChanged) {
+                    self.setResults(0);
+                }
+
+                const params = {
+
+                    searchQuery:
+                    filters.searchQuery,
+
+                    type:
+                    filters.businessType,
+
+                    categoryId:
+                    filters.categoryId,
+
+                    onlyPromotions:
+                    filters.extra.onlyPromotions,
+
+                    radiusKm:
+                    filters.extra.radius,
+
+                    subcategoryIds:
+                    filters.subcategoryIds,
+
+                    discoveryMode:
+                    filters.discoveryMode,
+
+                    discoverySubcategoryIds:
+                        self.getDiscoverySubcategoryIds(
+                            filters.discoveryMode
+                        )
+                };
+
+                console.log(
+                    '[Yapita Shop] Params:',
+                    params
+                );
+
+                // Preserve the existing Shop process.
+                updateBusinessFilters(params);
+
+                return;
+            }
+
+            // ==========================================
+            // NO DISCOVERY SELECTED / UNKNOWN MODE
+            // ==========================================
+
+            if (modeChanged) {
+                self.setResults(0);
+            }
+
+            console.log(
+                '[Yapita Discovery] No active loader.'
+            );
+        },
+
     };
     // =========================================================
     // YAPITA BUSINESS FILTER - CONFIGURATION
@@ -513,45 +741,81 @@
 // GET AVAILABLE CATEGORIES BY DISCOVERY
 // =====================================================
 
+
+        // =====================================================
+        // GET AVAILABLE CATEGORIES BY DISCOVERY
+        // =====================================================
         getAvailableCategories(
             mode = this.state?.discoveryMode ?? ''
         ) {
 
-            const categories = this.config.categories || [];
+            const categories = Array.isArray(this.config.categories)
+                ? this.config.categories
+                : [];
 
             const discovery = this.config.discovery?.enabled !== false
                 ? this.getDiscoveryOption(mode)
                 : null;
 
-            // Without discovery: return all categories
-            if (!discovery) {
+            // ================================================
+            // WITHOUT DISCOVERY OR IN SHOP MODE
+            // ================================================
+            // SHOP:
+            // Show ALL categories and ALL subcategories,
+            // preserving the original business behavior.
+            //
+            // null = no restrictions
+            // ================================================
+
+            if (
+                !discovery ||
+                mode === 'shop' ||
+                discovery.subcategoryIds === null ||
+                discovery.subcategoryIds === undefined
+            ) {
                 return categories;
             }
 
+            // ================================================
+            // OTHER DISCOVERY MODES
+            // ================================================
+
+            const ids = Array.isArray(discovery.subcategoryIds)
+                ? discovery.subcategoryIds
+                : [];
+
+            // [] = no business subcategories allowed.
+            // Events and routes will use their own filters.
+
+            if (ids.length === 0) {
+                return [];
+            }
+
             const allowedIds = new Set(
-                (discovery.subcategoryIds || []).map(String)
+                ids.map(String)
             );
 
             return categories
-
                 .map(category => {
 
-                    const subcategories = (
-                        category.subcategories || []
-                    ).filter(subcategory =>
-                        allowedIds.has(String(subcategory.id))
-                    );
+                    const subcategories = Array.isArray(category.subcategories)
+                        ? category.subcategories
+                        : [];
 
                     return {
                         ...category,
-                        subcategories
+
+                        subcategories: subcategories.filter(
+                            subcategory =>
+                                allowedIds.has(String(subcategory.id))
+                        )
                     };
                 })
-
                 .filter(category =>
                     category.subcategories.length > 0
                 );
         }
+
 
 // =====================================================
 // GET AVAILABLE CATEGORY
@@ -604,16 +868,34 @@
 // GET DISCOVERY SUBCATEGORY IDS
 // ==========================================
 
+
+        // =====================================================
+        // GET DISCOVERY SUBCATEGORY IDS
+        // =====================================================
         getDiscoverySubcategoryIds(
             mode = this.state.discoveryMode
         ) {
 
             const option = this.getDiscoveryOption(mode);
 
-            return option
-                ? [...(option.subcategoryIds || [])]
+            if (!option) {
+                return null;
+            }
+
+            // null = ALL business subcategories
+            if (
+                option.subcategoryIds === null ||
+                option.subcategoryIds === undefined
+            ) {
+                return null;
+            }
+
+            // [] = no categories for this discovery mode
+            return Array.isArray(option.subcategoryIds)
+                ? [...option.subcategoryIds]
                 : [];
         }
+
 
 // ==========================================
 // INITIALIZE DISCOVERY OPTIONS
@@ -763,6 +1045,7 @@
 // SET DISCOVERY MODE
 // ==========================================
 
+
         setDiscoveryMode(
             mode,
             action = 'discovery-change'
@@ -783,7 +1066,7 @@
 
             const currentMode = this.state.discoveryMode;
 
-            // Toggle discovery selection
+            // Clicking the same mode again unselects it.
             const nextMode = currentMode === mode
                 ? ''
                 : option?.id ?? '';
@@ -792,17 +1075,28 @@
                 return this;
             }
 
+            // Clear only mode-dependent filters.
+            // Preserve the user's configured radius.
             return this.setFilters(
                 {
                     discoveryMode: nextMode,
 
-                    // RESET DEPENDENT FILTERS
+                    searchQuery: '',
+
+                    businessType: null,
+
                     categoryId: null,
-                    subcategoryIds: []
+
+                    subcategoryIds: [],
+
+                    extra: {
+                        onlyPromotions: false
+                    }
                 },
                 action
             );
         }
+
 
         applyLiveFilters(action = 'live-filter') {
 
@@ -1687,6 +1981,7 @@
 
             return active;
         }
+
         // =====================================================
         // METADATA
         // =====================================================
@@ -1797,6 +2092,7 @@
                 totalResults: this.totalResults
             };
         }
+
         // =====================================================
         // RENDER PARENT
         // =====================================================
@@ -1830,7 +2126,6 @@
             }
 
             this.parent.clearSearch.prop(
-
                 'hidden',
 
                 !metadata.hasSearch
@@ -1841,7 +2136,6 @@
             // =================================================
 
             this.parent.openMore.toggleClass(
-
                 'yapita-business-filter__filter-button--active',
 
                 metadata.hasActiveFilters
@@ -1856,7 +2150,6 @@
                 .text(metadata.activeCount)
 
                 .prop(
-
                     'hidden',
 
                     !metadata.hasActiveFilters
@@ -1871,7 +2164,6 @@
             );
 
             this.parent.activeFilters.prop(
-
                 'hidden',
 
                 !features.activeFilters ||
@@ -1884,7 +2176,6 @@
             // =================================================
 
             this.parent.clearAll.prop(
-
                 'hidden',
 
                 !features.clearButton ||
@@ -1908,6 +2199,7 @@
 
             return this;
         }
+
         // =====================================================
         // RENDER ACTIVE FILTER CHIPS
         // =====================================================
@@ -1946,7 +2238,6 @@
                 // =============================================
 
                 $chip.toggleClass(
-
                     'yapita-business-filter__chip--default',
 
                     filter.isDefault === true
@@ -1997,7 +2288,6 @@
                 // =============================================
 
                 $chip.append(
-
                     $icon,
 
                     $label
@@ -2028,7 +2318,6 @@
                     });
 
                     $remove.append(
-
                         $('<i>', {
 
                             class: 'bi bi-x-lg',
@@ -2055,6 +2344,7 @@
 
             return this;
         }
+
         /**
          * RENDER ACTIVE FILTER CHIPS
          *
@@ -3467,6 +3757,294 @@
         }
     }
 
+
+    function initRouteParams() {
+
+        configureMapSearchDiscovery({
+
+            getDiscoveryMode: () => getActiveDiscoveryMode(),
+
+            getReferenceCenter: ({ mode }) => {
+
+                if (mode === 'routes') {
+                    const f = YapitaRoutesListManager.filters;
+
+                    if (f?.latitude != null &&
+                        f?.longitude != null) {
+                        return {
+                            latitude: f.latitude,
+                            longitude: f.longitude
+                        };
+                    }
+
+                    return null;
+                }
+
+                if (mode === 'shop') {
+                    return businessFilters;
+                }
+
+                return null;
+            },
+
+            canLoadBusinesses: () =>
+                getActiveDiscoveryMode() === 'shop',
+
+            onApply: ({ mode, latitude, longitude }) => {
+
+                if (mode === 'routes') {
+                    return searchDiscoveryInCurrentArea({
+                        center: { lat: latitude, lng: longitude }
+                    });
+                }
+
+                if (mode === 'shop') {
+                    return updateBusinessFilters({
+                        latitude,
+                        longitude
+                    });
+                }
+
+                return false;
+            }
+        });
+
+        // ==========================================
+        // 1. ROUTES REQUEST
+        // ==========================================
+
+        YapitaRoutesRequest.init({
+
+            endpointSelector:
+                '#search-nearby-routes-manager-action',
+
+            method: 'POST',
+
+            pagination: {
+                current: 1,
+                rowCount: 10
+            },
+
+            // Connect later with the real Shop location.
+
+            getLocation: () => {
+
+                const map = mapController?.map;
+
+                if (
+                    !map ||
+                    typeof map.getCenter !== 'function'
+                ) {
+                    return null;
+                }
+
+                const center = map.getCenter();
+
+                return {
+                    latitude: center.lat,
+                    longitude: center.lng
+                };
+            },
+
+
+            filters: {
+                searchPhrase: '',
+                radiusKm: 6,
+                type_shortcut: [],
+                adventure_type: []
+            },
+
+            extraParams: {},
+
+            onStart: () => {
+                setRoutesMapLoading(true);
+            },
+
+            onComplete: () => {
+                if (getActiveDiscoveryMode() === 'routes') {
+                    setRoutesMapLoading(false);
+                }
+
+                // If the bottom sheet is open and there
+                // is room, request another page.
+                if (YapitaRoutesBottomSheet.isOpen) {
+                    YapitaRoutesListManager.checkMore();
+                }
+            },
+
+            onError: (error, status) => {
+                console.error(
+                    '[Chasqui Ñan] Error:',
+                    error,
+                    status
+                );
+
+                YapitaRoutesBottomSheet.setLoading(false);
+            },
+
+            debug: true
+        });
+
+        // ==========================================
+        // 2. PANEL WITH IMAGES
+        // ==========================================
+
+        YapitaRoutesPanel.init({
+
+            selector: '#yapita-routes-panel',
+
+            imageBaseUrl: window.location.origin,
+
+            onSelect: routeId => {
+
+                YapitaRoutesBottomSheet.close(false);
+
+                YapitaRoutesMap.focusRoute(routeId);
+            }
+        });
+
+        // ==========================================
+        // 3. BOTTOM SHEET
+        // ==========================================
+
+        YapitaRoutesBottomSheet.init({
+
+            footer: '#yapita-routes-footer',
+
+            panel: '#yapita-routes-panel',
+
+            backdrop: '#yapita-routes-backdrop',
+
+            onOpen: () => {
+
+                YapitaRoutesListManager.checkMore();
+            }
+        });
+
+        // ==========================================
+        // 4. ROUTES MAP
+        // ==========================================
+
+
+        YapitaRoutesMap.init({
+
+            // EXISTING LEAFLET MAP
+            getMap: () => {
+
+                // Use the real L.Map of your mapController.
+                return mapController?.map || null;
+            },
+
+            markerIcon: 'bi-signpost-split',
+
+            markerColor: '#123a96',
+            selectedColor: '#4263eb',
+
+            pathColor: '#4263eb',
+
+            markerZoom: 15,
+
+            fitMarkers: false,
+            fitSelectedRoute: true,
+
+            // To be connected with the route-detail API.
+            getRouteDetails: (routeId) => {
+                return $.ajax({
+                    url: $('#route-detail-manager-action').val(),
+                    type: 'POST',
+                    dataType: 'json',
+                    data: {
+                        routes_map_id: routeId
+                    },
+                    headers: {
+                        'X-CSRF-TOKEN':
+                            $('meta[name="csrf-token"]').attr('content')
+                    }
+                });
+            },
+
+            onRouteSelect: route => {
+
+                YapitaRoutesBottomSheet.close(false);
+
+                console.log(
+                    '[Chasqui Ñan] Ruta seleccionada:',
+                    route
+                );
+            },
+
+            onMarkersRendered: info => {
+
+                console.log(
+                    '[Chasqui Ñan] Marcadores:',
+                    info.totalMarkers
+                );
+            },
+
+            debug: true
+        });
+
+
+        // ==========================================
+        // 5. INFINITE SCROLL
+        // ==========================================
+
+        YapitaRoutesListManager.init({
+
+            scrollSelector:
+                '#yapita-routes-panel [data-role="routes-scroll"]',
+
+            sentinelSelector:
+                '#yapita-routes-panel [data-role="routes-sentinel"]',
+
+            rowCount: 10,
+
+            onLoaded: (result, append) => {
+
+                // Append new route markers without
+                // losing the previous pages.
+                YapitaRoutesMap.setRoutes(
+                    result.rows,
+                    append
+                );
+
+                // Update the shared counter.
+                if (
+                    yapitaBusinessFilter &&
+                    yapitaBusinessFilter.getFilters()
+                        .discoveryMode === 'routes'
+                ) {
+                    yapitaBusinessFilter.setResults(
+                        result.total
+                    );
+                }
+
+                // Only notify other components.
+                $('#yapita-business-filter').trigger(
+                    'yapita:routes:loaded',
+                    [result, append]
+                );
+            },
+
+            onError: (xhr, status) => {
+                console.error(
+                    '[Chasqui Ñan] List error:',
+                    status
+                );
+            }
+        });
+
+        // ==========================================
+        // 6. BUSINESS FILTER
+        // ==========================================
+
+        yapitaBusinessFilter = new YapitaBusinessFilter(
+            YapitaBusinessFilterConfigVersion
+        );
+
+        return true;
+    }
+
     // =========================================================
     // GLOBAL INSTANCE
     // =========================================================
@@ -3475,29 +4053,37 @@
     // DOCUMENT READY
     // =========================================================
     $(document).ready(function () {
-        yapitaBusinessFilter = new YapitaBusinessFilter(
-            YapitaBusinessFilterConfigVersion
-        );
+
+
+        initRouteParams();
 
 
         YapitaMapEvents.on(
             YapitaMapEventTypes.BUSINESSES_RENDERED,
-            ({detail}) => {
+            ({ detail }) => {
 
-                const {
-                    total,
-                    locations,
-                    totalData
-                } = detail;
+                if (
+                    !yapitaBusinessFilter ||
+                    yapitaBusinessFilter.isDestroyed
+                ) {
+                    return;
+                }
 
-                console.log('Total empresas:', total);
-                console.log('Total ubicaciones:', locations);
-                console.log('Texto traducido:', totalData);
+                const mode = yapitaBusinessFilter
+                    .getFilters()
+                    .discoveryMode;
+
+                // Only Shop can update business counters.
+                if (mode !== 'shop') {
+                    return;
+                }
+
+                const total = Number(detail?.total) || 0;
 
                 yapitaBusinessFilter.setResults(total);
-
             }
         );
+
     });
 
 </script>

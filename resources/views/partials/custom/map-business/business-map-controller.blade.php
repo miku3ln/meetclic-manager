@@ -524,8 +524,36 @@
         handlers: null,
 
         // Registered jQuery event namespace.
-        namespace: '.yapitaMapSearch'
+        namespace: '.yapitaMapSearch',
+        getDiscoveryMode: () => 'shop',
+        getReferenceCenter: null,
+        onApply: null,
+        canLoadBusinesses: () => true,
     };
+
+    function configureMapSearchDiscovery(options = {}) {
+
+        if (typeof options.getDiscoveryMode === 'function') {
+            mapSearchState.getDiscoveryMode =
+                options.getDiscoveryMode;
+        }
+
+        if (typeof options.getReferenceCenter === 'function') {
+            mapSearchState.getReferenceCenter =
+                options.getReferenceCenter;
+        }
+
+        if (typeof options.onApply === 'function') {
+            mapSearchState.onApply = options.onApply;
+        }
+
+        if (typeof options.canLoadBusinesses === 'function') {
+            mapSearchState.canLoadBusinesses =
+                options.canLoadBusinesses;
+        }
+
+        return mapSearchState;
+    }
 
     // ==========================================
     // SHOW / HIDE SEARCH CONTROL
@@ -576,49 +604,12 @@
     // HANDLE USER MAP MOVEMENT
     // ==========================================
 
-    function handleManualMapMove(center) {
-
-        if (!isValidMapSearchCenter(center)) {
-            clearPendingMapSearch();
-            return;
-        }
-
-        const searchedCenter = L.latLng(
-            Number(businessFilters.latitude),
-            Number(businessFilters.longitude)
-        );
-
-        const visualCenter = L.latLng(
-            Number(center.lat),
-            Number(center.lng)
-        );
-
-        const distanceMeters =
-            searchedCenter.distanceTo(visualCenter);
-
-        // Keep the current results if the movement
-        // is too small to justify another search.
-        if (
-            distanceMeters <
-            mapSearchState.minDistanceMeters
-        ) {
-            clearPendingMapSearch();
-            return;
-        }
-
-        mapSearchState.pendingCenter = {
-            lat: visualCenter.lat,
-            lng: visualCenter.lng
-        };
-
-        setMapSearchVisible(true);
-    }
 
     // ==========================================
     // EXECUTE SEARCH ONLY ON BUTTON CLICK
     // ==========================================
 
-    function applyPendingMapSearch() {
+    function applyPendingMapSearch2() {
 
         const center = mapSearchState.pendingCenter;
 
@@ -638,6 +629,60 @@
             latitude,
             longitude
         });
+    }
+
+    function applyPendingMapSearch() {
+
+        const center = mapSearchState.pendingCenter;
+
+        if (!isValidMapSearchCenter(center)) {
+            return null;
+        }
+
+        const latitude = Number(center.lat);
+        const longitude = Number(center.lng);
+
+        const params = {
+            latitude,
+            longitude,
+            center: {
+                lat: latitude,
+                lng: longitude
+            },
+            mode: mapSearchState.getDiscoveryMode()
+        };
+
+        let result;
+
+        // =====================================
+        // CUSTOM PAGE HANDLER
+        // =====================================
+
+        if (typeof mapSearchState.onApply === 'function') {
+
+            result = mapSearchState.onApply(params);
+
+        } else {
+
+            // =====================================
+            // LEGACY SHOP BEHAVIOR
+            // =====================================
+
+            result = updateBusinessFilters({
+                latitude,
+                longitude
+            });
+        }
+
+        // If the page rejected the action,
+        // keep the pending center and button.
+        if (result === false || result == null) {
+            return result;
+        }
+
+        clearPendingMapSearch();
+
+        return result;
     }
 
     // ==========================================
@@ -999,6 +1044,7 @@
                 }
             );
         });
+
         mapController.on('map:moveend', ({
                                              center,
                                              zoom
@@ -1006,34 +1052,43 @@
 
             const area = businessMapArea.validate(center);
 
-            // ==========================================
-            // EMITIR EVENTO GLOBAL
-            // ==========================================
-
+            // Preserve the existing global event.
             YapitaMapEvents.emit(
                 YapitaMapEventTypes.MAP_MOVED,
-                {
-                    center,
-                    zoom,
-                    area
-                }
+                { center, zoom, area }
             );
 
-            // ==========================================
-            // VALIDAR DISPONIBILIDAD DEL ÁREA
-            // ==========================================
+            if (!isValidMapSearchCenter(center)) {
+                clearPendingMapSearch();
+                return;
+            }
 
-            if (!area.available) return;
+            // Only manual map dragging opens search.
+            if (!mapSearchState.userDragging) {
+                return;
+            }
 
-            // ==========================================
-            // SI ESTÁ DENTRO, NO CONSULTAR
-            // ==========================================
+            mapSearchState.userDragging = false;
 
-            if (!area.outside) return;
+            const mode =
+                mapSearchState.getDiscoveryMode?.() ?? 'shop';
 
-            // ==========================================
-            // EVITAR CONSULTAS SIMULTÁNEAS
-            // ==========================================
+            // Routes and Events do not use business bounds.
+            if (mode === 'routes' || mode === 'events') {
+                handleManualMapMove(center);
+                return;
+            }
+
+            if (mode !== 'shop') {
+                clearPendingMapSearch();
+                return;
+            }
+
+            // Preserve Shop's original behavior.
+            if (!area.available || !area.outside) {
+                clearPendingMapSearch();
+                return;
+            }
 
             if (
                 businessRequest &&
@@ -1042,54 +1097,144 @@
                 return;
             }
 
-            // ==========================================
-            // OBTENER NUEVO CENTRO DEL MAPA
-            // ==========================================
-
             const latitude = Number(center.lat);
             const longitude = Number(center.lng);
 
             if (
-                !Number.isFinite(latitude) ||
-                !Number.isFinite(longitude)
+                Number(businessFilters.latitude) === latitude &&
+                Number(businessFilters.longitude) === longitude
             ) {
+                clearPendingMapSearch();
                 return;
             }
-
-            // ==========================================
-            // EVITAR CONSULTAR LA MISMA POSICIÓN
-            // ==========================================
-
-            if (
-                businessFilters.latitude === latitude &&
-                businessFilters.longitude === longitude
-            ) {
-                return;
-            }
-
-            // ==========================================
-            // ACTUALIZAR FILTROS Y CONSULTAR EMPRESAS
-            // ==========================================
-/*
-            updateBusinessFilters({
-                latitude,
-                longitude
-            });
-*/
-
-            if (!mapSearchState.userDragging) {
-                return;
-            }
-
-            // Consume the drag flag.
-            mapSearchState.userDragging = false;
-
-            // ==========================================
-            // ONLY PREPARE THE NEW SEARCH
-            // ==========================================
 
             handleManualMapMove(center);
         });
+
+    }
+
+    function handleManualMapMove(center) {
+
+        // ==========================================
+        // VALIDATE VISUAL CENTER
+        // ==========================================
+
+        if (!isValidMapSearchCenter(center)) {
+            clearPendingMapSearch();
+            return;
+        }
+
+        // ==========================================
+        // ACTIVE DISCOVERY MODE
+        // ==========================================
+
+        const mode =
+            typeof mapSearchState.getDiscoveryMode === 'function'
+                ? mapSearchState.getDiscoveryMode()
+                : 'shop';
+
+        // ==========================================
+        // REFERENCE CENTER
+        // ==========================================
+
+        let reference = null;
+
+        if (
+            typeof mapSearchState.getReferenceCenter === 'function'
+        ) {
+            reference = mapSearchState.getReferenceCenter({
+                mode,
+                center
+            });
+        }
+
+        // Legacy fallback for pages using Shop only.
+        if (reference == null && mode === 'shop') {
+            reference = businessFilters;
+        }
+
+        // ==========================================
+        // VISUAL CENTER
+        // ==========================================
+
+        const visualCenter = L.latLng(
+            Number(center.lat),
+            Number(center.lng)
+        );
+
+        // ==========================================
+        // VALIDATE REFERENCE
+        // ==========================================
+
+        const referenceLat = Number(
+            reference?.latitude ?? reference?.lat
+        );
+
+        const referenceLng = Number(
+            reference?.longitude ?? reference?.lng
+        );
+
+        const validReference =
+            reference != null &&
+            Number.isFinite(referenceLat) &&
+            Number.isFinite(referenceLng) &&
+            Math.abs(referenceLat) <= 90 &&
+            Math.abs(referenceLng) <= 180;
+
+        // ==========================================
+        // COMPARE DISTANCE
+        // ==========================================
+
+        if (validReference) {
+
+            const searchedCenter = L.latLng(
+                referenceLat,
+                referenceLng
+            );
+
+            const distanceMeters =
+                searchedCenter.distanceTo(visualCenter);
+
+            if (
+                distanceMeters <
+                mapSearchState.minDistanceMeters
+            ) {
+                clearPendingMapSearch();
+                return;
+            }
+        }
+
+        // When a mode has no previous reference,
+        // allow searching from the current visual area.
+
+        // ==========================================
+        // SAVE PENDING CENTER
+        // ==========================================
+
+        mapSearchState.pendingCenter = {
+            lat: visualCenter.lat,
+            lng: visualCenter.lng
+        };
+
+        // ==========================================
+        // SHOW SEARCH BUTTON
+        // ==========================================
+
+        setMapSearchVisible(true);
+
+        console.debug(
+            '[Yapita Map] Nueva zona disponible',
+            {
+                mode,
+                pendingCenter: mapSearchState.pendingCenter,
+                reference: validReference
+                    ? {
+                        latitude: referenceLat,
+                        longitude: referenceLng
+                    }
+                    : null
+            }
+        );
     }
 
     /**
@@ -1130,7 +1275,16 @@
     }
 
     function loadBusinesses() {
+        if (
+            typeof mapSearchState.canLoadBusinesses === 'function' &&
+            !mapSearchState.canLoadBusinesses()
+        ) {
+            console.debug(
+                '[Yapita Shop] Petición omitida por modo.'
+            );
 
+            return null;
+        }
         const url = $('#route-business-action').val();
 
         if (!url) {

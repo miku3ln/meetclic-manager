@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Models\BusinessByRoutesMap;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use App\Services\BusinessAppService;
@@ -77,6 +78,45 @@ class BusinessAppController extends Controller
                 'message' => 'Error interno del servidor.',
             ], 500);
         }
+    }
+
+    public function searchNearbyRoutesManager(Request $request)
+    {
+        $model = new BusinessByRoutesMap();
+
+        $params = $request->all();
+
+        $data = $model->getDataRoutesManagerYapitas($params);
+
+        return response()->json($data);
+    }
+
+    public function getRouteManagerById(Request $request)
+    {
+        $validated = $request->validate([
+            'routes_map_id' => [
+                'required',
+                'integer',
+                'min:1'
+            ]
+        ]);
+        $model = new BusinessByRoutesMap();
+
+        $params = $request->all();
+
+        $result = $model->getRouteManagerById($params);
+
+        if (!$result) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Ruta no encontrada.'
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $result
+        ]);
     }
 
     public function searchNearbyBusinessesShopManager(Request $request)

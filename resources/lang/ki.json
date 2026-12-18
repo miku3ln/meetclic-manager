@@ -1533,7 +1533,10 @@
     "frontend.yapita.map.search.apply": "Kay kuskapi maskay",
     "frontend.yapita.map.search.applyAriaLabel": "Kay kuskapi hatun rantina wasikunata maskay",
     "frontend.yapita.map.search.dismissAriaLabel": "Kay kuskapi maskayta wichkay",
-    "frontend.yapita.map.search.close": "Wichkay"
+    "frontend.yapita.map.search.close": "Wichkay",
 
-
+    "frontend.yapita.filters.discovery.events": "Ima rurana",
+    "frontend.yapita.filters.discovery.eventsDescription": "Raymikuna, ruraykuna",
+    "frontend.yapita.filters.discovery.routes": "Mayman rina",
+    "frontend.yapita.filters.discovery.routesDescription": "Ñankuna, purina kuskakuna"
 }

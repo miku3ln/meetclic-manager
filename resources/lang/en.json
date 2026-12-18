@@ -1570,7 +1570,10 @@
     "frontend.yapita.map.search.apply": "Search this area",
     "frontend.yapita.map.search.applyAriaLabel": "Search for businesses in this area",
     "frontend.yapita.map.search.dismissAriaLabel": "Dismiss search in this area",
-    "frontend.yapita.map.search.close": "Close"
-
+    "frontend.yapita.map.search.close": "Close",
+    "frontend.yapita.filters.discovery.events": "Things to do",
+    "frontend.yapita.filters.discovery.eventsDescription": "Events, festivals and activities",
+    "frontend.yapita.filters.discovery.routes": "Where to go",
+    "frontend.yapita.filters.discovery.routesDescription": "Routes, trails and places"
 
 }

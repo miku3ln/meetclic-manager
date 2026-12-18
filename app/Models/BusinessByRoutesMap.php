@@ -23,7 +23,6 @@ class BusinessByRoutesMap extends Model
 
     public $timestamps = true;
 
-
     public function getAdminBusiness($params)
     {
         $sort = 'asc';
@@ -86,6 +85,199 @@ class BusinessByRoutesMap extends Model
         return $result;
     }
 
+
+    public function getRouteManagerById($params)
+    {
+        // ==========================================
+        // VALIDAR ID
+        // ==========================================
+
+        $routesMapId = filter_var(
+            $params['routes_map_id'] ?? null,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        );
+
+        if ($routesMapId === false || $routesMapId === null) {
+            throw new \InvalidArgumentException(
+                'El ID de la ruta no es válido.'
+            );
+        }
+
+        // ==========================================
+        // MODELOS
+        // ==========================================
+
+        $modelRMBRD = new RoutesMapByRoutesDrawing();
+        $modelRMBAT = new RouteMapByAdventureTypes();
+        $modelBBP = new \App\Models\BusinessByPanorama();
+
+        // ==========================================
+        // HELPER PARA ASSETS
+        // ==========================================
+
+        $getPublicAsset = static function ($src) {
+
+            $src = trim((string)($src ?? ''));
+
+            if ($src === '' || strtolower($src) === 'nothing') {
+                return null;
+            }
+
+
+            // Evitar duplicar el prefijo public.
+            $path = ltrim($src, '/');
+
+            $resultAsset = asset('public/' . $path);
+            return $resultAsset;
+        };
+
+        // ==========================================
+        // VERIFICAR RUTA
+        // ==========================================
+
+        $route = DB::table('routes_map')
+            ->where('id', $routesMapId)
+            ->first([
+                'id',
+                'name',
+                'description',
+                'src',
+                'options_map',
+                'latitude',
+                'longitude'
+            ]);
+
+        if (!$route) {
+            return null;
+        }
+
+        // ==========================================
+        // OBTENER DRAWINGS
+        // ==========================================
+
+        $drawings = $modelRMBRD->getRoutesDrawing([
+            'routes_map_id' => $routesMapId
+        ]);
+
+        $routesDrawingData = [];
+        foreach ($drawings as $drawing) {
+
+            $item = (array)$drawing;
+
+            // ======================================
+            // ASSETS DEL DRAWING
+            // ======================================
+
+            $item['rd_src'] = $getPublicAsset(
+                $drawing->rd_src ?? null
+            );
+
+            $item['rd_src_glb'] = $getPublicAsset(
+                $drawing->rd_src_glb ?? null
+            );
+
+            // ======================================
+            // OPCIONES DE DIBUJO
+            // ======================================
+
+            $options = $item['rd_options_type'] ?? null;
+
+            if (is_string($options) && $options !== '') {
+
+                $decoded = json_decode($options, true);
+
+                if (json_last_error() === JSON_ERROR_NONE) {
+                    $item['rd_options_type'] = $decoded;
+                }
+            }
+
+            // ======================================
+            // MULTIMEDIA SOLO PARA MARKERS
+            // ======================================
+
+            if (($drawing->rd_type ?? '') === 'marker') {
+
+                $multimedia = $modelBBP->getMultimedia([
+                    'filters' => [
+                        'routes_map_id' => $routesMapId,
+                        'routes_drawing_id' =>
+                            $drawing->routes_drawing_id
+                    ]
+                ]);
+
+                $item['data'] = array_map(
+                    static function ($media) use ($getPublicAsset) {
+
+                        $mediaItem = (array)$media;
+
+                        $mediaItem['p_source'] = $getPublicAsset(
+                            $mediaItem['p_src'] ?? null
+                        );
+
+                        return $mediaItem;
+                    },
+                    $multimedia
+                );
+            }
+
+            $routesDrawingData[] = $item;
+        }
+
+        // ==========================================
+        // EMPRESAS ASOCIADAS
+        // ==========================================
+
+        $businessRouteIds = DB::table(
+            'business_by_routes_map'
+        )
+            ->where('routes_map_id', $routesMapId)
+            ->pluck('id');
+
+        // ==========================================
+        // TIPOS DE AVENTURA
+        // ==========================================
+
+        $adventureTypeData = [];
+
+        foreach ($businessRouteIds as $businessRouteId) {
+
+            $types = $modelRMBAT->getAdventureTypes([
+                'business_by_routes_map_id' =>
+                    $businessRouteId
+            ]);
+
+            foreach ($types as $type) {
+                $adventureTypeData[] = $type;
+            }
+        }
+
+        // ==========================================
+        // RESPUESTA COMPLETA
+        // ==========================================
+
+        return [
+            'routes_map_id' => $route->id,
+            'name' => $route->name,
+            'description' => $route->description,
+
+            // Imagen principal.
+            'src' => $route->src,
+            'source' => $getPublicAsset($route->src),
+
+            'options_map' => $route->options_map,
+            'latitude' => $route->latitude,
+            'longitude' => $route->longitude,
+
+            // Dibujos y multimedia.
+            'routes_drawing_data' => $routesDrawingData,
+
+            // Actividades de aventura.
+            'adventure_type_data' => $adventureTypeData
+        ];
+    }
+
+
     public function getAdminBusinessData($params)
     {
         $result = $this->getAdminBusiness($params);
@@ -107,6 +299,271 @@ class BusinessByRoutesMap extends Model
 
         return $result;
 
+    }
+
+    public function getDataRoutesManagerYapitas($params)
+    {
+        return $this->getDataRoutesYapitas($params);
+    }
+
+    public function getDataRoutesYapitas($params)
+    {
+        $params = is_array($params) ? $params : [];
+
+        // =====================================
+        // FORM DATA
+        // =====================================
+
+        $current = max(1, (int)($params['current'] ?? 1));
+
+        $rowCount = max(
+            1,
+            min(30, (int)($params['rowCount'] ?? 10))
+        );
+
+        $searchPhrase = trim(
+            (string)($params['searchPhrase'] ?? '')
+        );
+        $latitude = $params['latitude'] ?? null;
+        $longitude = $params['longitude'] ?? null;
+        $radiusKm = $params['radiusKm'] ?? null;
+
+        // =====================================
+        // MULTIPLE VALUES
+        // =====================================
+
+        $normalizeIds = static function ($value) {
+
+            $values = is_array($value)
+                ? $value
+                : explode(',', (string)($value ?? ''));
+
+            $ids = [];
+
+            foreach ($values as $item) {
+
+                if (
+                    is_scalar($item) &&
+                    preg_match('/^\d+$/', trim((string)$item))
+                ) {
+                    $ids[] = (int)$item;
+                }
+            }
+
+            return array_values(array_unique($ids));
+        };
+
+        $routeTypes = array_values(array_filter(
+            $normalizeIds($params['type_shortcut'] ?? ''),
+            static fn($id) => $id >= 0 && $id <= 7
+        ));
+
+        $adventureTypes = array_values(array_filter(
+            $normalizeIds($params['adventure_type'] ?? ''),
+            static fn($id) => $id >= 0 && $id <= 15
+        ));
+
+        // =====================================
+        // MAIN ROUTES QUERY
+        // =====================================
+
+        $query = DB::table('routes_map as rm')
+            ->where('rm.status', 'ACTIVE')
+            ->whereNull('rm.deleted_at');
+
+        // =====================================
+        // ACTIVE ROUTE RELATIONSHIPS
+        // =====================================
+
+        $query->whereExists(
+            function ($subQuery) use (
+                $routeTypes,
+                $adventureTypes
+            ) {
+
+                $subQuery
+                    ->selectRaw('1')
+                    ->from('business_by_routes_map as br')
+                    ->whereColumn(
+                        'br.routes_map_id',
+                        'rm.id'
+                    )
+                    ->where('br.status', 'ACTIVE')
+                    ->whereNull('br.deleted_at');
+
+                if (!empty($routeTypes)) {
+
+                    $subQuery->whereIn(
+                        'br.type_shortcut',
+                        $routeTypes
+                    );
+                }
+
+                if (!empty($adventureTypes)) {
+
+                    $subQuery->whereExists(
+                        function ($adventureQuery) use (
+                            $adventureTypes
+                        ) {
+
+                            $adventureQuery
+                                ->selectRaw('1')
+                                ->from(
+                                    'route_map_by_adventure_types as at'
+                                )
+                                ->whereColumn(
+                                    'at.business_by_routes_map_id',
+                                    'br.id'
+                                )
+                                ->whereIn(
+                                    'at.adventure_type',
+                                    $adventureTypes
+                                );
+                        }
+                    );
+                }
+            }
+        );
+
+        // =====================================
+        // SEARCH PHRASE
+        // =====================================
+
+        if ($searchPhrase !== '') {
+
+            $query->where(
+                function ($q) use ($searchPhrase) {
+
+                    $like = '%' . $searchPhrase . '%';
+
+                    $q->where('rm.name', 'LIKE', $like)
+                        ->orWhere(
+                            'rm.description',
+                            'LIKE',
+                            $like
+                        );
+                }
+            );
+        }
+
+        // =====================================
+        // GEOGRAPHICAL FILTER
+        // =====================================
+
+        $geoProvided = (
+            $latitude !== null &&
+            $longitude !== null &&
+            $radiusKm !== null &&
+            $latitude !== '' &&
+            $longitude !== '' &&
+            $radiusKm !== ''
+        );
+
+        if ($geoProvided) {
+
+            if (
+                !is_numeric($latitude) ||
+                !is_numeric($longitude) ||
+                !is_numeric($radiusKm) ||
+                (float)$latitude < -90 ||
+                (float)$latitude > 90 ||
+                (float)$longitude < -180 ||
+                (float)$longitude > 180 ||
+                (float)$radiusKm <= 0
+            ) {
+                throw new \InvalidArgumentException(
+                    'Coordenadas o radio de búsqueda inválidos.'
+                );
+            }
+
+            $lat = (float)$latitude;
+            $lng = (float)$longitude;
+            $radius = (float)$radiusKm;
+
+            $distanceSql = '
+            6371 * 2 * ASIN(
+                SQRT(
+                    POWER(
+                        SIN(RADIANS(rm.latitude - ?) / 2),
+                        2
+                    )
+                    +
+                    COS(RADIANS(?))
+                    * COS(RADIANS(rm.latitude))
+                    * POWER(
+                        SIN(RADIANS(rm.longitude - ?) / 2),
+                        2
+                    )
+                )
+            )
+        ';
+
+            $query
+                ->whereNotNull('rm.latitude')
+                ->whereNotNull('rm.longitude')
+                ->whereRaw(
+                    "($distanceSql) <= ?",
+                    [$lat, $lat, $lng, $radius]
+                );
+        }
+
+        // =====================================
+        // TOTAL MATCHING ROUTES
+        // =====================================
+
+        $total = (clone $query)->count();
+
+        // =====================================
+        // LIGHTWEIGHT ROUTE DATA
+        // =====================================
+
+        $rows = $query
+            ->select([
+                'rm.id',
+                'rm.id as routes_map_id',
+                'rm.name',
+                'rm.description',
+                'rm.src',
+                'rm.options_map',
+                'rm.latitude',
+                'rm.longitude'
+            ])
+            ->orderBy('rm.name', 'asc')
+            ->orderBy('rm.id', 'asc')
+            ->offset(($current - 1) * $rowCount)
+            ->limit($rowCount)
+            ->get()
+            ->toArray();
+
+        foreach ($rows as &$row) {
+
+            $src = trim((string)($row->src ?? ''));
+
+            $row->src = $src !== ''
+                ? asset('public/' . ltrim($src, '/'))
+                : null;
+        }
+        // =====================================
+        // INFINITE SCROLL
+        // =====================================
+
+        $returned = count($rows);
+
+        $hasMore = (
+                ($current - 1) * $rowCount + $returned
+            ) < $total;
+
+        return [
+            'total' => (int)$total,
+            'rows' => $rows,
+            'current' => $current,
+            'rowCount' => $rowCount,
+            'returned' => $returned,
+            'hasMore' => $hasMore,
+            'nextPage' => $hasMore
+                ? $current + 1
+                : null
+        ];
     }
 
     public function getAdminRoutes($params)
@@ -258,7 +715,7 @@ class BusinessByRoutesMap extends Model
         $modelRMBRD = new RoutesMapByRoutesDrawing;
         $modelRMBAT = new RouteMapByAdventureTypes();
         $modelBBP = new \App\Models\BusinessByPanorama();
-        $result=[];
+        $result = [];
         foreach ($resultData as $key => $row) {
 
 
@@ -291,8 +748,8 @@ class BusinessByRoutesMap extends Model
 
 
             }
-            $setPush["routes_drawing_data"]=$routes_drawing_data ;
-            $setPush["adventure_type_data"] =$adventure_type_data;
+            $setPush["routes_drawing_data"] = $routes_drawing_data;
+            $setPush["adventure_type_data"] = $adventure_type_data;
 
             $result[] = $setPush;
 
@@ -303,6 +760,7 @@ class BusinessByRoutesMap extends Model
         return $result;
 
     }
+
     public function getRoutesListSelect2($params)
     {
         $business_id = $params["filters"]['business_id'];
@@ -336,7 +794,7 @@ class BusinessByRoutesMap extends Model
         $modelRMBRD = new RoutesMapByRoutesDrawing;
         $modelRMBAT = new RouteMapByAdventureTypes();
         $modelBBP = new \App\Models\BusinessByPanorama();
-        $result=[];
+        $result = [];
         foreach ($resultData as $key => $row) {
 
 
@@ -369,8 +827,8 @@ class BusinessByRoutesMap extends Model
 
 
             }
-            $setPush["routes_drawing_data"]=$routes_drawing_data ;
-            $setPush["adventure_type_data"] =$adventure_type_data;
+            $setPush["routes_drawing_data"] = $routes_drawing_data;
+            $setPush["adventure_type_data"] = $adventure_type_data;
 
             $result[] = $setPush;
 
