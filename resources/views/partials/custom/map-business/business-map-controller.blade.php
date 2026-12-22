@@ -803,7 +803,7 @@
             fitPadding: [70, 70],
             zoom: 13,
             // Ajuste automático
-            fitOnRender: true,
+            fitOnRender: false,
             openDetailsOnClick: true,
             fallbackImage: '',
             markerSize: 56,
@@ -827,15 +827,26 @@
 
     function initMap(data = []) {
 
+        if (!mapController) {
+
+            return false;
+
+        }
+
         if (!businessMapInitialized) {
+
             mapController.init(data);
+
             businessMapInitialized = true;
 
         } else {
-            mapController.setBusinesses([]);
+
             mapController.setBusinesses(data);
 
         }
+
+        return true;
+
     }
 
     /**

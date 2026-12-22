@@ -1,0 +1,1790 @@
+<style>
+    /* ==========================================
+   YAPITA - LAYOUT GLOBAL
+========================================== */
+
+
+    /* ==========================================
+       1. VARIABLES GLOBALES
+    ========================================== */
+
+    :root {
+
+        /* IDENTIDAD VISUAL */
+
+        --yapita-color-primary: #4354E9;
+        --yapita-color-primary-dark: #2939C6;
+        --yapita-color-primary-soft: #EEF0FF;
+
+        --yapita-color-secondary: #FFD124;
+        --yapita-color-secondary-dark: #E8B600;
+
+        /* SUPERFICIES */
+
+        --yapita-color-white: #FFFFFF;
+        --yapita-color-background: #F5F6FA;
+        --yapita-color-text: #172554;
+        --yapita-color-muted: #687085;
+        --yapita-color-border: #E5E7EB;
+
+        /* ESTADOS */
+
+        --yapita-color-success: #198754;
+        --yapita-color-danger: #DC3545;
+        --yapita-color-warning: #FFC107;
+        --yapita-color-info: #0DCAF0;
+
+        /* MODALIDAD: COMPRA */
+
+        --yapita-color-shopping: #C21867;
+        --yapita-color-shopping-soft: #FCE0EB;
+        --yapita-color-shopping-border: #E95492;
+
+        /* MODALIDAD: QUÉ HACER */
+
+        --yapita-color-events: #A56800;
+        --yapita-color-events-soft: #FFF2D1;
+        --yapita-color-events-border: #E8AF36;
+
+        /* MODALIDAD: DÓNDE IR */
+
+        --yapita-color-routes: #234BCC;
+        --yapita-color-routes-soft: #E2EBFC;
+        --yapita-color-routes-border: #6489E9;
+
+        /* TIPOGRAFÍA */
+
+        --yapita-font-family:
+            'Poppins',
+            -apple-system,
+            BlinkMacSystemFont,
+            'Segoe UI',
+            sans-serif;
+
+        --yapita-font-xs: 11px;
+        --yapita-font-sm: 12px;
+        --yapita-font-md: 14px;
+        --yapita-font-lg: 16px;
+        --yapita-font-xl: 20px;
+
+        --yapita-font-weight-normal: 400;
+        --yapita-font-weight-medium: 500;
+        --yapita-font-weight-semibold: 600;
+        --yapita-font-weight-bold: 700;
+
+        /* ESPACIADOS */
+
+        --yapita-spacing-xs: 4px;
+        --yapita-spacing-sm: 8px;
+        --yapita-spacing-md: 12px;
+        --yapita-spacing-lg: 16px;
+        --yapita-spacing-xl: 24px;
+        --yapita-spacing-xxl: 32px;
+
+        /* BORDES REDONDEADOS */
+
+        --yapita-radius-xs: 4px;
+        --yapita-radius-sm: 8px;
+        --yapita-radius-md: 12px;
+        --yapita-radius-lg: 18px;
+        --yapita-radius-xl: 24px;
+        --yapita-radius-pill: 999px;
+
+        /* SOMBRAS */
+
+        --yapita-shadow-sm:
+            0 2px 8px rgba(23, 37, 84, .08);
+
+        --yapita-shadow-md:
+            0 4px 12px rgba(23, 37, 84, .12);
+
+        --yapita-shadow-floating:
+            0 4px 16px rgba(23, 37, 84, .16);
+
+        --yapita-shadow-dropdown:
+            0 8px 28px rgba(23, 37, 84, .18);
+
+        /* ZONAS SEGURAS DEL DISPOSITIVO */
+
+        --yapita-safe-top:
+            env(safe-area-inset-top, 0px);
+
+        --yapita-safe-right:
+            env(safe-area-inset-right, 0px);
+
+        --yapita-safe-bottom:
+            env(safe-area-inset-bottom, 0px);
+
+        --yapita-safe-left:
+            env(safe-area-inset-left, 0px);
+
+        /* DIMENSIONES */
+
+        --yapita-screen-height: 100vh;
+
+        --yapita-header-offset: 16px;
+
+        --yapita-logo-size: 72px;
+
+        --yapita-control-height: 44px;
+
+        /* CAPAS DE LA INTERFAZ */
+
+        --yapita-z-content: 0;
+        --yapita-z-floating: 100;
+        --yapita-z-navigation: 150;
+        --yapita-z-header: 200;
+        --yapita-z-dropdown: 250;
+        --yapita-z-aside: 300;
+        --yapita-z-overlay: 400;
+        --yapita-z-modal: 500;
+        --yapita-z-toast: 600;
+
+        /* ANIMACIONES */
+
+        --yapita-transition-fast: 120ms ease;
+        --yapita-transition: 180ms ease;
+        --yapita-transition-slow: 300ms ease;
+
+    }
+
+
+    /* ==========================================
+       2. ALTURA DINÁMICA DEL NAVEGADOR
+    ========================================== */
+
+    @supports (height: 100dvh) {
+
+        :root {
+            --yapita-screen-height: 100dvh;
+        }
+
+    }
+
+
+    /* ==========================================
+       3. RESET GENERAL
+    ========================================== */
+
+    html {
+
+        margin: 0;
+        padding: 0;
+
+        width: 100%;
+        min-height: 100%;
+
+    }
+
+    body.yapita-layout {
+
+        margin: 0;
+        padding: 0;
+
+        width: 100%;
+
+        min-height: var(--yapita-screen-height);
+
+        background-color: var(--yapita-color-background);
+
+        color: var(--yapita-color-text);
+
+        font-family: var(--yapita-font-family);
+
+        font-size: var(--yapita-font-md);
+
+        font-weight: var(--yapita-font-weight-normal);
+
+        line-height: 1.5;
+
+        -webkit-tap-highlight-color: transparent;
+
+        -webkit-text-size-adjust: 100%;
+
+    }
+
+    .yapita-layout *,
+    .yapita-layout *::before,
+    .yapita-layout *::after {
+
+        box-sizing: border-box;
+
+    }
+
+    .yapita-layout button,
+    .yapita-layout input,
+    .yapita-layout textarea,
+    .yapita-layout select {
+
+        font-family: inherit;
+
+    }
+
+    .yapita-layout button {
+
+        cursor: pointer;
+
+    }
+
+    .yapita-layout button:disabled {
+
+        cursor: not-allowed;
+
+    }
+
+    .yapita-layout [hidden] {
+
+        display: none !important;
+
+    }
+
+
+    /* ==========================================
+       4. CONTENEDOR DE APLICACIÓN
+    ========================================== */
+
+    .yapita-layout__app {
+
+        position: relative;
+
+        display: flex;
+
+        flex-direction: column;
+
+        width: 100%;
+
+        min-height: var(--yapita-screen-height);
+
+        isolation: isolate;
+
+    }
+
+
+    /* ==========================================
+       5. CONTENIDO PRINCIPAL
+    ========================================== */
+
+    .yapita-layout__main {
+
+        position: relative;
+
+        display: flex;
+
+        flex-direction: column;
+
+        flex: 1 1 auto;
+
+        width: 100%;
+
+        min-width: 0;
+        min-height: 0;
+
+        z-index: var(--yapita-z-content);
+
+        isolation: isolate;
+
+    }
+
+
+    /* ==========================================
+       6. MODO MAPA
+    ========================================== */
+
+    body.yapita-layout--map {
+
+        width: 100%;
+
+        height: var(--yapita-screen-height);
+
+        min-height: 0;
+
+        overflow: hidden;
+
+        overscroll-behavior: none;
+
+    }
+
+    html:has(body.yapita-layout--map) {
+
+        overflow: hidden;
+
+        overscroll-behavior: none;
+
+    }
+
+    .yapita-layout--map .yapita-layout__app {
+
+        width: 100%;
+
+        height: 100%;
+
+        min-height: 0;
+
+        overflow: hidden;
+
+    }
+
+    .yapita-layout--map .yapita-layout__main {
+
+        flex: 1 1 0;
+
+        width: 100%;
+
+        min-height: 0;
+
+        overflow: hidden;
+
+    }
+
+
+    /* ==========================================
+       7. MODO PÁGINA CON SCROLL
+    ========================================== */
+
+    body.yapita-layout--page {
+
+        height: auto;
+
+        min-height: var(--yapita-screen-height);
+
+        overflow-x: hidden;
+        overflow-y: auto;
+
+    }
+
+    .yapita-layout--page .yapita-layout__app {
+
+        min-height: var(--yapita-screen-height);
+
+    }
+
+    .yapita-layout--page .yapita-layout__main {
+
+        padding-top: calc(
+            var(--yapita-safe-top)
+            + var(--yapita-logo-size)
+            + (var(--yapita-header-offset) * 2)
+        );
+
+        padding-bottom: var(--yapita-safe-bottom);
+
+    }
+
+
+    /* ==========================================
+       8. HEADER FLOTANTE
+    ========================================== */
+
+    .yapita-header {
+
+        position: absolute;
+
+        top: calc(
+            var(--yapita-safe-top)
+            + var(--yapita-header-offset)
+        );
+
+        left: calc(
+            var(--yapita-safe-left)
+            + var(--yapita-header-offset)
+        );
+
+        right: calc(
+            var(--yapita-safe-right)
+            + var(--yapita-header-offset)
+        );
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: space-between;
+
+        gap: var(--yapita-spacing-md);
+
+        background: transparent;
+
+        z-index: var(--yapita-z-header);
+
+        pointer-events: none;
+
+    }
+
+
+    /* ==========================================
+       9. LOGOTIPO
+    ========================================== */
+
+    .yapita-header__brand {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        width: var(--yapita-logo-size);
+
+        height: var(--yapita-logo-size);
+
+        flex-shrink: 0;
+
+        padding: 5px;
+
+        background-color: var(--yapita-color-white);
+
+        border: 1px solid rgba(255, 255, 255, .85);
+
+        border-radius: var(--yapita-radius-lg);
+
+        box-shadow: var(--yapita-shadow-floating);
+
+        text-decoration: none;
+
+        pointer-events: auto;
+
+        transition:
+            transform var(--yapita-transition),
+            box-shadow var(--yapita-transition);
+
+    }
+
+    .yapita-header__brand:active {
+
+        transform: scale(.96);
+
+    }
+
+    .yapita-header__logo {
+
+        display: block;
+
+        width: 100%;
+        height: 100%;
+
+        max-width: 100%;
+        max-height: 100%;
+
+        object-fit: contain;
+
+        user-select: none;
+
+        -webkit-user-drag: none;
+
+    }
+
+
+    /* ==========================================
+       10. ACCIONES DEL HEADER
+    ========================================== */
+
+    .yapita-header__actions {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: flex-end;
+
+        flex-wrap: nowrap;
+
+        gap: var(--yapita-spacing-sm);
+
+        min-width: 0;
+
+        pointer-events: none;
+
+    }
+
+    .yapita-header__actions > * {
+
+        pointer-events: auto;
+
+    }
+
+
+    /* ==========================================
+       11. SELECTOR DE IDIOMA
+    ========================================== */
+
+    .yapita-language {
+
+        position: relative;
+
+        display: block;
+
+        flex-shrink: 0;
+
+        margin: 0;
+
+    }
+
+
+    /* ==========================================
+       12. BOTÓN SELECTOR DE IDIOMA
+    ========================================== */
+
+    .yapita-language__trigger {
+
+        position: relative;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 8px;
+
+        min-height: var(--yapita-control-height);
+
+        padding: 8px 14px;
+
+        background-color: var(--yapita-color-white);
+
+        color: var(--yapita-color-primary);
+
+        border: 1px solid rgba(255, 255, 255, .85);
+
+        border-radius: var(--yapita-radius-pill);
+
+        box-shadow: var(--yapita-shadow-floating);
+
+        cursor: pointer;
+
+        list-style: none;
+
+        white-space: nowrap;
+
+        user-select: none;
+
+        transition:
+            background-color var(--yapita-transition),
+            box-shadow var(--yapita-transition),
+            transform var(--yapita-transition);
+
+    }
+
+    .yapita-language__trigger::-webkit-details-marker {
+
+        display: none;
+
+    }
+
+    .yapita-language__trigger::marker {
+
+        content: '';
+
+    }
+
+    .yapita-language__trigger:active {
+
+        transform: scale(.97);
+
+    }
+
+    .yapita-language[open] .yapita-language__trigger {
+
+        background-color: var(--yapita-color-primary-soft);
+
+        border-color: rgba(67, 84, 233, .15);
+
+    }
+
+
+    /* ==========================================
+       13. BANDERA DEL IDIOMA
+    ========================================== */
+
+    .yapita-language__flag {
+
+        display: block;
+
+        width: 25px;
+        height: 25px;
+
+        flex-shrink: 0;
+
+        border-radius: 50%;
+
+        object-fit: cover;
+
+        background-color: var(--yapita-color-background);
+
+        user-select: none;
+
+        -webkit-user-drag: none;
+
+    }
+
+
+    /* ==========================================
+       14. CÓDIGO DEL IDIOMA
+    ========================================== */
+
+    .yapita-language__code {
+
+        display: inline-block;
+
+        color: var(--yapita-color-primary);
+
+        font-size: var(--yapita-font-md);
+
+        font-weight: var(--yapita-font-weight-semibold);
+
+        line-height: 1;
+
+    }
+
+
+    /* ==========================================
+       15. FLECHA DEL SELECTOR
+    ========================================== */
+
+    .yapita-language__arrow {
+
+        display: block;
+
+        flex-shrink: 0;
+
+        width: 8px;
+        height: 8px;
+
+        margin-left: 2px;
+
+        border-right:
+            2px solid var(--yapita-color-primary);
+
+        border-bottom:
+            2px solid var(--yapita-color-primary);
+
+        transform:
+            translateY(-2px)
+            rotate(45deg);
+
+        transition:
+            transform var(--yapita-transition);
+
+    }
+
+    .yapita-language[open] .yapita-language__arrow {
+
+        transform:
+            translateY(2px)
+            rotate(225deg);
+
+    }
+
+
+    /* ==========================================
+       16. DROPDOWN DE IDIOMAS
+    ========================================== */
+
+    .yapita-language__dropdown {
+
+        position: absolute;
+
+        top: calc(100% + 10px);
+
+        right: 0;
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 3px;
+
+        width: 220px;
+
+        max-width: calc(
+            100vw
+            - var(--yapita-safe-left)
+            - var(--yapita-safe-right)
+            - 24px
+        );
+
+        padding: 6px;
+
+        background-color: var(--yapita-color-white);
+
+        border: 1px solid var(--yapita-color-border);
+
+        border-radius: var(--yapita-radius-lg);
+
+        box-shadow: var(--yapita-shadow-dropdown);
+
+        z-index: var(--yapita-z-dropdown);
+
+        transform-origin: top right;
+
+    }
+
+    .yapita-language:not([open])
+    .yapita-language__dropdown {
+
+        display: none;
+
+    }
+
+    .yapita-language[open]
+    .yapita-language__dropdown {
+
+        animation:
+            yapita-language-dropdown-in
+            var(--yapita-transition);
+
+    }
+
+
+    /* ==========================================
+       17. OPCIONES DE IDIOMA
+    ========================================== */
+
+    .yapita-language__option {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        width: 100%;
+
+        min-height: 46px;
+
+        padding: 8px 10px;
+
+        background-color: transparent;
+
+        color: var(--yapita-color-text);
+
+        border: 1px solid transparent;
+
+        border-radius: var(--yapita-radius-md);
+
+        text-decoration: none;
+
+        transition:
+            background-color var(--yapita-transition),
+            color var(--yapita-transition),
+            border-color var(--yapita-transition);
+
+    }
+
+    .yapita-language__option:visited {
+
+        color: var(--yapita-color-text);
+
+    }
+
+    .yapita-language__option:active {
+
+        background-color: var(--yapita-color-primary-soft);
+
+    }
+
+
+    /* ==========================================
+       18. IDIOMA ACTIVO
+    ========================================== */
+
+    .yapita-language__option.is-active {
+
+        background-color: var(--yapita-color-primary-soft);
+
+        color: var(--yapita-color-primary);
+
+        border-color: rgba(67, 84, 233, .10);
+
+        font-weight: var(--yapita-font-weight-semibold);
+
+    }
+
+    .yapita-language__option.is-active:visited {
+
+        color: var(--yapita-color-primary);
+
+    }
+
+
+    /* ==========================================
+       19. NOMBRE DEL IDIOMA
+    ========================================== */
+
+    .yapita-language__name {
+
+        flex: 1;
+
+        min-width: 0;
+
+        overflow: hidden;
+
+        text-overflow: ellipsis;
+
+        white-space: nowrap;
+
+        font-size: var(--yapita-font-md);
+
+        line-height: 1.4;
+
+    }
+
+
+    /* ==========================================
+       20. CÓDIGO SECUNDARIO
+    ========================================== */
+
+    .yapita-language__option-code {
+
+        flex-shrink: 0;
+
+        font-size: var(--yapita-font-xs);
+
+        font-weight: var(--yapita-font-weight-medium);
+
+        color: var(--yapita-color-muted);
+
+    }
+
+    .yapita-language__option.is-active
+    .yapita-language__option-code {
+
+        color: var(--yapita-color-primary);
+
+    }
+
+
+    /* ==========================================
+       21. INDICADOR DE SELECCIÓN
+    ========================================== */
+
+    .yapita-language__check {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        flex-shrink: 0;
+
+        width: 18px;
+        height: 18px;
+
+        background-color: var(--yapita-color-primary);
+
+        color: var(--yapita-color-white);
+
+        border-radius: 50%;
+
+        font-size: 11px;
+
+        font-weight: var(--yapita-font-weight-bold);
+
+        line-height: 1;
+
+    }
+
+
+    /* ==========================================
+       22. ESTADOS HOVER
+       Solo dispositivos con mouse
+    ========================================== */
+
+    @media (hover: hover) and (pointer: fine) {
+
+        .yapita-header__brand:hover {
+
+            transform: translateY(-2px);
+
+            box-shadow: var(--yapita-shadow-dropdown);
+
+        }
+
+        .yapita-language__trigger:hover {
+
+            background-color: var(--yapita-color-primary-soft);
+
+        }
+
+        .yapita-language__option:hover {
+
+            background-color: var(--yapita-color-primary-soft);
+
+            color: var(--yapita-color-primary);
+
+        }
+
+    }
+
+
+    /* ==========================================
+       23. ACCESIBILIDAD
+    ========================================== */
+
+    .yapita-header__brand:focus-visible,
+
+    .yapita-language__trigger:focus-visible,
+
+    .yapita-language__option:focus-visible {
+
+        outline: 3px solid var(--yapita-color-primary);
+
+        outline-offset: 3px;
+
+    }
+
+
+    /* ==========================================
+       24. ANIMACIONES
+    ========================================== */
+
+    @keyframes yapita-language-dropdown-in {
+
+        from {
+
+            opacity: 0;
+
+            transform:
+                translateY(-6px)
+                scale(.97);
+
+        }
+
+        to {
+
+            opacity: 1;
+
+            transform:
+                translateY(0)
+                scale(1);
+
+        }
+
+    }
+
+
+    /* ==========================================
+       25. RESPONSIVE - MÓVIL
+    ========================================== */
+
+    @media (max-width: 575.98px) {
+
+        :root {
+
+            --yapita-header-offset: 12px;
+
+            --yapita-logo-size: 60px;
+
+            --yapita-control-height: 44px;
+
+        }
+
+        .yapita-header {
+
+            gap: var(--yapita-spacing-sm);
+
+        }
+
+        .yapita-header__brand {
+
+            padding: 4px;
+
+            border-radius: 16px;
+
+        }
+
+        .yapita-header__actions {
+
+            gap: 6px;
+
+        }
+
+        .yapita-language__trigger {
+
+            gap: 6px;
+
+            padding: 8px 11px;
+
+        }
+
+        .yapita-language__flag {
+
+            width: 23px;
+            height: 23px;
+
+        }
+
+        .yapita-language__code {
+
+            font-size: 13px;
+
+        }
+
+        .yapita-language__dropdown {
+
+            width: 205px;
+
+        }
+
+    }
+
+
+    /* ==========================================
+       26. RESPONSIVE - MÓVILES PEQUEÑOS
+    ========================================== */
+
+    @media (max-width: 359.98px) {
+
+        :root {
+
+            --yapita-header-offset: 8px;
+
+            --yapita-logo-size: 54px;
+
+        }
+
+        .yapita-language__trigger {
+
+            padding: 6px 10px;
+
+        }
+
+        .yapita-language__flag {
+
+            width: 22px;
+            height: 22px;
+
+        }
+
+        .yapita-language__dropdown {
+
+            width: 190px;
+
+        }
+
+    }
+
+
+    /* ==========================================
+       27. RESPONSIVE - TABLET
+    ========================================== */
+
+    @media (min-width: 768px) {
+
+        :root {
+
+            --yapita-header-offset: 18px;
+
+            --yapita-logo-size: 76px;
+
+            --yapita-control-height: 46px;
+
+        }
+
+    }
+
+
+    /* ==========================================
+       28. RESPONSIVE - ESCRITORIO
+    ========================================== */
+
+    @media (min-width: 1200px) {
+
+        :root {
+
+            --yapita-header-offset: 20px;
+
+            --yapita-logo-size: 82px;
+
+            --yapita-control-height: 46px;
+
+        }
+
+        .yapita-language__trigger {
+
+            padding: 10px 16px;
+
+        }
+
+        .yapita-language__dropdown {
+
+            width: 230px;
+
+        }
+
+    }
+
+
+    /* ==========================================
+       29. RESPONSIVE - ORIENTACIÓN HORIZONTAL
+    ========================================== */
+
+    @media (orientation: landscape)
+    and (max-height: 500px) {
+
+        :root {
+
+            --yapita-header-offset: 8px;
+
+            --yapita-logo-size: 54px;
+
+        }
+
+        .yapita-language__dropdown {
+
+            max-height: 180px;
+
+            overflow-y: auto;
+
+            overscroll-behavior: contain;
+
+        }
+
+    }
+
+
+    /* ==========================================
+       30. ACCESIBILIDAD - MOVIMIENTO REDUCIDO
+    ========================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .yapita-header *,
+        .yapita-header *::before,
+        .yapita-header *::after {
+
+            animation: none !important;
+
+            transition: none !important;
+
+        }
+
+    }
+</style>
+
+{{-- ======================================
+     FUENTES - GOOGLE FONTS
+======================================= --}}
+
+<link rel="preconnect"
+      href="https://fonts.googleapis.com">
+
+<link rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin>
+
+<link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+{{-- ======================================
+     BOOTSTRAP 5 - CDN
+======================================= --}}
+
+<link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet">
+
+{{-- ======================================
+     BOOTSTRAP ICONS - CDN
+======================================= --}}
+
+<link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet">
+
+@yield('data-css-global')
+
+{{-- ======================================
+     CSS ESPECÍFICO
+======================================= --}}
+
+@yield('data-css')
+
+@stack('styles')
+
+<style id="accounts">
+    /* ==========================================
+       YAPITA ACCOUNT
+    ========================================== */
+
+    .yapita-account {
+
+        position: relative;
+
+        display: flex;
+
+        flex-shrink: 0;
+
+        pointer-events: auto;
+
+    }
+
+
+    /* ==========================================
+       BOTÓN PRINCIPAL
+    ========================================== */
+
+    .yapita-account__trigger {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 8px;
+
+        min-height: var(--yapita-control-height);
+
+        padding: 7px 13px;
+
+        background: var(--yapita-color-white);
+
+        color: var(--yapita-color-primary);
+
+        border: 1px solid rgba(255, 255, 255, .85);
+
+        border-radius: var(--yapita-radius-pill);
+
+        box-shadow: var(--yapita-shadow-floating);
+
+        text-decoration: none;
+
+        white-space: nowrap;
+
+        cursor: pointer;
+
+        transition:
+            background-color var(--yapita-transition),
+            transform var(--yapita-transition);
+
+    }
+
+    .yapita-account__trigger:hover,
+
+    .yapita-account__trigger.show {
+
+        background-color: var(--yapita-color-primary-soft);
+
+        color: var(--yapita-color-primary);
+
+    }
+
+    .yapita-account__trigger:active {
+
+        transform: scale(.97);
+
+    }
+
+    .yapita-account__trigger-icon {
+
+        font-size: 23px;
+
+        line-height: 1;
+
+    }
+
+    .yapita-account__trigger-text {
+
+        font-size: 13px;
+
+        font-weight: var(--yapita-font-weight-semibold);
+
+        line-height: 1.2;
+
+    }
+
+    .yapita-account__trigger-arrow {
+
+        font-size: 11px;
+
+        transition: transform var(--yapita-transition);
+
+    }
+
+    .yapita-account__trigger.show
+    .yapita-account__trigger-arrow {
+
+        transform: rotate(180deg);
+
+    }
+
+
+    /* ==========================================
+       AVATAR
+    ========================================== */
+
+    .yapita-account__avatar {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        flex-shrink: 0;
+
+        width: 28px;
+
+        height: 28px;
+
+        overflow: hidden;
+
+        background-color: var(--yapita-color-primary-soft);
+
+        color: var(--yapita-color-primary);
+
+        border-radius: 50%;
+
+        font-size: 18px;
+
+    }
+
+    .yapita-account__avatar--large {
+
+        width: 48px;
+
+        height: 48px;
+
+        font-size: 27px;
+
+    }
+
+    .yapita-account__avatar-image {
+
+        display: block;
+
+        width: 100%;
+
+        height: 100%;
+
+        object-fit: cover;
+
+    }
+
+
+    /* ==========================================
+       DROPDOWN
+    ========================================== */
+
+    .yapita-account__menu {
+
+        width: 286px;
+
+        max-width: calc(
+            100vw
+            - var(--yapita-safe-left)
+            - var(--yapita-safe-right)
+            - 24px
+        );
+
+        max-height: calc(
+            var(--yapita-screen-height)
+            - var(--yapita-safe-top)
+            - var(--yapita-safe-bottom)
+            - 110px
+        );
+
+        margin-top: 8px;
+
+        padding: 8px;
+
+        overflow-y: auto;
+
+        overscroll-behavior: contain;
+
+        background-color: var(--yapita-color-white);
+
+        border: 1px solid var(--yapita-color-border);
+
+        border-radius: var(--yapita-radius-lg);
+
+        box-shadow: var(--yapita-shadow-dropdown);
+
+        z-index: var(--yapita-z-dropdown);
+
+    }
+
+
+    /* ==========================================
+       IDENTIDAD DEL USUARIO
+    ========================================== */
+
+    .yapita-account__identity {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 12px;
+
+        padding: 10px 8px 14px;
+
+    }
+
+    .yapita-account__identity-content {
+
+        display: flex;
+
+        flex: 1;
+
+        flex-direction: column;
+
+        min-width: 0;
+
+    }
+
+    .yapita-account__name {
+
+        overflow: hidden;
+
+        text-overflow: ellipsis;
+
+        white-space: nowrap;
+
+        font-size: 14px;
+
+        font-weight: 600;
+
+        color: var(--yapita-color-text);
+
+    }
+
+    .yapita-account__description {
+
+        font-size: 11px;
+
+        color: var(--yapita-color-muted);
+
+    }
+
+
+    /* ==========================================
+       TARJETA DE YAPITAS
+    ========================================== */
+
+    .yapita-account__wallet {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        width: 100%;
+
+        margin: 0 0 8px;
+
+        padding: 12px;
+
+        background-color: #FFF3C4;
+
+        color: #805600;
+
+        border: 1px solid rgba(232, 182, 0, .22);
+
+        border-radius: var(--yapita-radius-md);
+
+        text-decoration: none;
+
+        text-align: left;
+
+        cursor: pointer;
+
+        transition:
+            background-color var(--yapita-transition);
+
+    }
+
+    .yapita-account__wallet:hover {
+
+        background-color: #FFEAA0;
+
+        color: #805600;
+
+    }
+
+    .yapita-account__wallet-icon {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        flex-shrink: 0;
+
+        width: 42px;
+
+        height: 42px;
+
+        background-color: var(--yapita-color-secondary);
+
+        color: #805600;
+
+        border-radius: 50%;
+
+        font-size: 24px;
+
+    }
+
+    .yapita-account__wallet-content {
+
+        display: flex;
+
+        flex: 1;
+
+        flex-direction: column;
+
+        min-width: 0;
+
+    }
+
+    .yapita-account__wallet-label {
+
+        font-size: 11px;
+
+        font-weight: 500;
+
+    }
+
+    .yapita-account__wallet-balance {
+
+        overflow-wrap: anywhere;
+
+        font-size: 20px;
+
+        font-weight: 700;
+
+        line-height: 1.3;
+
+    }
+
+
+    /* ==========================================
+       OPCIONES
+    ========================================== */
+
+    .yapita-account__options {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 2px;
+
+    }
+
+    .yapita-account__option {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 12px;
+
+        width: 100%;
+
+        min-height: 43px;
+
+        padding: 9px 10px;
+
+        background-color: transparent;
+
+        color: var(--yapita-color-text);
+
+        border: 0;
+
+        border-radius: var(--yapita-radius-sm);
+
+        white-space: normal;
+
+        text-decoration: none;
+
+        transition:
+            background-color var(--yapita-transition),
+            color var(--yapita-transition);
+
+    }
+
+    .yapita-account__option:hover,
+
+    .yapita-account__option:focus,
+
+    .yapita-account__option:active {
+
+        background-color: var(--yapita-color-primary-soft);
+
+        color: var(--yapita-color-primary);
+
+    }
+
+    .yapita-account__option-icon {
+
+        flex-shrink: 0;
+
+        width: 21px;
+
+        color: var(--yapita-color-primary);
+
+        font-size: 18px;
+
+        text-align: center;
+
+    }
+
+    .yapita-account__option-label {
+
+        flex: 1;
+
+        font-size: 13px;
+
+        font-weight: 500;
+
+    }
+
+
+    /* ==========================================
+       SEPARADOR
+    ========================================== */
+
+    .yapita-account__divider {
+
+        height: 1px;
+
+        margin: 8px 4px;
+
+        background-color: var(--yapita-color-border);
+
+    }
+
+
+    /* ==========================================
+       CERRAR SESIÓN
+    ========================================== */
+
+    .yapita-account__logout-form {
+
+        margin: 0;
+
+    }
+
+    .yapita-account__option--danger,
+
+    .yapita-account__option--danger
+    .yapita-account__option-icon {
+
+        color: var(--yapita-color-danger);
+
+    }
+
+    .yapita-account__option--danger:hover,
+
+    .yapita-account__option--danger:focus,
+
+    .yapita-account__option--danger:active {
+
+        background-color: #FFF0F1;
+
+        color: var(--yapita-color-danger);
+
+    }
+
+
+    /* ==========================================
+       ACCESIBILIDAD
+    ========================================== */
+
+    .yapita-account__trigger:focus-visible,
+
+    .yapita-account__wallet:focus-visible,
+
+    .yapita-account__option:focus-visible {
+
+        outline: 2px solid var(--yapita-color-primary);
+
+        outline-offset: 2px;
+
+    }
+
+
+    /* ==========================================
+       RESPONSIVE - MÓVIL
+    ========================================== */
+
+    @media (max-width: 575.98px) {
+
+        .yapita-account__trigger {
+
+            gap: 6px;
+
+            padding: 6px 10px;
+
+        }
+
+        .yapita-account__trigger-icon {
+
+            font-size: 21px;
+
+        }
+
+        .yapita-account__trigger-text {
+
+            font-size: 12px;
+
+        }
+
+        .yapita-account__trigger--authenticated
+        .yapita-account__trigger-text {
+
+            display: none;
+
+        }
+
+        .yapita-account__menu {
+
+            width: 270px;
+
+        }
+
+    }
+
+
+    /* ==========================================
+       RESPONSIVE - MÓVILES PEQUEÑOS
+    ========================================== */
+
+    @media (max-width: 359.98px) {
+
+        .yapita-account__trigger--guest
+        .yapita-account__trigger-text {
+
+            font-size: 11px;
+
+        }
+
+        .yapita-account__trigger {
+
+            padding: 6px 8px;
+
+        }
+
+    }
+
+
+    /* ==========================================
+       MOVIMIENTO REDUCIDO
+    ========================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .yapita-account * {
+
+            transition: none !important;
+
+        }
+
+    }
+</style>

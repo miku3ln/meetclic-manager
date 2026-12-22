@@ -1039,8 +1039,8 @@
 
     <style>
         @if($nameRoute=="rondin-management")
-         .mc-toast-stack{
-            display:none !important;
+         .mc-toast-stack {
+            display: none !important;
         }
 
         @endif
@@ -1075,7 +1075,7 @@
             .show-reg-form--login {
                 top: 63px;
                 margin-left: 121px;
-                margin-right: <?php echo $cssLabelSing ?>   !important;
+                margin-right: <?php echo $cssLabelSing ?>    !important;
             }
 
             .nav-button-wrap--menu-mobiles {
@@ -1087,7 +1087,7 @@
 
             .manager-language {
 
-                right: <?php echo $cssLabelTranslator ?>  !important;
+                right: <?php echo $cssLabelTranslator ?>   !important;
             }
 
             .main-menu {

@@ -392,7 +392,6 @@
             /* ======================================
                DOCUMENT - KEEP NATIVE BEHAVIOR
             ====================================== */
-
             html,
             body {
                 overscroll-behavior-y: auto;
@@ -401,7 +400,6 @@
             /* ======================================
                MAP CONTAINER
             ====================================== */
-
             .manager-map {
                 overflow: hidden;
                 overscroll-behavior: contain;
@@ -415,7 +413,6 @@
             /* ======================================
                LEAFLET MAP - HANDLE TOUCH GESTURES
             ====================================== */
-
             .manager-map .business-map-layout__map,
             .manager-map .business-map-layout__map.leaflet-container {
                 touch-action: none;
@@ -425,7 +422,6 @@
             /* ======================================
                INTERNAL PANELS
             ====================================== */
-
             .yapita-business-filter-aside__body,
             .business-map-aside__content {
                 overflow-y: auto;
@@ -519,10 +515,9 @@
 
             cursor: pointer;
 
-            transition:
-                background-color .2s ease,
-                border-color .2s ease,
-                color .2s ease;
+            transition: background-color .2s ease,
+            border-color .2s ease,
+            color .2s ease;
         }
 
         /* CATEGORY ICON */
@@ -641,10 +636,9 @@
 
             cursor: pointer;
 
-            transition:
-                background-color .2s ease,
-                border-color .2s ease,
-                color .2s ease;
+            transition: background-color .2s ease,
+            border-color .2s ease,
+            color .2s ease;
         }
 
         .yapita-business-filter-aside__subcategory-icon {
@@ -764,7 +758,6 @@
 
         .yapita-business-filter-aside__category-carousel
         .owl-nav button.disabled,
-
         .yapita-business-filter-aside__subcategory-carousel
         .owl-nav button.disabled {
             opacity: .3;
@@ -773,7 +766,6 @@
 
         .yapita-business-filter-aside__category-carousel
         .owl-nav.disabled,
-
         .yapita-business-filter-aside__subcategory-carousel
         .owl-nav.disabled {
             display: none;
@@ -787,6 +779,7 @@
         .yapita-business-filter-aside__subcategory-carousel .owl-dots {
             display: none;
         }
+
         /* =====================================================
    CATEGORY CAROUSEL - HORIZONTAL FALLBACK
 ===================================================== */
@@ -881,9 +874,10 @@
             display: none;
         }
 
-        .maskana-location-button{
-            display: none!important;
+        .maskana-location-button {
+            display: none !important;
         }
+
         /* =====================================================
    DEFAULT SUMMARY FILTER
 ===================================================== */
@@ -918,607 +912,23 @@
         }
     </style>
     @include('cityBook.web.shop-business.partials.style-manager-maps')
-    @include('partials.custom.map-business.assets.css.map-loading-business')
-    @include('partials.custom.map-business.assets.css.marker-manager')
+    @include('partials.custom.map-business.assets.css.map-loading-business')<!----MAP--->
+    @include('partials.custom.map-business.assets.css.marker-manager')<!----MAP--->
     @include('cityBook.web.shop-business.partials.filters.assets.css.style')
     @include('cityBook.web.shop-business.partials.filters.assets.css.yapita-business-filter-aside')
     @include('partials.custom.yapitas.modals.assets.css-intro-manager-yapita')
 @endsection
 @section('additional-scripts')
-    @include('cityBook.web.shop-business.partials.yapita.register.assets.util-social-network-authentication')
+    @include('cityBook.web.partials.shop-business.assets.util-social-network-authentication')
     @include('partials.custom.yapitas.modals.assets.js-intro-manager-yapita')
 
-    @php
-        $maskanaTranslations = [
-            'frontend.maskana.filter.title' => __('frontend.maskana.filter.title'),
-            'frontend.maskana.filter.subtitle' => __('frontend.maskana.filter.subtitle'),
-            'frontend.maskana.filter.businesses_found' => __('frontend.maskana.filter.businesses_found'),
-            'frontend.maskana.filter.view_map_question' => __('frontend.maskana.filter.view_map_question'),
-            'frontend.maskana.filter.view_map_description' => __('frontend.maskana.filter.view_map_description'),
-            'frontend.maskana.filter.category_subcategory' => __('frontend.maskana.filter.category_subcategory'),
-            'frontend.maskana.filter.search_business' => __('frontend.maskana.filter.search_business'),
-            'frontend.maskana.filter.clear' => __('frontend.maskana.filter.clear'),
-            'frontend.maskana.filter.businesses' => __('frontend.maskana.filter.businesses'),
-            'frontend.maskana.filter.toggle' => __('frontend.maskana.filter.toggle'),
-            'frontend.maskana.filter.apply' => __('frontend.maskana.filter.apply'),
-            'frontend.maskana.business.loading' => __('frontend.maskana.business.loading'),
-            'frontend.maskana.business.detail' => __('frontend.maskana.business.detail'),
-            'frontend.maskana.business.close_detail' => __('frontend.maskana.business.close_detail'),
-            'frontend.maskana.businesses.at_location' => __('frontend.maskana.businesses.at_location'),
-            'frontend.maskana.businesses.close_list' => __('frontend.maskana.businesses.close_list'),
+    @include('cityBook.web.partials.shop-business.assets.utils-manager-main')
 
-
-
-            'frontend.maskana.business.no_information' => __('frontend.maskana.business.no_information'),
-            'frontend.maskana.business.try_changing_filters' => __('frontend.maskana.business.try_changing_filters'),
-            'frontend.maskana.map.marker_unavailable' => __('frontend.maskana.map.marker_unavailable'),
-            'frontend.maskana.filter.business_found' => __('frontend.maskana.filter.business_found'),
-
-
-        ];
-    @endphp
-    <script>
-        var $categories = <?php echo json_encode($categories) ?>;
-
-        var $isLoggedIn = @json(auth()->check());
-        const $messageWhatsapp = [
-            '¡Hola! 👋',
-            '',
-            'Encontré a *{businessName}* a través de su tienda virtual en *Yapita*. 🛍️',
-            '',
-            'Me gustaría conocer más información sobre sus productos, servicios, precios y disponibilidad.',
-            '',
-            '¡Muchas gracias!'
-        ];
-    </script>
-    <script>
-        const YapitaMapConfig = {
-
-            // ==========================================
-            // CONFIGURACIÓN DEL MAPA
-            // ==========================================
-
-            map: {
-
-                zoom: 13,
-                maxZoom: 19,
-                focusZoom: 17,
-                singleBusinessZoom: 16,
-                fitMaxZoom: 16,
-                fitPadding: [70, 70],
-                fitOnRender: true
-
-            },
-
-            // ==========================================
-            // MARCADORES DE EMPRESAS
-            // ==========================================
-
-            businessMarker: {
-
-                size: 56,
-
-                fallbackIcon: '🏪',
-
-                fallbackImage: '',
-
-                // ======================================
-                // APARIENCIA
-                // ======================================
-
-                appearance: {
-
-                    background: '#ffffff',
-
-                    color: '#4354eb',
-
-                    borderColor: '#ffffff',
-
-                    borderWidth: 3,
-
-                    borderRadius: '50%',
-
-                    shadow: '0 3px 10px rgba(0,0,0,.25)',
-
-                    fallbackFontSize: 26,
-
-                    objectFit: 'cover'
-
-                },
-
-                // ======================================
-                // ZOOM DINÁMICO
-                // ======================================
-
-                zoom: {
-
-                    enabled: true,
-
-                    baseZoom: 17,
-
-                    minSize: 18,
-
-                    maxSize: 68,
-
-                    step: 7
-
-                },
-
-                // ======================================
-                // REBOTE
-                // ======================================
-
-                bounce: {
-
-                    enabled: true,
-
-                    condition: [
-                        'promotions',
-                        'games'
-                    ],
-
-                    duration: 1500,
-
-                    height: 8,
-
-                    timingFunction: 'ease-in-out',
-
-                    allowGrouped: false
-
-                },
-
-                // ======================================
-                // ONDAS DE PULSO
-                // ======================================
-
-                pulse: {
-
-                    enabled: true,
-
-                    condition: [
-                        'promotions',
-                        'games'
-                    ],
-
-                    color: '#8b24dc',
-
-                    duration: 2000,
-
-                    scale: 1.7,
-
-                    delay: 1000,
-
-                    waves: 2,
-
-                    borderWidth: 2,
-
-                    opacity: 0.65,
-
-                    timingFunction: 'ease-out',
-
-                    allowGrouped: false,
-
-                    // NUEVO:
-                    // Color según la actividad de la empresa.
-
-                    colors: {
-
-                        promotion: '#8b24dc',
-
-                        game: '#e6a000',
-
-                        event: '#168b56',
-
-                        advertisement: '#4354eb',
-
-                        route: '#f97316'
-
-                    },
-
-                    priority: [
-                        'game',
-                        'promotion',
-                        'event',
-                        'advertisement',
-                        'route'
-                    ]
-
-                },
-
-                // ======================================
-                // DISTINTIVOS
-                // ======================================
-
-                badge: {
-
-                    enabled: true,
-
-                    allowGrouped: false,
-
-                    priority: [
-
-                        'game',
-
-                        'promotion',
-
-                        'event',
-
-                        'advertisement',
-
-                        'route'
-
-                    ],
-
-                    color: '#4354eb',
-
-                    textColor: '#ffffff',
-
-                    size: 28,
-
-                    fontSize: 14,
-
-                    borderColor: '#ffffff',
-
-                    borderWidth: 3,
-
-                    top: -9,
-
-                    right: -9,
-
-                    // ----------------------------------
-                    // JUEGOS DE GAMIFICACIÓN
-                    // ----------------------------------
-
-                    game: {
-
-                        enabled: true,
-
-                        isIcon: true,
-
-                        icon: 'bi-controller',
-
-                        title: 'Juega y gana Yapitas',
-
-                        color: '#e6a000'
-
-                    },
-
-                    // ----------------------------------
-                    // PROMOCIONES
-                    // ----------------------------------
-
-                    promotion: {
-
-                        enabled: true,
-
-                        isIcon: true,
-
-                        icon: 'bi-percent',
-
-                        title: 'Promociones disponibles',
-
-                        color: '#8b24dc'
-
-                    },
-
-                    // ----------------------------------
-                    // EVENTOS
-                    // ----------------------------------
-
-                    event: {
-
-                        enabled: true,
-
-                        isIcon: true,
-
-                        icon: 'bi-calendar-event-fill',
-
-                        title: 'Eventos disponibles',
-
-                        color: '#168b56'
-
-                    },
-
-                    // ----------------------------------
-                    // PUBLICIDAD
-                    // ----------------------------------
-
-                    advertisement: {
-
-                        enabled: true,
-
-                        isIcon: true,
-
-                        icon: 'bi-megaphone-fill',
-
-                        title: 'Descubre sus novedades',
-
-                        color: '#4354eb'
-
-                    },
-
-                    // ----------------------------------
-                    // MASKANA - COMPATIBILIDAD
-                    // ----------------------------------
-
-                    route: {
-
-                        enabled: false,
-
-                        isIcon: false,
-
-                        icon: '🎃',
-
-                        title: 'Dulce o Truco',
-
-                        color: '#f97316'
-
-                    }
-
-                },
-
-                // ======================================
-                // CONTADOR DE EMPRESAS AGRUPADAS
-                // ======================================
-
-                counter: {
-
-                    enabled: true,
-
-                    background: '#4354eb',
-
-                    color: '#ffffff',
-
-                    borderColor: '#ffffff',
-
-                    borderWidth: 2,
-
-                    size: 24,
-
-                    fontSize: 12,
-
-                    bottom: -5,
-
-                    right: -5
-
-                }
-
-            },
-
-            // ==========================================
-            // CHASKI - UBICACIÓN DEL USUARIO
-            // ==========================================
-
-            userLocation: {
-
-                zoom: 17,
-
-                // Mantener por compatibilidad.
-                buttonId: 'maskana-location-button',
-
-                marker: {
-
-                    size: 64,
-
-                    // ----------------------------------
-                    // TIPO DE ICONO
-                    // ----------------------------------
-                    // image     = Imagen personalizada
-                    // bootstrap = Bootstrap Icons
-                    // emoji     = Emoji
-
-                    iconType: 'image',
-
-                    // Compatibilidad anterior.
-                    isIcon: false,
-
-                    icon: '🏃',
-
-                    // Ruta propuesta para Chaski.
-                    image: '/images/characters/chaski.png',
-
-                    fallbackIcon: '🏃',
-
-                    iconSize: 48,
-
-                    color: '#4354eb',
-
-                    zIndexOffset: 1000,
-
-                    // ----------------------------------
-                    // APARIENCIA DE CHASKI
-                    // ----------------------------------
-
-                    appearance: {
-
-                        background: '#4354eb',
-
-                        borderColor: '#ffcc00',
-
-                        borderWidth: 3,
-
-                        borderRadius: '50%',
-
-                        shadow: '0 3px 10px rgba(0,0,0,.25)',
-
-                        objectFit: 'contain'
-
-                    },
-
-                    // ----------------------------------
-                    // ETIQUETA
-                    // ----------------------------------
-
-                    label: {
-
-                        enabled: true,
-
-                        text: 'Estás aquí',
-
-                        background: '#4354eb',
-
-                        color: '#ffffff',
-
-                        fontSize: 11,
-
-                        fontWeight: 600,
-
-                        padding: '4px 12px',
-
-                        borderRadius: '20px',
-
-                        shadow: '0 2px 8px rgba(0,0,0,.15)'
-
-                    },
-
-                    // ----------------------------------
-                    // REBOTE DE CHASKI
-                    // ----------------------------------
-
-                    bounce: {
-
-                        enabled: true,
-
-                        duration: 1800,
-
-                        height: 5,
-
-                        timingFunction: 'ease-in-out'
-
-                    },
-
-                    // ----------------------------------
-                    // ONDAS DE CHASKI
-                    // ----------------------------------
-
-                    pulse: {
-
-                        enabled: true,
-
-                        color: '#ffcc00',
-
-                        duration: 2200,
-
-                        scale: 1.8,
-
-                        waves: 2,
-
-                        delay: 1100,
-
-                        borderWidth: 2,
-
-                        opacity: 0.65,
-
-                        timingFunction: 'ease-out'
-
-                    },
-
-                    // ----------------------------------
-                    // POPUP
-                    // ----------------------------------
-
-                    popup: {
-
-                        enabled: true,
-
-                        title: '¡Hola! Soy Chaski',
-
-                        description:
-                            'Explora tu comunidad, descubre promociones, participa en juegos y gana Yapitas.'
-
-                    }
-
-                },
-
-                // ======================================
-                // PRECISIÓN GPS
-                // ======================================
-
-                accuracy: {
-
-                    enabled: true,
-
-                    color: '#4354eb',
-
-                    weight: 1,
-
-                    opacity: 0.65,
-
-                    fillColor: '#4354eb',
-
-                    fillOpacity: 0.08
-
-                },
-
-                // ======================================
-                // TEXTOS
-                // ======================================
-
-                texts: {
-
-                    denied: 'Ubicación bloqueada',
-
-                    granted: 'Ver mi ubicación',
-
-                    pending: 'Permitir ubicación',
-
-                    unavailable: 'Ubicación no disponible'
-
-                }
-
-            }
-
-        };
-    </script>
-    <script>
-        window.MaskanaTranslations = {{ Illuminate\Support\Js::from($maskanaTranslations) }};
-    </script>
-    @include('cityBook.web.shop-business.partials.filters.assets.js.yapita-business-filter')
-
-    <script>
-        window.SocialNetworkConfig = {
-            google: {
-                enabled: true,
-                clientId: @json(config('services.google_modal_register.client_id')),
-                endpoint: @json(url('/auth/google/modal'))
-            },
-
-            facebook: {
-                enabled: false, // Activar cuando configuremos Meta
-                appId: null,
-                apiVersion: null,
-                endpoint: null
-            },
-            server: {
-                enabled: true, // Activar cuando configuremos Meta
-                endpoint: @json(url('/auth/server/modal'))
-            }
-        };
-    </script>
-
-    <script src="https://accounts.google.com/gsi/client"
-            async defer></script>
-
-    <script
-        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
-        crossorigin=""
-    ></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-
-    <script src="{{ URL::asset($resourcePathServer.'libs/blockui/blockui.min.js') }}"></script>
-
-    <script src="{{ URL::asset($resourcePathServer.'libs/toast/jquery.toast.min.js') }}"
-            type='text/javascript'></script>
-    <script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
-    @include('cityBook.web.shop-business.partials.util-whatsapp')
-
-    @include('partials.custom.map-business.map-manager')
-    @include('cityBook.web.shop-business.partials.yapita.register.assets.yapita-register-modal')
-
+    @include('partials.custom.map-business.map-manager')<!----MAP--->
+    @include('cityBook.web.partials.shop-business.assets.yapita-register-modal')
     @include('cityBook.web.shop-business.partials.business-response-data')
-    @include('partials.custom.map-business.maskana-map-location-controller')
-    @include('partials.custom.map-business.business-map-controller')
+    @include('partials.custom.map-business.maskana-map-location-controller')<!----MAP--->
+    @include('partials.custom.map-business.business-map-controller')<!----MAP--->
     @include('cityBook.web.shop-business.partials.assets.bottom-sheet-tabs-util')
     @include('cityBook.web.shop-business.partials.assets.prizes-util')
 
@@ -1532,27 +942,8 @@
 
     <div id="app-management" class="manager-map">
 
+        @include('cityBook.web.partials.shop-business.actions')
 
-        <input
-            type="hidden"
-            id="route-business-action"
-            value="{{ route('searchNearbyBusinessesShopManager') }}"
-        >
-        <input
-            type="hidden"
-            id="search-nearby-routes-manager-action"
-            value="{{ route('searchNearbyRoutesManager') }}"
-        >
-        <input
-            type="hidden"
-            id="update-location-business-maskana-action"
-            value="{{ route('updateLocationBusinessMaskana') }}"
-        >
-        <input
-            type="hidden"
-            id="route-detail-manager-action"
-            value="{{ route('getRouteManagerById') }}"
-        >
         <!-- ==========================================
              MAPA PRINCIPAL
         ========================================== -->
@@ -1599,8 +990,6 @@
                     ></i>
                 </button>
             </div>
-
-
 
 
             <!-- ======================================

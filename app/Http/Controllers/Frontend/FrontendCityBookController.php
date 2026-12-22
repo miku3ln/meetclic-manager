@@ -1324,6 +1324,36 @@ class FrontendCityBookController extends FrontendBaseController
         $paramsSend["categories"]=$data;
         return view($renderView, $paramsSend);
     }
+    public function shopBusinessV2($language="es")
+    {
+
+        $nameProcess = 'shopBusiness';
+        $renderView = self::LAYOUT_MAIN . '.web.shop-business-v2';
+        $languageManager = $this->modelInitLanguage->managerLanguagePage($language);
+        $language = $languageManager['language'];
+        $paramsRequest = [];
+        $paramsRequest['language'] = $language;
+        $modelPage = $this->modelInit;
+        $paramsSend = $modelPage->getParamsPage([
+            'page' => $nameProcess,
+            'paramsRequest' => $paramsRequest
+
+        ]);
+
+
+        $params = [
+            'filters' => [
+                'search_value' => [
+                    'term' => ''
+                ],
+                'category_id' =>  'all'
+            ]
+        ];
+
+        $data = $this->serviceUser->getCategoriesBusiness($params);
+        $paramsSend["categories"]=$data;
+        return view($renderView, $paramsSend);
+    }
     public function reportViewManager($language = 'es')
     {
         $nameProcess = 'reportViewManager';
