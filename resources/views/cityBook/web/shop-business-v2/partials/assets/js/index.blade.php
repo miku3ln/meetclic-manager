@@ -3182,7 +3182,7 @@
             // ======================================
 
             YapitaRoutesDiscovery.init();
-
+            YapitaRouteDetailManager.init();
             this.registerProvider('routes', {
 
                 pagination: true,
@@ -4892,12 +4892,51 @@
 
                     });
 
+                    // ======================================
+// EVENTO CLICK DEL MARKER
+// ======================================
+
                     marker.on('click', function () {
+
+                        if (!self.isCurrent()) {
+
+                            return;
+
+                        }
+
+                        // ==================================
+                        // RUTA YA SELECCIONADA
+                        // ==================================
+
+                        if (
+
+                            config.mode === 'routes' &&
+
+                            self.selectedId === id
+
+                        ) {
+
+                            YapitaRouteDetailManager.open({
+
+                                id: id,
+
+                                row: self.rows.get(id),
+
+                                context: self.context
+
+                            });
+
+                            return;
+
+                        }
+
+                        // ==================================
+                        // PRIMER CLICK: CENTRAR MAPA
+                        // ==================================
 
                         self.select(id);
 
                     });
-
                     // ==========================
                     // AGREGAR SIN BORRAR LOS ANTERIORES
                     // ==========================
@@ -5339,7 +5378,11 @@
                         return;
 
                     }
+                    if (config.mode === 'routes') {
 
+                        YapitaRouteDetailManager.close();
+
+                    }
                     // RETIRAR SELECCIÓN ANTERIOR
 
                     var previous = this.markers.get(
@@ -5420,7 +5463,15 @@
                 // ==============================
 
                 clear: function () {
+                    // ======================================
+                    // CERRAR DETALLE DE RUTA
+                    // ======================================
 
+                    if (config.mode === 'routes') {
+
+                        YapitaRouteDetailManager.close();
+
+                    }
                     this.context = null;
 
                     if (this.request) {

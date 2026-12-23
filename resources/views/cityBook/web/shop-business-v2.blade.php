@@ -28,6 +28,8 @@
 
     @include('partials.custom.map-business.assets.css.map-loading-business')<!----MAP--->
     @include('partials.custom.map-business.assets.css.marker-manager')<!----MAP--->
+    @include('cityBook.web.partials.shop-business.routes.details.assets.css-index')<!----DETAILS ROUTE--->
+
 @endsection
 
 @section('data-content')
@@ -95,8 +97,12 @@
     @include('partials.custom.map-business.map-manager')
     @include('cityBook.web.partials.shop-business.assets.yapita-register-modal')
     @include('cityBook.web.shop-business.partials.business-response-data')
+    @include('cityBook.web.partials.shop-business.routes.details.assets.js-index')<!----DETAILS ROUTE--->
     @include('partials.custom.map-business.maskana-map-location-controller')<!----MAP--->
     @include('partials.custom.map-business.business-map-controller')<!----MAP--->
+
+
+
 @endsection
 
 @section('data-floating')
@@ -279,10 +285,12 @@
 
 @push('asides')
     @include('cityBook.web.shop-business.partials.filters.business-filter-aside')
-    @include('cityBook.web.shop-business.partials.aside.yapita-route-detail-aside')
 
     @include('cityBook.web.shop-business.partials.filters.business-filter')
     @include('cityBook.web.shop-business.partials.aside.yapita-routes-panel')
+
+    @include('cityBook.web.partials.shop-business.routes.details.aside-route-detail-aside')<!----DETAILS ROUTE--->
+
 
     <aside
         id="businessDetailAside"
