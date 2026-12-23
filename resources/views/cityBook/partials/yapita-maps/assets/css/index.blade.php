@@ -1788,3 +1788,40 @@
 
     }
 </style>
+<style
+    id="yapita-status-bar-css"
+    data-module="layout"
+    data-component="status-bar"
+>
+    html,
+    body.yapita-layout {
+
+        background-color:
+            var(--yapita-background-color, #FFFFFF);
+
+    }
+
+    .yapita-status-bar {
+
+        position: fixed;
+
+        top: 0;
+        left: 0;
+        right: 0;
+
+        width: 100%;
+
+        height: max(
+            12px,
+            env(safe-area-inset-top, 0px)
+        );
+
+        background-color:
+            var(--yapita-status-bar-color, #4354E9);
+
+        z-index: 1000;
+
+        pointer-events: none;
+
+    }
+</style>

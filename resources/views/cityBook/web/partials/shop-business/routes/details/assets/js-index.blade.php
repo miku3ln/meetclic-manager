@@ -3219,29 +3219,65 @@
         sequence: 0,
 
         init() {
-            if (this.initialized) return true;
-            if (!$(this.selectors.aside).length) {
-                console.error('[Yapita] No existe el aside del detalle de ruta.');
+
+            if (this.initialized) {
+                return true;
+            }
+
+            const $aside = $(this.selectors.aside);
+
+            if ($aside.length !== 1) {
+
+                console.error(
+                    '[YapitaRouteDetailManager] Aside inexistente o duplicado.'
+                );
+
                 return false;
             }
 
             const self = this;
 
             YapitaRouteDetailAsideV2.init({
+
                 selector: this.selectors.aside,
+
                 mapId: 'yrda-map',
+
                 initialTab: 'overview',
+
+                maxFitZoom: 19,
+
+                pointZoom: 19,
+
+                maxZoom: 19,
+
                 onClose: function () {
                     self.cancel();
                 },
+
                 onRetry: function () {
-                    if (self.active) self.open(self.active, true);
+
+                    if (self.active) {
+                        self.open(self.active, true);
+                    }
+
+                },
+
+                onRendered: function (data) {
+
+                    console.log(
+                        '[YapitaRouteDetailAsideV2] Detalle generado:',
+                        data
+                    );
+
                 }
+
             });
 
-            this.initialized = true;
+            this.initialized = !!YapitaRouteDetailAsideV2.$root?.length;
 
-            return true;
+            return this.initialized;
+
         },
 
         cancel() {

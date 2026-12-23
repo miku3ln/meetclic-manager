@@ -1,16 +1,96 @@
 @extends('layouts.yapita')
-@section('title', 'Explora Otavalo | Yapita')
 
-@section('meta-description',
-    'Descubre negocios y lugares turísticos de Otavalo.'
-)
+{{-- ==========================================
+     IDENTIDAD DE LA PÁGINA - HATUNA
+========================================== --}}
 
-@section('meta-image',
-    asset('uploads/otavalo/portada.jpg')
-)
+@section('site-name', 'Yapita')
+
+@section('theme-color', '#143BCC')
+
+@section('status-bar-color', '#143BCC')
+
+@section('background-color', '#FFFFFF')
 
 @section('body-class', 'yapita-layout--map')
 
+{{-- ==========================================
+     SEO PRINCIPAL
+========================================== --}}
+
+@section('title',
+    'HATUNA | Comercio local en Otavalo — Yapita'
+)
+
+@section('meta-description',
+    'Descubre negocios, productos y servicios locales en Otavalo. Con HATUNA de Yapita, cada compra fortalece la comunidad, la reciprocidad y nuestra identidad andina.'
+)
+
+@section('meta-author', 'Yapita')
+
+@section('meta-robots',
+    app()->environment('production')
+        ? 'index, follow, max-image-preview:large'
+        : 'noindex, nofollow'
+)
+
+@section('meta-canonical',
+    url('es/shop-business')
+)
+
+{{-- ==========================================
+     IMAGEN PRINCIPAL
+========================================== --}}
+
+@section('meta-image',
+    asset('public/yapitas/assets/meta/hatuna-og.png')
+)
+
+@section('meta-image-alt',
+    'HATUNA de Yapita: comercio local, reciprocidad y comunidad entre artesanos y productores locales.'
+)
+
+{{-- ==========================================
+     OPEN GRAPH
+     Facebook, WhatsApp y otras plataformas
+========================================== --}}
+
+@section('og-title',
+    'HATUNA | Más que comprar y vender, compartimos vida'
+)
+
+@section('og-description',
+    'Conecta con nuestros productores, artesanos y negocios locales. Descubre una nueva forma de comerciar que fortalece nuestra comunidad y valora nuestra identidad andina.'
+)
+
+@section('og-type', 'website')
+
+@section('og-locale', 'es_EC')
+
+{{-- ==========================================
+     TWITTER / X
+========================================== --}}
+
+@section('twitter-card', 'summary_large_image')
+
+@section('twitter-title',
+    'HATUNA | Compartimos vida con Yapita'
+)
+
+@section('twitter-description',
+    'Descubre el comercio local de Otavalo y fortalece nuestra comunidad. Más que comprar y vender, compartimos vida.'
+)
+
+{{-- ==========================================
+     METADATOS ADICIONALES
+========================================== --}}
+
+@section('data-meta')
+
+    <meta property="og:image:width" content="1600">
+    <meta property="og:image:height" content="837">
+    <meta property="og:image:type" content="image/png">
+@endsection
 @section('data-css')
     <link
         rel="stylesheet"

@@ -532,7 +532,17 @@ $logoMain= URL::asset(
         'yapita-layout--map'
     );
 
+$statusBarColor = $resolve(
+    'status_bar_color',
+    'status-bar-color',
+    $themeColor
+);
 
+$backgroundColor = $resolve(
+    'background_color',
+    'background-color',
+    '#FFFFFF'
+);
 
     // ==========================================
     // ACCESIBILIDAD
@@ -544,9 +554,15 @@ $logoMain= URL::asset(
 
 @endphp
 
-    <!DOCTYPE html>
+        <!DOCTYPE html>
 
-<html lang="{{ $language }}">
+<html lang="{{ $language }}"
+      style="
+        --yapita-theme-color: {{ $themeColor }};
+        --yapita-status-bar-color: {{ $statusBarColor }};
+        --yapita-background-color: {{ $backgroundColor }};
+    "
+>
 
 <head id="template__web-head">
 
@@ -661,7 +677,9 @@ $logoMain= URL::asset(
     ======================================= --}}
 
     @section('data-fonts')
+        <style>
 
+        </style>
         <link rel="preconnect"
               href="https://fonts.googleapis.com">
 
@@ -670,8 +688,8 @@ $logoMain= URL::asset(
               crossorigin>
 
         <link
-            href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-            rel="stylesheet">
+                href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+                rel="stylesheet">
 
     @show
 
@@ -700,16 +718,24 @@ $logoMain= URL::asset(
 </head>
 
 <body class="yapita-layout {{ $bodyClass }}">
+{{-- =====================================
+     COMPONENTE STATUS BAR
+====================================== --}}
 
+<div
+    id="yapita-status-bar"
+    class="yapita-status-bar"
+    aria-hidden="true"
+></div>
 {{-- ======================================
      CONTENEDOR DE LA APLICACIÓN
 ======================================= --}}
 
 <div
-    id="yapita-app"
-    class="yapita-layout__app"
-    data-language="{{ $languageCurrent }}"
-    data-authenticated="{{ $isUser ? '1' : '0' }}"
+        id="yapita-app"
+        class="yapita-layout__app"
+        data-language="{{ $languageCurrent }}"
+        data-authenticated="{{ $isUser ? '1' : '0' }}"
 >
 
     {{-- ==================================
@@ -719,8 +745,8 @@ $logoMain= URL::asset(
     @section('data-header')
 
         <header
-            id="yapita-header"
-            class="yapita-header"
+                id="yapita-header"
+                class="yapita-header"
         >
 
             {{-- ==========================
@@ -728,16 +754,16 @@ $logoMain= URL::asset(
             =========================== --}}
 
             <a
-                href="{{ $rootUrlLanguage }}"
-                class="yapita-header__brand"
-                aria-label="{{ $siteName }}"
+                    href="{{ $rootUrlLanguage }}"
+                    class="yapita-header__brand"
+                    aria-label="{{ $siteName }}"
             >
 
                 <img
-                    class="yapita-header__logo"
-                    src="{{ $logoUrl }}"
-                    alt="{{ $siteName }}"
-                    decoding="async"
+                        class="yapita-header__logo"
+                        src="{{ $logoUrl }}"
+                        alt="{{ $siteName }}"
+                        decoding="async"
                 >
 
             </a>
@@ -753,21 +779,21 @@ $logoMain= URL::asset(
                 ======================= --}}
 
                 <details
-                    id="yapita-language"
-                    class="yapita-language"
+                        id="yapita-language"
+                        class="yapita-language"
                 >
 
                     {{-- BOTÓN PRINCIPAL --}}
 
                     <summary
-                        class="yapita-language__trigger"
-                        aria-label="{{ $languageLabel }}: {{ $languageCurrentText }}"
+                            class="yapita-language__trigger"
+                            aria-label="{{ $languageLabel }}: {{ $languageCurrentText }}"
                     >
 
                         <img
-                            class="yapita-language__flag"
-                            src="{{ $languageCurrentImg }}"
-                            alt=""
+                                class="yapita-language__flag"
+                                src="{{ $languageCurrentImg }}"
+                                alt=""
                         >
 
                         <span class="yapita-language__code">
@@ -777,8 +803,8 @@ $logoMain= URL::asset(
                             </span>
 
                         <span
-                            class="yapita-language__arrow"
-                            aria-hidden="true"
+                                class="yapita-language__arrow"
+                                aria-hidden="true"
                         ></span>
 
                     </summary>
@@ -792,24 +818,24 @@ $logoMain= URL::asset(
                         @foreach($languages as $key => $item)
 
                             <a
-                                href="{{ $item['url'] }}"
-                                lang="{{ $item['html_lang'] }}"
-                                hreflang="{{ $item['html_lang'] }}"
-                                data-language="{{ $key }}"
+                                    href="{{ $item['url'] }}"
+                                    lang="{{ $item['html_lang'] }}"
+                                    hreflang="{{ $item['html_lang'] }}"
+                                    data-language="{{ $key }}"
 
-                                class="yapita-language__option {{ $key === $languageCurrent ? 'is-active' : '' }}"
+                                    class="yapita-language__option {{ $key === $languageCurrent ? 'is-active' : '' }}"
 
-                                @if($key === $languageCurrent)
-                                    aria-current="true"
-                                @endif
+                                    @if($key === $languageCurrent)
+                                        aria-current="true"
+                                    @endif
                             >
 
                                 {{-- BANDERA --}}
 
                                 <img
-                                    class="yapita-language__flag"
-                                    src="{{ $item['image_url'] }}"
-                                    alt=""
+                                        class="yapita-language__flag"
+                                        src="{{ $item['image_url'] }}"
+                                        alt=""
                                 >
 
                                 {{-- NOMBRE --}}
@@ -833,8 +859,8 @@ $logoMain= URL::asset(
                                 @if($key === $languageCurrent)
 
                                     <span
-                                        class="yapita-language__check"
-                                        aria-hidden="true"
+                                            class="yapita-language__check"
+                                            aria-hidden="true"
                                     >
 
                                             ✓
@@ -868,19 +894,19 @@ $logoMain= URL::asset(
                         =================================== --}}
 
                         <a
-                            href="{{ $rootUrlLogin }}"
-                            class="yapita-account__trigger
+                                href="{{ $rootUrlLogin }}"
+                                class="yapita-account__trigger
                    yapita-account__trigger--guest"
 
-                            id="yapita-account-login"
+                                id="yapita-account-login"
 
-                            @if($loginModalId)
+                                @if($loginModalId)
 
-                                data-bs-toggle="modal"
+                                    data-bs-toggle="modal"
 
-                            data-bs-target="#{{ $loginModalId }}"
+                                data-bs-target="#{{ $loginModalId }}"
 
-                            @endif
+                                @endif
                         >
 
                             <i class="bi bi-person
@@ -904,18 +930,18 @@ $logoMain= URL::asset(
 
                         <button
 
-                            type="button"
+                                type="button"
 
-                            id="yapita-account-trigger"
+                                id="yapita-account-trigger"
 
-                            class="yapita-account__trigger
+                                class="yapita-account__trigger
                    yapita-account__trigger--authenticated"
 
-                            data-bs-toggle="dropdown"
+                                data-bs-toggle="dropdown"
 
-                            aria-expanded="false"
+                                aria-expanded="false"
 
-                            aria-label="Mi cuenta"
+                                aria-label="Mi cuenta"
 
                         >
 
@@ -927,11 +953,11 @@ $logoMain= URL::asset(
 
                                     <img
 
-                                        src="{{ $accountAvatar }}"
+                                            src="{{ $accountAvatar }}"
 
-                                        class="yapita-account__avatar-image"
+                                            class="yapita-account__avatar-image"
 
-                                        alt=""
+                                            alt=""
 
                                     >
 
@@ -963,11 +989,11 @@ $logoMain= URL::asset(
 
                         <div
 
-                            class="dropdown-menu
+                                class="dropdown-menu
                    dropdown-menu-end
                    yapita-account__menu"
 
-                            aria-labelledby="yapita-account-trigger"
+                                aria-labelledby="yapita-account-trigger"
 
                         >
 
@@ -984,11 +1010,11 @@ $logoMain= URL::asset(
 
                                         <img
 
-                                            src="{{ $accountAvatar }}"
+                                                src="{{ $accountAvatar }}"
 
-                                            class="yapita-account__avatar-image"
+                                                class="yapita-account__avatar-image"
 
-                                            alt=""
+                                                alt=""
 
                                         >
 
@@ -1026,16 +1052,16 @@ $logoMain= URL::asset(
                             @if(!empty($accountUrls['wallet']))
 
                                 <a
-                                    href="{{ $accountUrls['wallet'] }}"
-                                    class="yapita-account__wallet"
+                                        href="{{ $accountUrls['wallet'] }}"
+                                        class="yapita-account__wallet"
                                 >
 
                                     @else
 
                                         <button
-                                            type="button"
-                                            class="yapita-account__wallet"
-                                            data-yapita-account-action="wallet"
+                                                type="button"
+                                                class="yapita-account__wallet"
+                                                data-yapita-account-action="wallet"
                                         >
 
                                             @endif
@@ -1098,9 +1124,9 @@ $logoMain= URL::asset(
 
                                             <a
 
-                                                href="{{ $item['url'] }}"
+                                                    href="{{ $item['url'] }}"
 
-                                                class="dropdown-item
+                                                    class="dropdown-item
                                        yapita-account__option"
 
                                             >
@@ -1122,12 +1148,12 @@ $logoMain= URL::asset(
 
                                             <button
 
-                                                type="button"
+                                                    type="button"
 
-                                                class="dropdown-item
+                                                    class="dropdown-item
                                        yapita-account__option"
 
-                                                data-yapita-account-action="{{ $item['key'] }}"
+                                                    data-yapita-account-action="{{ $item['key'] }}"
 
                                             >
 
@@ -1162,11 +1188,11 @@ $logoMain= URL::asset(
 
                                 <form
 
-                                    method="POST"
+                                        method="POST"
 
-                                    action="{{ $accountLogoutUrl }}"
+                                        action="{{ $accountLogoutUrl }}"
 
-                                    class="yapita-account__logout-form"
+                                        class="yapita-account__logout-form"
 
                                 >
 
@@ -1174,9 +1200,9 @@ $logoMain= URL::asset(
 
                                     <button
 
-                                        type="submit"
+                                            type="submit"
 
-                                        class="dropdown-item
+                                            class="dropdown-item
                                yapita-account__option
                                yapita-account__option--danger"
 
@@ -1218,8 +1244,8 @@ $logoMain= URL::asset(
     =================================== --}}
 
     <main
-        id="yapita-main"
-        class="yapita-layout__main"
+            id="yapita-main"
+            class="yapita-layout__main"
     >
 
         @yield('data-content')
