@@ -1790,3 +1790,1097 @@
     }
 
 </style>
+<style
+    id="yapita-shop-filters-css"
+    data-module="shop"
+    data-component="filters"
+>
+
+    /* ==========================================
+       COMPONENTE PRINCIPAL
+    ========================================== */
+
+    .yapita-shop-filters {
+
+        --ysf-primary: #C21867;
+        --ysf-soft: #FCE0EB;
+        --ysf-border: #F3A7C9;
+        --ysf-text: #25283C;
+        --ysf-muted: #717689;
+
+        --bs-offcanvas-height: 74dvh;
+        --bs-offcanvas-zindex: 1060;
+
+        border: 0 !important;
+        border-radius: 26px 26px 0 0;
+
+        background: #FFFFFF;
+
+        color: var(--ysf-text);
+
+        box-shadow: 0 -8px 35px rgba(0, 0, 0, .12);
+
+    }
+
+    .yapita-shop-filters [hidden] {
+
+        display: none !important;
+
+    }
+
+    /* ==========================================
+       HEADER
+    ========================================== */
+
+    .yapita-shop-filters__header {
+
+        padding: 10px 18px 14px;
+
+        border-bottom: 1px solid #ECEEF2;
+
+    }
+
+    .yapita-shop-filters__handle {
+
+        width: 38px;
+        height: 4px;
+
+        margin: 0 auto 15px;
+
+        border-radius: 10px;
+        background: #D8DBE2;
+
+    }
+
+    .yapita-shop-filters__heading {
+
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+    }
+
+    .yapita-shop-filters__heading-icon {
+
+        width: 44px;
+        height: 44px;
+
+        display: grid;
+        place-items: center;
+
+        border-radius: 14px;
+
+        background: var(--ysf-soft);
+        color: var(--ysf-primary);
+
+        font-size: 22px;
+
+    }
+
+    .yapita-shop-filters__title {
+
+        flex: 1;
+
+        margin: 0;
+
+        font-size: 19px;
+        font-weight: 700;
+
+    }
+
+    .yapita-shop-filters__close {
+
+        width: 38px;
+        height: 38px;
+
+        border: 0;
+        border-radius: 50%;
+
+        background: #F3F4F6;
+        color: var(--ysf-muted);
+
+    }
+
+    .yapita-shop-filters__description {
+
+        margin: 10px 0 0;
+
+        font-size: 13px;
+        color: var(--ysf-muted);
+
+    }
+
+    /* ==========================================
+       BODY
+    ========================================== */
+
+    .yapita-shop-filters__form {
+
+        flex: 1;
+        min-height: 0;
+
+        display: flex;
+        flex-direction: column;
+
+    }
+
+    .yapita-shop-filters__body {
+
+        flex: 1;
+        min-height: 0;
+
+        padding: 18px;
+
+        overflow-y: auto;
+
+        overscroll-behavior: contain;
+
+    }
+
+    .yapita-shop-filters__section {
+
+        padding-bottom: 20px;
+        margin-bottom: 18px;
+
+        border-bottom: 1px solid #ECEEF2;
+
+    }
+
+    .yapita-shop-filters__section-title {
+
+        display: flex;
+        align-items: center;
+        gap: 8px;
+
+        font-size: 14px;
+        font-weight: 700;
+
+        margin: 0 0 12px;
+
+    }
+
+    .yapita-shop-filters__section-title i {
+
+        color: var(--ysf-primary);
+
+    }
+
+    .yapita-shop-filters__field-header {
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+
+        margin-bottom: 12px;
+
+    }
+
+    .yapita-shop-filters__field-header
+    .yapita-shop-filters__section-title {
+
+        margin: 0;
+
+    }
+
+    .yapita-shop-filters__count {
+
+        background: var(--ysf-soft);
+        color: var(--ysf-primary);
+
+        padding: 4px 9px;
+        border-radius: 20px;
+
+        font-size: 11px;
+        font-weight: 600;
+
+    }
+
+    /* ==========================================
+       TIPOS DE NEGOCIOS
+    ========================================== */
+
+    .yapita-shop-filters__types {
+
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+
+    }
+
+    /* ==========================================
+       OPCIONES
+    ========================================== */
+
+    .yapita-shop-filters__option {
+
+        position: relative;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        gap: 8px;
+
+        min-height: 85px;
+        padding: 10px 6px;
+
+        background: #FFFFFF;
+
+        border: 1px solid #E2E5EB;
+        border-radius: 15px;
+
+        color: var(--ysf-text);
+
+        text-align: center;
+
+        transition: background .2s, border-color .2s;
+
+    }
+
+    .yapita-shop-filters__option-icon {
+
+        font-size: 25px;
+        color: var(--ysf-primary);
+
+    }
+
+    .yapita-shop-filters__option-label {
+
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.3;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .yapita-shop-filters__option-check {
+
+        position: absolute;
+
+        top: 6px;
+        right: 6px;
+
+        color: var(--ysf-primary);
+
+        opacity: 0;
+
+    }
+
+    .yapita-shop-filters__option--active {
+
+        background: var(--ysf-soft);
+        border-color: var(--ysf-primary);
+
+        color: var(--ysf-primary);
+
+    }
+
+    .yapita-shop-filters__option--active
+    .yapita-shop-filters__option-check {
+
+        opacity: 1;
+
+    }
+
+    /* ==========================================
+       CAROUSEL NATIVO
+    ========================================== */
+
+    .yapita-shop-filters__carousel {
+
+        display: flex;
+        gap: 8px;
+
+        overflow-x: auto;
+
+        padding: 2px 1px 8px;
+
+        scroll-snap-type: x proximity;
+
+        scrollbar-width: thin;
+
+    }
+
+    .yapita-shop-filters__carousel
+    .yapita-shop-filters__option {
+
+        flex: 0 0 94px;
+
+        min-height: 92px;
+
+        scroll-snap-align: start;
+
+    }
+
+    /* ==========================================
+       SWITCH
+    ========================================== */
+
+    .yapita-shop-filters__switch {
+
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+    }
+
+    .yapita-shop-filters__switch-icon {
+
+        color: var(--ysf-primary);
+        font-size: 24px;
+
+    }
+
+    .yapita-shop-filters__switch-content {
+
+        flex: 1;
+
+    }
+
+    .yapita-shop-filters__switch-label {
+
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+
+    }
+
+    .yapita-shop-filters__field-description {
+
+        display: block;
+
+        margin: 4px 0 0;
+
+        color: var(--ysf-muted);
+        font-size: 12px;
+
+    }
+
+    .yapita-shop-filters__switch
+    .form-check-input:checked {
+
+        background-color: var(--ysf-primary);
+        border-color: var(--ysf-primary);
+
+    }
+
+    /* ==========================================
+       RANGE
+    ========================================== */
+
+    .yapita-shop-filters__range-value {
+
+        color: var(--ysf-primary);
+
+        font-size: 13px;
+        font-weight: 700;
+
+    }
+
+    .yapita-shop-filters__range {
+
+        margin: 16px 0 4px;
+
+    }
+
+    .yapita-shop-filters__range::-webkit-slider-thumb {
+
+        background: var(--ysf-primary);
+
+    }
+
+    .yapita-shop-filters__range::-moz-range-thumb {
+
+        background: var(--ysf-primary);
+
+    }
+
+    .yapita-shop-filters__marks {
+
+        position: relative;
+
+        height: 24px;
+
+        margin: 0 10px;
+
+        font-size: 10px;
+        color: var(--ysf-muted);
+
+    }
+
+    .yapita-shop-filters__mark {
+
+        position: absolute;
+
+        transform: translateX(-50%);
+
+        white-space: nowrap;
+
+    }
+
+    .yapita-shop-filters__empty {
+
+        font-size: 12px;
+        color: var(--ysf-muted);
+
+    }
+
+    /* ==========================================
+       FOOTER
+    ========================================== */
+
+    .yapita-shop-filters__footer {
+
+        display: grid;
+        grid-template-columns: 1fr 1.7fr;
+        gap: 10px;
+
+        padding: 12px 18px;
+        padding-bottom: max(14px, env(safe-area-inset-bottom));
+
+        border-top: 1px solid #ECEEF2;
+
+        background: #FFFFFF;
+
+    }
+
+    .yapita-shop-filters__button {
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+
+        min-height: 46px;
+
+        border: 0;
+        border-radius: 14px;
+
+        font-size: 13px;
+        font-weight: 700;
+
+    }
+
+    .yapita-shop-filters__button--primary {
+
+        background: var(--ysf-primary);
+        color: #FFFFFF;
+
+    }
+
+    .yapita-shop-filters__button--secondary {
+
+        background: #F3F4F6;
+        color: var(--ysf-text);
+
+    }
+
+    /* ==========================================
+       DESKTOP
+    ========================================== */
+
+    @media (min-width: 768px) {
+
+        .yapita-shop-filters {
+
+            left: auto;
+            right: 20px;
+
+            width: 420px;
+            max-width: calc(100vw - 40px);
+
+            --bs-offcanvas-height: min(76dvh, 700px);
+
+        }
+
+    }
+
+</style>
+<style
+    id="yapita-explore-filters-cards-css"
+    data-module="home"
+    data-component="explore-filters-cards"
+>
+
+    /* ==========================================
+       GRUPO DE FILTROS
+    ========================================== */
+
+    .yapita-explore-aside__field-group--cards {
+
+        padding-bottom: 16px;
+
+        border-bottom: 1px solid #ECEEF2;
+
+    }
+
+    .yapita-explore-aside__field-group--cards[hidden] {
+
+        display: none !important;
+
+    }
+
+    /* ==========================================
+       HEADER
+    ========================================== */
+
+    .yapita-explore-aside__cards-header {
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        gap: 8px;
+
+        margin-bottom: 12px;
+
+    }
+
+    .yapita-explore-aside__cards-title {
+
+        display: flex;
+        align-items: center;
+
+        gap: 8px;
+
+        margin: 0;
+
+        font-size: 14px;
+        font-weight: 700;
+
+    }
+
+    .yapita-explore-aside__cards-title i {
+
+        color: var(--yapita-mode-color, #4354E9);
+
+        font-size: 17px;
+
+    }
+
+    .yapita-explore-aside__cards-count {
+
+        padding: 4px 9px;
+
+        border-radius: 20px;
+
+        background: var(--yapita-mode-soft, #EEF0FF);
+
+        color: var(--yapita-mode-color, #4354E9);
+
+        font-size: 11px;
+        font-weight: 700;
+
+    }
+
+    /* ==========================================
+       LAYOUT GRID
+    ========================================== */
+
+    .yapita-explore-aside__cards--grid {
+
+        display: grid;
+
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        gap: 8px;
+
+    }
+
+    /* ==========================================
+       LAYOUT CAROUSEL
+    ========================================== */
+
+    .yapita-explore-aside__cards--carousel {
+
+        display: flex;
+
+        gap: 8px;
+
+        padding: 2px 1px 7px;
+
+        overflow-x: auto;
+
+        scroll-snap-type: x proximity;
+
+        scrollbar-width: thin;
+
+    }
+
+    /* ==========================================
+       CARD
+    ========================================== */
+
+    .yapita-explore-aside__card {
+
+        position: relative;
+
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        gap: 7px;
+
+        min-height: 86px;
+
+        padding: 12px 7px;
+
+        border: 1px solid #E2E5EB;
+
+        border-radius: 14px;
+
+        background: #FFFFFF;
+
+        color: #343849;
+
+        transition:
+            background .18s,
+            border-color .18s,
+            color .18s;
+
+    }
+
+    .yapita-explore-aside__cards--carousel
+    .yapita-explore-aside__card {
+
+        flex: 0 0 94px;
+
+        min-height: 92px;
+
+        scroll-snap-align: start;
+
+    }
+
+    .yapita-explore-aside__card-icon {
+
+        font-size: 24px;
+
+        color: var(--yapita-mode-color, #4354E9);
+
+    }
+
+    .yapita-explore-aside__card-label {
+
+        font-size: 11px;
+        font-weight: 600;
+
+        text-align: center;
+
+        line-height: 1.3;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    /* ==========================================
+       CHECK DE SELECCIÓN
+    ========================================== */
+
+    .yapita-explore-aside__card-check {
+
+        position: absolute;
+
+        top: 6px;
+        right: 6px;
+
+        font-size: 13px;
+
+        color: var(--yapita-mode-color, #4354E9);
+
+        opacity: 0;
+
+    }
+
+    /* ==========================================
+       ESTADO ACTIVO
+    ========================================== */
+
+    .yapita-explore-aside__card--active {
+
+        background: var(--yapita-mode-soft, #EEF0FF);
+
+        border-color: var(--yapita-mode-color, #4354E9);
+
+        color: var(--yapita-mode-color, #4354E9);
+
+    }
+
+    .yapita-explore-aside__card--active
+    .yapita-explore-aside__card-check {
+
+        opacity: 1;
+
+    }
+
+    .yapita-explore-aside__card:focus-visible {
+
+        outline: 2px solid var(--yapita-mode-color, #4354E9);
+
+        outline-offset: 2px;
+
+    }
+
+    /* ==========================================
+       DESCRIPCIÓN
+    ========================================== */
+
+    .yapita-explore-aside__field-description {
+
+        display: block;
+
+        margin-top: 5px;
+
+        font-size: 12px;
+
+        color: #717689;
+
+    }
+
+</style>
+<style>
+    @media (max-width: 575.98px) {
+
+        .yapita-map-search {
+            bottom: 143px !important;
+
+        }
+
+
+    }
+</style>
+
+<style
+    id="yapita-paginated-discovery-css"
+    data-module="home"
+    data-component="paginated-discovery"
+>
+
+    /* ======================================
+       SCROLL ASIDE
+    ======================================= */
+
+    #yapita-explore-aside-body {
+
+        flex: 1 1 auto;
+
+        min-height: 0;
+
+        overflow-y: auto;
+
+        overscroll-behavior-y: contain;
+
+    }
+
+    /* ======================================
+       RESULTADOS
+    ======================================= */
+
+    .yapita-discovery-results {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 14px;
+
+        padding-bottom: 15px;
+
+    }
+
+    .yapita-discovery-results__count {
+
+        padding: 12px 14px;
+
+        border-radius: 12px;
+
+        color: var(--yapita-mode-color, #234BCC);
+
+        background: var(--yapita-mode-soft, #E2EBFC);
+
+        font-size: 14px;
+
+        font-weight: 700;
+
+    }
+
+    .yapita-discovery-results__list {
+
+        display: grid;
+
+        grid-template-columns:
+
+            repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+
+        gap: 14px;
+
+    }
+
+    .yapita-discovery-results__status {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 8px;
+
+        padding: 14px;
+
+        text-align: center;
+
+        color: #64748b;
+
+        font-size: 13px;
+
+    }
+
+    /* ======================================
+       TARJETA
+    ======================================= */
+
+    .yapita-discovery-card {
+
+        display: flex;
+
+        flex-direction: column;
+
+        width: 100%;
+
+        padding: 0;
+
+        overflow: hidden;
+
+        background: #ffffff;
+
+        border: 1px solid #e2e8f0;
+
+        border-radius: 16px;
+
+        text-align: left;
+
+        font: inherit;
+
+        cursor: pointer;
+
+        transition: border-color .2s, box-shadow .2s;
+
+    }
+
+    .yapita-discovery-card--selected,
+
+    .yapita-discovery-card:hover {
+
+        border-color: var(--yapita-mode-color, #234BCC);
+
+        box-shadow: 0 4px 15px rgba(0, 0, 0, .08);
+
+    }
+
+    .yapita-discovery-card:focus-visible {
+
+        outline: 2px solid var(--yapita-mode-color, #234BCC);
+
+        outline-offset: 2px;
+
+    }
+
+    .yapita-discovery-card:disabled {
+
+        opacity: .7;
+
+        cursor: default;
+
+    }
+
+    .yapita-discovery-card__image {
+
+        width: 100%;
+
+        aspect-ratio: 16 / 9;
+
+        object-fit: cover;
+
+        background: #f1f5f9;
+
+    }
+
+    .yapita-discovery-card__content {
+
+        display: flex;
+
+        flex: 1;
+
+        flex-direction: column;
+
+        gap: 8px;
+
+        padding: 14px;
+
+    }
+
+    .yapita-discovery-card__title {
+
+        font-size: 16px;
+
+        font-weight: 700;
+
+        line-height: 1.4;
+
+        color: #182033;
+
+        margin: 0;
+
+    }
+
+    .yapita-discovery-card__description {
+
+        font-size: 13px;
+
+        line-height: 1.5;
+
+        color: #64748b;
+
+        margin: 0;
+
+        display: -webkit-box;
+
+        -webkit-line-clamp: 3;
+
+        -webkit-box-orient: vertical;
+
+        overflow: hidden;
+
+    }
+
+    .yapita-discovery-card__footer {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 7px;
+
+        margin-top: auto;
+
+        padding-top: 8px;
+
+        color: var(--yapita-mode-color, #234BCC);
+
+        font-size: 13px;
+
+        font-weight: 700;
+
+    }
+
+    /* ======================================
+       MARKERS
+    ======================================= */
+
+    .yapita-discovery-marker-wrapper {
+
+        background: transparent;
+
+        border: none;
+
+    }
+
+    .yapita-discovery-marker {
+
+        position: relative;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        width: 40px;
+
+        height: 40px;
+
+        border-radius: 50%;
+
+        color: #ffffff;
+
+        border: 3px solid #ffffff;
+
+        box-shadow: 0 4px 12px rgba(0, 0, 0, .25);
+
+    }
+
+    .yapita-discovery-marker::after {
+
+        position: absolute;
+
+        content: '';
+
+        bottom: -7px;
+
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        border-left: 7px solid transparent;
+
+        border-right: 7px solid transparent;
+
+        border-top: 9px solid #ffffff;
+
+    }
+
+    .yapita-discovery-marker i {
+
+        font-size: 21px;
+
+    }
+
+    /* DÓNDE IR */
+
+    .yapita-discovery-marker--routes {
+
+        background: #234BCC;
+
+    }
+
+    /* QUÉ HACER */
+
+    .yapita-discovery-marker--events {
+
+        background: #E5A000;
+
+    }
+
+    /* MARKER SELECCIONADO */
+
+    .yapita-discovery-marker--selected {
+
+        background: #FFD400;
+
+        color: #234BCC;
+
+        outline: 2px solid #234BCC;
+
+    }
+
+    /* ======================================
+       RESPONSIVE
+    ======================================= */
+
+    @media (max-width: 575.98px) {
+
+        .yapita-discovery-results__list {
+
+            grid-template-columns: 1fr;
+
+        }
+
+    }
+
+</style>

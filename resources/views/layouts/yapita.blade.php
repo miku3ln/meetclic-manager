@@ -869,7 +869,6 @@ $logoMain= URL::asset(
 
                         <a
                             href="{{ $rootUrlLogin }}"
-
                             class="yapita-account__trigger
                    yapita-account__trigger--guest"
 
