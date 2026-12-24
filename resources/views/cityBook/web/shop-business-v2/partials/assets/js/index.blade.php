@@ -47,552 +47,765 @@
 
         });
 </script>
-
 <script
     id="yapita-explore-config-js"
     data-module="home"
     data-component="explore-config"
 >
 
-    window.YapitaExploreConfig = {
+    window.YapitaExploreConfig = (function () {
 
-        initialMode: 'shopping',
+        // ==================================================
+        // SHARED FILTERS CONFIGURATION
+        // ==================================================
 
-        searchDelay: 450,
+        const radiusConfig = {
 
-        openAsideOnSelect: true,
+            key: 'radiusKm',
 
-        // ======================================
-        // EVENTOS PÚBLICOS
-        // ======================================
+            type: 'range',
 
-        events: {
+            label: 'Radio de búsqueda',
 
-            ready: 'yapita:explore:ready',
+            description:
+                'Distancia desde el centro de búsqueda.',
 
-            modeChange: 'yapita:mode:change',
+            icon: 'bi bi-geo-alt',
 
-            modeSelect: 'yapita:mode:select',
+            unit: 'km',
 
-            searchChange: 'yapita:search:change',
+            min: 1,
 
-            searchSubmit: 'yapita:search:submit',
+            max: 20,
 
-            searchClear: 'yapita:search:clear',
+            step: 1,
 
-            filtersOpen: 'yapita:filters:open',
+            defaultValue: radiusKmInit,
 
-            filtersApply: 'yapita:filters:apply',
+            showDiameter: true,
 
-            asideOpen: 'yapita:aside:open',
+            shared: true
 
-            asideClose: 'yapita:aside:close',
+        };
 
-            asideAction: 'yapita:aside:action'
+        // ==================================================
+        // BUILD INDEPENDENT RADIUS CONFIGURATION
+        // ==================================================
 
-        },
+        function getRadiusFilter() {
 
-        // ======================================
-        // CONFIGURACIÓN DE MODALIDADES
-        // ======================================
+            return {
 
-        modes: {
+                ...radiusConfig
 
-            // ==================================
-            // COMPRA
-            // ==================================
-
-            shopping: {
-
-                enabled: true,
-
-                title: 'Compra',
-
-                asideTitle: 'Explora y compra',
-
-                filtersTitle: 'Filtros de negocios',
-
-                icon: 'bi-bag',
-
-                placeholder:
-                    'Buscar negocios, productos o servicios',
-
-                colors: {
-
-                    primary: '#C21867',
-
-                    soft: '#FCE0EB'
-
-                },
-
-                // Parámetros de integración.
-
-                data: {
-
-                    module: 'business',
-
-                    entity: 'business',
-
-                    searchTypes: [
-                        'business',
-                        'product',
-                        'service'
-                    ]
-
-                },
-
-                // Eventos adicionales propios del módulo.
-
-                events: {},
-
-                // Acciones del aside.
-
-                actions: [
-
-                    {
-                        key: 'business',
-                        title: 'Negocios',
-                        icon: 'bi-shop',
-                        data: {
-                            entity: 'business'
-                        }
-                    },
-
-                    {
-                        key: 'products',
-                        title: 'Productos',
-                        icon: 'bi-box-seam',
-                        data: {
-                            entity: 'product'
-                        }
-                    },
-
-                    {
-                        key: 'services',
-                        title: 'Servicios',
-                        icon: 'bi-tools',
-                        data: {
-                            entity: 'service'
-                        }
-                    },
-
-                    {
-                        key: 'promotions',
-                        title: 'Promociones',
-                        icon: 'bi-percent',
-                        data: {
-                            onlyPromotions: true
-                        }
-                    }
-
-                ],
-
-                // Esquema de filtros.
-
-                filters: [
-                    {
-                        key: 'type_shortcut',
-                        type: 'select',
-                        label: 'Tipo de ruta',
-                        defaultValue: '',
-                        options: []
-                    },
-
-                    {
-                        key: 'adventure_type',
-                        type: 'select',
-                        label: 'Tipo de aventura',
-                        defaultValue: '',
-                        options: []
-                    },
-
-                    {
-                        key: 'radiusKm',
-                        type: 'range',
-                        label: 'Radio de búsqueda',
-                        unit: 'km',
-                        min: 1,
-                        max: 20,
-                        step: 1,
-                        defaultValue: 6
-                    },
-                    // ======================================
-                    // TIPOS DE NEGOCIOS
-                    // ======================================
-
-                    {
-                        key: 'businessType',
-
-                        type: 'cards',
-
-                        layout: 'grid',
-
-                        label: '¿Qué buscas?',
-
-                        icon: 'bi bi-shop',
-
-                        defaultValue: null,
-
-                        options: [
-
-                            {
-                                value: 'PRODUCTS',
-                                label: 'Productos',
-                                icon: 'bi bi-cart3'
-                            },
-
-                            {
-                                value: 'SERVICES',
-                                label: 'Servicios',
-                                icon: 'bi bi-wrench-adjustable'
-                            },
-
-                            {
-                                value: 'BOTH',
-                                label: 'Productos y servicios',
-                                icon: 'bi bi-layers'
-                            }
-
-                        ]
-
-                    },
-
-                    // ======================================
-                    // CATEGORÍAS
-                    // ======================================
-
-                    {
-                        key: 'categoryId',
-
-                        type: 'cards',
-
-                        layout: 'carousel',
-
-                        label: 'Categorías',
-
-                        icon: 'bi bi-grid',
-
-                        defaultValue: null,
-
-                        showCount: true,
-
-                        options: yapitaShopCategoryOptions
-
-                    },
-
-                    // ======================================
-                    // SUBCATEGORÍAS DEPENDIENTES
-                    // ======================================
-
-                    {
-                        key: 'subcategoryIds',
-
-                        type: 'cards-multiple',
-
-                        layout: 'carousel',
-
-                        label: 'Subcategorías',
-
-                        icon: 'bi bi-tags',
-
-                        defaultValue: [],
-
-                        dependsOn: 'categoryId',
-
-                        optionsSource: 'children',
-
-                        hideWhenEmpty: true,
-
-                        showCount: true
-
-                    },
-
-                    // ======================================
-                    // PROMOCIONES
-                    // ======================================
-
-                    {
-                        key: 'onlyPromotions',
-
-                        type: 'switch',
-
-                        label: 'Con promociones',
-
-                        description: 'Promociones vigentes',
-
-                        icon: 'bi bi-percent',
-
-                        defaultValue: false
-
-                    },
-
-                    // ======================================
-                    // RADIO DE BÚSQUEDA
-                    // ======================================
-
-                    {
-                        key: 'radiusKm',
-
-                        type: 'range',
-
-                        label: 'Radio de búsqueda',
-
-                        description:
-                            'Distancia desde el centro de búsqueda.',
-
-                        icon: 'bi bi-geo-alt',
-
-                        unit: 'km',
-
-                        min: 1,
-
-                        max: 20,
-
-                        step: 1,
-
-                        defaultValue: 6,
-
-                        showDiameter: true
-
-                    }
-
-                ]
-
-            },
-
-            // ==================================
-            // QUÉ HACER
-            // ==================================
-
-            events: {
-
-                enabled: true,
-
-                title: 'Qué hacer',
-
-                asideTitle: 'Descubre qué hacer',
-
-                filtersTitle: 'Filtros de actividades',
-
-                icon: 'bi-calendar-event',
-
-                placeholder:
-                    'Buscar eventos y actividades',
-
-                colors: {
-
-                    primary: '#A56800',
-
-                    soft: '#FFF2D1'
-
-                },
-
-                data: {
-
-                    module: 'events',
-
-                    entity: 'event',
-
-                    searchTypes: [
-                        'event',
-                        'activity',
-                        'experience'
-                    ]
-
-                },
-
-                events: {},
-
-                actions: [
-
-                    {
-                        key: 'events',
-                        title: 'Eventos',
-                        icon: 'bi-calendar-event',
-                        data: {
-                            entity: 'event'
-                        }
-                    },
-
-                    {
-                        key: 'activities',
-                        title: 'Actividades',
-                        icon: 'bi-activity',
-                        data: {
-                            entity: 'activity'
-                        }
-                    },
-
-                    {
-                        key: 'experiences',
-                        title: 'Experiencias',
-                        icon: 'bi-stars',
-                        data: {
-                            entity: 'experience'
-                        }
-                    }
-
-                ],
-
-                filters: [
-
-                    {
-                        key: 'date',
-                        type: 'select',
-                        label: 'Fecha',
-                        defaultValue: '',
-                        options: [
-                            {
-                                value: 'today',
-                                label: 'Hoy'
-                            },
-                            {
-                                value: 'tomorrow',
-                                label: 'Mañana'
-                            },
-                            {
-                                value: 'weekend',
-                                label: 'Este fin de semana'
-                            }
-                        ]
-                    },
-
-                    {
-                        key: 'onlyFree',
-                        type: 'switch',
-                        label: 'Actividades gratuitas',
-                        defaultValue: false
-                    },
-
-                    {
-                        key: 'radius',
-                        type: 'range',
-                        label: 'Distancia',
-                        unit: 'km',
-                        min: 1,
-                        max: 20,
-                        step: 1,
-                        defaultValue: 6
-                    }
-
-                ]
-
-            },
-
-            // ==================================
-            // DÓNDE IR
-            // ==================================
-
-            routes: {
-                endpointSelector: '#search-nearby-routes-manager-action',
-
-                pagination: {
-                    current: 1,
-                    rowCount: 10
-                },
-                enabled: true,
-
-                title: 'Dónde ir',
-
-                asideTitle: 'Descubre dónde ir',
-
-                filtersTitle: 'Filtros de lugares y rutas',
-
-                icon: 'bi-signpost-split',
-
-                placeholder:
-                    'Buscar lugares y rutas turísticas',
-
-                colors: {
-
-                    primary: '#234BCC',
-
-                    soft: '#E2EBFC'
-
-                },
-
-                data: {
-
-                    module: 'routes',
-
-                    entity: 'route',
-
-                    searchTypes: [
-                        'route',
-                        'place'
-                    ]
-
-                },
-
-                events: {},
-
-                actions: [
-
-                    {
-                        key: 'routes',
-                        title: 'Rutas turísticas',
-                        icon: 'bi-map',
-                        data: {
-                            entity: 'route'
-                        }
-                    },
-
-                    {
-                        key: 'culture',
-                        title: 'Lugares culturales',
-                        icon: 'bi-bank',
-                        data: {
-                            category: 'culture'
-                        }
-                    },
-
-                    {
-                        key: 'nature',
-                        title: 'Naturaleza',
-                        icon: 'bi-tree',
-                        data: {
-                            category: 'nature'
-                        }
-                    }
-
-                ],
-
-                filters: [
-
-                    {
-                        key: 'type_shortcut',
-                        type: 'select',
-                        label: 'Tipo de ruta',
-                        defaultValue: '',
-                        options: []
-                    },
-
-                    {
-                        key: 'adventure_type',
-                        type: 'select',
-                        label: 'Tipo de aventura',
-                        defaultValue: '',
-                        options: []
-                    },
-
-                    {
-                        key: 'radiusKm',
-                        type: 'range',
-                        label: 'Radio de búsqueda',
-                        unit: 'km',
-                        min: 1,
-                        max: 20,
-                        step: 1,
-                        defaultValue: 6
-                    }
-
-                ],
-
-            }
+            };
 
         }
 
-    };
+        // ==================================================
+        // MAIN CONFIGURATION
+        // ==================================================
+
+        return {
+
+            initialMode: 'shopping',
+
+            searchDelay: 450,
+
+            openAsideOnSelect: true,
+
+            // ==============================================
+            // SHARED FILTER KEYS
+            // ==============================================
+
+            sharedFilterKeys: [
+
+                'radiusKm'
+
+            ],
+
+            // ==============================================
+            // PUBLIC EVENTS
+            // ==============================================
+
+            events: {
+
+                ready: 'yapita:explore:ready',
+
+                modeChange: 'yapita:mode:change',
+
+                modeSelect: 'yapita:mode:select',
+
+                searchChange: 'yapita:search:change',
+
+                searchSubmit: 'yapita:search:submit',
+
+                searchClear: 'yapita:search:clear',
+
+                filtersOpen: 'yapita:filters:open',
+
+                filtersApply: 'yapita:filters:apply',
+
+                asideOpen: 'yapita:aside:open',
+
+                asideClose: 'yapita:aside:close',
+
+                asideAction: 'yapita:aside:action'
+
+            },
+
+            // ==============================================
+            // DISCOVERY MODES
+            // ==============================================
+
+            modes: {
+
+                // ==========================================
+                // 1. SHOPPING - COMPRA
+                // ==========================================
+
+                shopping: {
+
+                    enabled: true,
+
+                    title: 'Compra',
+
+                    asideTitle: 'Explora y compra',
+
+                    filtersTitle: 'Filtros de negocios',
+
+                    icon: 'bi-bag',
+
+                    placeholder:
+                        'Buscar negocios, productos o servicios',
+
+                    // ======================================
+                    // COLORS
+                    // ======================================
+
+                    colors: {
+
+                        primary: '#C21867',
+
+                        soft: '#FCE0EB'
+
+                    },
+
+                    // ======================================
+                    // INTEGRATION DATA
+                    // ======================================
+
+                    data: {
+
+                        module: 'business',
+
+                        entity: 'business',
+
+                        searchTypes: [
+
+                            'business',
+
+                            'product',
+
+                            'service'
+
+                        ]
+
+                    },
+
+                    events: {},
+
+                    // ======================================
+                    // ASIDE ACTIONS
+                    // ======================================
+
+                    actions: [
+
+                        {
+
+                            key: 'business',
+
+                            title: 'Negocios',
+
+                            icon: 'bi-shop',
+
+                            data: {
+
+                                entity: 'business'
+
+                            }
+
+                        },
+
+                        {
+
+                            key: 'products',
+
+                            title: 'Productos',
+
+                            icon: 'bi-box-seam',
+
+                            data: {
+
+                                entity: 'product'
+
+                            }
+
+                        },
+
+                        {
+
+                            key: 'services',
+
+                            title: 'Servicios',
+
+                            icon: 'bi-tools',
+
+                            data: {
+
+                                entity: 'service'
+
+                            }
+
+                        },
+
+                        {
+
+                            key: 'promotions',
+
+                            title: 'Promociones',
+
+                            icon: 'bi-percent',
+
+                            data: {
+
+                                onlyPromotions: true
+
+                            }
+
+                        }
+
+                    ],
+
+                    // ======================================
+                    // SHOPPING FILTERS
+                    // ======================================
+
+                    filters: [
+
+                        // ==================================
+                        // BUSINESS TYPE
+                        // ==================================
+
+                        // ==================================
+                        // SHARED SEARCH RADIUS
+                        // ==================================
+
+                        getRadiusFilter(),
+                        {
+
+                            key: 'businessType',
+
+                            type: 'cards',
+
+                            layout: 'grid',
+
+                            label: '¿Qué buscas?',
+
+                            icon: 'bi bi-shop',
+
+                            defaultValue: null,
+
+                            options: [
+
+                                {
+
+                                    value: 'PRODUCTS',
+
+                                    label: 'Productos',
+
+                                    icon: 'bi bi-cart3'
+
+                                },
+
+                                {
+
+                                    value: 'SERVICES',
+
+                                    label: 'Servicios',
+
+                                    icon: 'bi bi-wrench-adjustable'
+
+                                },
+
+                                {
+
+                                    value: 'BOTH',
+
+                                    label: 'Productos y servicios',
+
+                                    icon: 'bi bi-layers'
+
+                                }
+
+                            ]
+
+                        },
+
+                        // ==================================
+                        // CATEGORIES
+                        // ==================================
+
+                        {
+
+                            key: 'categoryId',
+
+                            type: 'cards',
+
+                            layout: 'carousel',
+
+                            label: 'Categorías',
+
+                            icon: 'bi bi-grid',
+
+                            defaultValue: null,
+
+                            showCount: true,
+
+                            options: yapitaShopCategoryOptions
+
+                        },
+
+                        // ==================================
+                        // SUBCATEGORIES
+                        // ==================================
+
+                        {
+
+                            key: 'subcategoryIds',
+
+                            type: 'cards-multiple',
+
+                            layout: 'carousel',
+
+                            label: 'Subcategorías',
+
+                            icon: 'bi bi-tags',
+
+                            defaultValue: [],
+
+                            dependsOn: 'categoryId',
+
+                            optionsSource: 'children',
+
+                            hideWhenEmpty: true,
+
+                            showCount: true
+
+                        },
+
+                        // ==================================
+                        // PROMOTIONS
+                        // ==================================
+
+                        {
+
+                            key: 'onlyPromotions',
+
+                            type: 'switch',
+
+                            label: 'Con promociones',
+
+                            description:
+                                'Promociones vigentes',
+
+                            icon: 'bi bi-percent',
+
+                            defaultValue: false
+
+                        },
+
+
+                    ]
+
+                },
+
+                // ==========================================
+                // 2. EVENTS - QUÉ HACER
+                // ==========================================
+
+                events: {
+
+                    enabled: true,
+
+                    title: 'Qué hacer',
+
+                    asideTitle: 'Descubre qué hacer',
+
+                    filtersTitle: 'Filtros de actividades',
+
+                    icon: 'bi-calendar-event',
+
+                    placeholder:
+                        'Buscar eventos y actividades',
+
+                    // ======================================
+                    // COLORS
+                    // ======================================
+
+                    colors: {
+
+                        primary: '#A56800',
+
+                        soft: '#FFF2D1'
+
+                    },
+
+                    // ======================================
+                    // INTEGRATION DATA
+                    // ======================================
+
+                    data: {
+
+                        module: 'events',
+
+                        entity: 'event',
+
+                        searchTypes: [
+
+                            'event',
+
+                            'activity',
+
+                            'experience'
+
+                        ]
+
+                    },
+
+                    events: {},
+
+                    // ======================================
+                    // ASIDE ACTIONS
+                    // ======================================
+
+                    actions: [
+
+                        {
+
+                            key: 'events',
+
+                            title: 'Eventos',
+
+                            icon: 'bi-calendar-event',
+
+                            data: {
+
+                                entity: 'event'
+
+                            }
+
+                        },
+
+                        {
+
+                            key: 'activities',
+
+                            title: 'Actividades',
+
+                            icon: 'bi-activity',
+
+                            data: {
+
+                                entity: 'activity'
+
+                            }
+
+                        },
+
+                        {
+
+                            key: 'experiences',
+
+                            title: 'Experiencias',
+
+                            icon: 'bi-stars',
+
+                            data: {
+
+                                entity: 'experience'
+
+                            }
+
+                        }
+
+                    ],
+
+                    // ======================================
+                    // EVENT FILTERS
+                    // ======================================
+
+                    filters: [
+                        getRadiusFilter(),
+                        // ==================================
+                        // DATE
+                        // ==================================
+
+                        {
+
+                            key: 'date',
+
+                            type: 'select',
+
+                            label: 'Fecha',
+
+                            icon: 'bi bi-calendar-event',
+
+                            defaultValue: '',
+
+                            options: [
+
+                                {
+
+                                    value: 'today',
+
+                                    label: 'Hoy'
+
+                                },
+
+                                {
+
+                                    value: 'tomorrow',
+
+                                    label: 'Mañana'
+
+                                },
+
+                                {
+
+                                    value: 'weekend',
+
+                                    label: 'Este fin de semana'
+
+                                }
+
+                            ]
+
+                        },
+
+                        // ==================================
+                        // FREE ACTIVITIES
+                        // ==================================
+
+                        {
+
+                            key: 'onlyFree',
+
+                            type: 'switch',
+
+                            label: 'Actividades gratuitas',
+
+                            icon: 'bi bi-ticket-perforated',
+
+                            defaultValue: false
+
+                        },
+
+                        // ==================================
+                        // SHARED SEARCH RADIUS
+                        // ==================================
+
+
+
+                    ]
+
+                },
+
+                // ==========================================
+                // 3. ROUTES - DÓNDE IR
+                // ==========================================
+
+                routes: {
+
+                    enabled: true,
+
+                    endpointSelector:
+                        '#search-nearby-routes-manager-action',
+
+                    // ======================================
+                    // PAGINATION
+                    // ======================================
+
+                    pagination: {
+
+                        current: 1,
+
+                        rowCount: 10
+
+                    },
+
+                    title: 'Dónde ir',
+
+                    asideTitle: 'Descubre dónde ir',
+
+                    filtersTitle: 'Filtros de lugares y rutas',
+
+                    icon: 'bi-signpost-split',
+
+                    placeholder:
+                        'Buscar lugares y rutas turísticas',
+
+                    // ======================================
+                    // COLORS
+                    // ======================================
+
+                    colors: {
+
+                        primary: '#234BCC',
+
+                        soft: '#E2EBFC'
+
+                    },
+
+                    // ======================================
+                    // INTEGRATION DATA
+                    // ======================================
+
+                    data: {
+
+                        module: 'routes',
+
+                        entity: 'route',
+
+                        searchTypes: [
+
+                            'route',
+
+                            'place'
+
+                        ]
+
+                    },
+
+                    events: {},
+
+                    // ======================================
+                    // ASIDE ACTIONS
+                    // ======================================
+
+                    actions: [
+
+                        {
+
+                            key: 'routes',
+
+                            title: 'Rutas turísticas',
+
+                            icon: 'bi-map',
+
+                            data: {
+
+                                entity: 'route'
+
+                            }
+
+                        },
+
+                        {
+
+                            key: 'culture',
+
+                            title: 'Lugares culturales',
+
+                            icon: 'bi-bank',
+
+                            data: {
+
+                                category: 'culture'
+
+                            }
+
+                        },
+
+                        {
+
+                            key: 'nature',
+
+                            title: 'Naturaleza',
+
+                            icon: 'bi-tree',
+
+                            data: {
+
+                                category: 'nature'
+
+                            }
+
+                        }
+
+                    ],
+
+                    // ======================================
+                    // ROUTE FILTERS
+                    // ======================================
+
+                    filters: [
+
+                        getRadiusFilter(),
+                        // ==================================
+                        // ROUTE TYPE
+                        // ==================================
+
+                        {
+
+                            key: 'type_shortcut',
+
+                            type: 'select',
+
+                            label: 'Tipo de ruta',
+
+                            icon: 'bi bi-signpost-split',
+
+                            defaultValue: '',
+
+                            options: []
+
+                        },
+
+                        // ==================================
+                        // ADVENTURE TYPE
+                        // ==================================
+
+                        {
+
+                            key: 'adventure_type',
+
+                            type: 'select',
+
+                            label: 'Tipo de aventura',
+
+                            icon: 'bi bi-compass',
+
+                            defaultValue: '',
+
+                            options: []
+
+                        },
+
+                        // ==================================
+                        // SHARED SEARCH RADIUS
+                        // ==================================
+
+
+                    ]
+
+                }
+
+            }
+
+        };
+
+    })();
 
 </script>
 <script
@@ -1917,27 +2130,79 @@
 
         },
 
-        sync: function () {
+            // ==========================================================
+// YAPITA FILTERS - SYNCHRONIZE BUTTONS
+// ==========================================================
 
-            var count = this.count();
+            sync: function () {
 
-            $(this.selectors.count)
+                var count = this.count();
 
-                .text(count > 99 ? '99+' : count)
+                var hasFilters = count > 0;
 
-                .prop('hidden', count === 0);
+                var countText = count > 99
 
-            $(this.selectors.trigger)
+                    ? '99+'
 
-                .toggleClass('is-active', count > 0)
+                    : count;
 
-                .attr(
-                    'aria-label',
+                // ==========================================
+                // MAIN FILTERS BUTTON
+                // ==========================================
 
-                    'Abrir filtros. ' + count + ' activos'
-                );
+                $(this.selectors.count)
 
-        },
+                    .text(countText)
+
+                    .prop('hidden', !hasFilters);
+
+                $(this.selectors.trigger)
+
+                    .toggleClass(
+
+                        'is-active',
+
+                        hasFilters
+
+                    )
+
+                    .attr(
+
+                        'aria-label',
+
+                        'Abrir filtros. ' + count + ' activos'
+
+                    );
+
+                // ==========================================
+                // ASIDE FILTERS BUTTON
+                // ==========================================
+
+                $('#yapita-explore-aside-filters-count')
+
+                    .text(countText)
+
+                    .prop('hidden', !hasFilters);
+
+                $('#yapita-explore-aside-filters-trigger')
+
+                    .toggleClass(
+
+                        'yapita-explore-aside__filters-trigger--active',
+
+                        hasFilters
+
+                    )
+
+                    .attr(
+
+                        'aria-label',
+
+                        'Abrir filtros. ' + count + ' activos'
+
+                    );
+
+            },
 
         destroy: function () {
 
@@ -1966,7 +2231,11 @@
         openedMode: null,
 
         selectors: {
+            filtersTrigger:
+                '#yapita-explore-aside-filters-trigger',
 
+            filtersCount:
+                '#yapita-explore-aside-filters-count',
             container: '#yapita-explore-aside',
 
             title: '#yapita-explore-aside-title',
@@ -2010,7 +2279,29 @@
             $(document)
 
                 .off('.yapitaAside')
+                // ==========================================
+                // YAPITA ASIDE - FILTERS SHORTCUT
+                // ==========================================
 
+                .on(
+
+                    'click.yapitaAside',
+
+                    self.selectors.filtersTrigger,
+
+                    function (event) {
+
+                        event.preventDefault();
+
+                        event.stopPropagation();
+
+                        // Invocar el filtro principal.
+
+                        $('#yapita-filters-trigger').trigger('click');
+
+                    }
+
+                )
                 .on(
                     'click.yapitaAside',
 
@@ -2236,7 +2527,15 @@
             var mode = this.controller.getMode();
 
             this.view = view || 'mode';
+            $(this.selectors.filtersTrigger).prop(
 
+                'hidden',
+
+                this.view !== 'mode'
+
+            );
+
+            YapitaFilters.sync();
             this.openedMode =
                 this.controller.state.activeMode;
 
@@ -2626,20 +2925,127 @@
 
         },
 
-        setFilters: function (filters, key) {
+        // ==========================================================
+// YAPITA EXPLORE - SET FILTERS
+// ==========================================================
+
+        setFilters: function (filters = {}, key = null) {
+
+            var self = this;
+
+            key = key || this.state.activeMode;
 
             var state = this.getModeState(key);
 
+            if (!state) {
+
+                return false;
+
+            }
+
+            // ==========================================
+            // CONSERVAR FILTROS ANTERIORES
+            // ==========================================
+
             state.filters = $.extend(
+
                 {},
 
                 state.filters,
 
                 filters
+
             );
 
-        },
+            // ==========================================
+            // FILTROS COMPARTIDOS
+            // ==========================================
 
+            var sharedKeys =
+
+                this.config.sharedFilterKeys || [];
+
+            sharedKeys.forEach(function (filterKey) {
+
+                var value = state.filters[filterKey];
+
+                if (value === undefined || value === null) {
+
+                    return;
+
+                }
+
+                // ======================================
+                // VALIDAR RADIO
+                // ======================================
+
+                if (filterKey === 'radiusKm') {
+
+                    value = Number(value);
+
+                    if (
+
+                        !Number.isFinite(value) ||
+
+                        value <= 0
+
+                    ) {
+
+                        value = self.getRadiusKm();
+
+                    }
+
+                }
+
+                // ======================================
+                // SINCRONIZAR TODOS LOS PROCESOS
+                // ======================================
+
+                $.each(
+
+                    self.state.modes,
+
+                    function (modeKey, modeState) {
+
+                        var mode = self.getMode(modeKey);
+
+                        var exists = (mode.filters || [])
+
+                            .some(function (field) {
+
+                                return field.key === filterKey;
+
+                            });
+
+                        if (exists) {
+
+                            modeState.filters[filterKey] =
+
+                                Array.isArray(value)
+
+                                    ? value.slice()
+
+                                    : value;
+
+                        }
+
+                    }
+
+                );
+
+            });
+
+            console.log(
+
+                '[Yapita Explore] Saved Filters:',
+
+                this.state.modes
+
+            );
+
+            return true;
+
+        },
         // ======================================
         // ACTUALIZAR OPCIONES DINÁMICAS
         // ======================================
@@ -3512,7 +3918,7 @@
             // ======================================
 
             clearPendingMapSearch();
-
+            clearBusinessMessage();
         },
 
         // ======================================
@@ -4631,6 +5037,10 @@
                     // COMPLETE
                     // ==========================
 
+                    // ==========================================
+// REQUEST COMPLETE
+// ==========================================
+
                     request.always(function () {
 
                         if (
@@ -4650,6 +5060,30 @@
                         self.state.loading = false;
 
                         self.render();
+
+                        // ==========================================
+                        // ERROR EVENT
+                        // ==========================================
+
+                        if (self.state.error) {
+
+                            $(document).trigger(
+
+                                'yapita:' + config.mode + ':error',
+
+                                [{
+
+                                    mode: config.mode,
+
+                                    current: params.current,
+
+                                    message: self.state.error
+
+                                }]
+
+                            );
+
+                        }
 
                     });
 

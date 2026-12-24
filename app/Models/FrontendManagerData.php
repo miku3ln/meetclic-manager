@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Utils\FrontendPageSections;
 use Auth;
 use Frontend;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\HtmlString;
 use Route;
 
@@ -21,7 +22,7 @@ class FrontendManagerData extends ModelManager
 
     public function getItemsManagerFrontend()
     {
-        $result= [
+        $result = [
             'business' => [//Mis Negocios Manager
                 'text' => __('frontend.account.menu.my-business'),
                 'link' => route('business', app()->getLocale()),
@@ -62,7 +63,7 @@ class FrontendManagerData extends ModelManager
                 'icon' => 'fa fa-calendar-times-o',
                 'allowManager' => env('allowMenuLeftMyPointOfSaleFrontEnd'),
                 'active' => false,
-            ],'boardingEmbarkation' => [
+            ], 'boardingEmbarkation' => [
                 'text' => __('frontend.account.menu.records.three'),
                 'link' => route('boardingEmbarkation', app()->getLocale()),
                 'icon' => 'fa fa-ship',
@@ -95,15 +96,17 @@ class FrontendManagerData extends ModelManager
 
         return $result;
     }
+
     public function getArrayByData($params)
     {
         $haystack = $params['haystack'];
-        $result=[];
+        $result = [];
         foreach ($haystack as $key => $value) {
             $result[] = $value;
         }
         return $result;
     }
+
     public function getAllowAction($params)
     {
         $roles = $params['roles'];
@@ -138,9 +141,9 @@ class FrontendManagerData extends ModelManager
 
         $pageConfig = [//MENU CUSTOMER
             //VERIFY
-           "rondinManagement",
+            "rondinManagement",
             "dictionaryWordsManagement",
-            "boardingEmbarkation","boardingEmbarkationManagement",
+            "boardingEmbarkation", "boardingEmbarkationManagement",
             'account', 'myProfile', 'password', 'business', 'businessEmployer', 'orders', 'suggestionsMailBox', 'listings', 'bee', 'reviewsTo', 'pointsSales'
         ];
         $profileConfig = $params;
@@ -446,6 +449,26 @@ class FrontendManagerData extends ModelManager
                 'productId' => $productId
             ];
         }
+        $userGamification = [
+            "user" => [
+                "name" => "",
+                "avatar" => ""
+            ],
+            "points" => [
+                "bee" => 0
+            ]
+        ];
+        if(Auth::check()){
+            $userGamification = [
+                "user" => [
+                    "name" => $profileConfig['data']['user']->name,
+                    "avatar" => URL::asset($profileConfig['data']['user']['urlAvatar'])
+                ],
+                "points" => [
+                    "bee" => $profileConfig['data']['user']['gaming']['bee']
+                ]
+            ];
+        }
 
 
         $dataManagerPage['header'] = FrontendPageSections::getPageHeaderConfig($paramsSetHeader);
@@ -703,6 +726,9 @@ class FrontendManagerData extends ModelManager
         $result['dataFooter'] = $dataFooter;
         $result['dataManagerPage'] = $dataManagerPage;
         $result['dataMenu'] = $dataMenu;
+        $result['userGamification'] = $userGamification;
+
+
         $result['pageSectionsConfig'] = $pageSectionsConfig;
         $result["resourceRoot"] = URL($this->resourcePathServer);
         $result["allowTemplate"] = $allowTemplate;

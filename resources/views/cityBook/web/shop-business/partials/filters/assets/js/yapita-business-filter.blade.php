@@ -24,8 +24,6 @@
     }
 
 
-
-
     function searchDiscoveryInCurrentArea({
                                               center = null,
                                               searchShop = null,
@@ -58,7 +56,7 @@
 
                 return YapitaRoutesListManager.search({
                     searchPhrase: filters.searchQuery || '',
-                    radiusKm: filters.extra?.radius ?? 6,
+                    radiusKm: filters.extra?.radius ?? 2,
                     latitude,
                     longitude,
                     type_shortcut: [],
@@ -73,7 +71,7 @@
 
                 return searchShop(
                     filters,
-                    { latitude, longitude }
+                    {latitude, longitude}
                 ) !== false;
 
             case 'events':
@@ -81,7 +79,7 @@
                 return typeof searchEvents === 'function'
                     ? searchEvents(
                     filters,
-                    { latitude, longitude }
+                    {latitude, longitude}
                 ) !== false
                     : false;
 
@@ -117,7 +115,6 @@
 
         setRoutesMapLoading(false);
     }
-
 
 
     function clearBusinessMapForRoutes() {
@@ -432,7 +429,7 @@
             subcategoryIds: [],
             extra: {
                 onlyPromotions: false,
-                radius: 6
+                radius: radiusKmInit
             }
         },
         emptyValues: {
@@ -443,7 +440,7 @@
             subcategoryIds: [],
             extra: {
                 onlyPromotions: false,
-                radius: 6
+                radius: radiusKmInit
             }
         },
         // =========================================
@@ -3759,363 +3756,129 @@
     }
 
 
-    function initRouteParams() {
+    // ==========================================
+    // YAPITA - MAP SEARCH DISCOVERY
+    // ==========================================
 
-        configureMapSearchDiscovery({
+    configureMapSearchDiscovery({
 
-            getDiscoveryMode: () => getActiveDiscoveryMode(),
+        getDiscoveryMode: () => getActiveDiscoveryMode(),
 
-            getReferenceCenter: ({ mode }) => {
+        // ==========================================
+        // GET CURRENT SEARCH RADIUS
+        // ==========================================
 
-                if (mode === 'routes') {
-                    const f = YapitaRoutesListManager.filters;
+        getRadiusKm: () => {
 
-                    if (f?.latitude != null &&
-                        f?.longitude != null) {
-                        return {
-                            latitude: f.latitude,
-                            longitude: f.longitude
-                        };
-                    }
+            const radius = Number(
 
-                    return null;
-                }
+                yapitaBusinessFilter
+                    ?.getFilters()
+                    ?.extra
+                    ?.radius
 
-                if (mode === 'shop') {
-                    return businessFilters;
+                ?? businessFilters.radiusKm
+
+                ?? radiusKmInit
+
+            );
+
+            return Number.isFinite(radius) && radius > 0
+
+                ? radius
+
+                : radiusKmInit;
+
+        },
+
+        // ==========================================
+        // GET REFERENCE CENTER
+        // ==========================================
+
+        getReferenceCenter: ({mode}) => {
+
+            if (mode === 'routes') {
+
+                const f = YapitaRoutesListManager.filters;
+
+                if (
+                    f?.latitude != null &&
+                    f?.longitude != null
+                ) {
+
+                    return {
+                        latitude: f.latitude,
+                        longitude: f.longitude
+                    };
+
                 }
 
                 return null;
-            },
-
-            canLoadBusinesses: () =>
-                getActiveDiscoveryMode() === 'shop',
-
-            onApply: ({ mode, latitude, longitude }) => {
-
-                if (mode === 'routes') {
-                    return searchDiscoveryInCurrentArea({
-                        center: { lat: latitude, lng: longitude }
-                    });
-                }
-
-                if (mode === 'shop') {
-                    return updateBusinessFilters({
-                        latitude,
-                        longitude
-                    });
-                }
-
-                return false;
             }
-        });
 
-        // ==========================================
-        // 1. ROUTES REQUEST
-        // ==========================================
-
-        YapitaRoutesRequest.init({
-
-            endpointSelector:
-                '#search-nearby-routes-manager-action',
-
-            method: 'POST',
-
-            pagination: {
-                current: 1,
-                rowCount: 10
-            },
-
-            // Connect later with the real Shop location.
-
-            getLocation: () => {
-
-                const map = mapController?.map;
-
-                if (
-                    !map ||
-                    typeof map.getCenter !== 'function'
-                ) {
-                    return null;
-                }
-
-                const center = map.getCenter();
-
-                return {
-                    latitude: center.lat,
-                    longitude: center.lng
-                };
-            },
-
-
-            filters: {
-                searchPhrase: '',
-                radiusKm: 6,
-                type_shortcut: [],
-                adventure_type: []
-            },
-
-            extraParams: {},
-
-            onStart: () => {
-                setRoutesMapLoading(true);
-            },
-
-            onComplete: () => {
-                if (getActiveDiscoveryMode() === 'routes') {
-                    setRoutesMapLoading(false);
-                }
-
-                // If the bottom sheet is open and there
-                // is room, request another page.
-                if (YapitaRoutesBottomSheet.isOpen) {
-                    YapitaRoutesListManager.checkMore();
-                }
-            },
-
-            onError: (error, status) => {
-                console.error(
-                    '[Chasqui Ñan] Error:',
-                    error,
-                    status
-                );
-
-                YapitaRoutesBottomSheet.setLoading(false);
-            },
-
-            debug: true
-        });
-
-        // ==========================================
-        // 2. PANEL WITH IMAGES
-        // ==========================================
-
-        YapitaRoutesPanel.init({
-
-            selector: '#yapita-routes-panel',
-
-            imageBaseUrl: window.location.origin,
-
-            onSelect: routeId => {
-
-                YapitaRoutesBottomSheet.close(false);
-
-                YapitaRoutesMap.focusRoute(routeId);
+            if (mode === 'shop') {
+                return businessFilters;
             }
-        });
+
+            return null;
+
+        },
 
         // ==========================================
-        // 3. BOTTOM SHEET
+        // VALIDATE BUSINESS MODE
         // ==========================================
 
-        YapitaRoutesBottomSheet.init({
+        canLoadBusinesses: () =>
 
-            footer: '#yapita-routes-footer',
+            getActiveDiscoveryMode() === 'shop',
 
-            panel: '#yapita-routes-panel',
-
-            backdrop: '#yapita-routes-backdrop',
-
-            onOpen: () => {
-
-                YapitaRoutesListManager.checkMore();
-            }
-        });
-// ==========================================
-// 4.1 ROUTE DETAIL ASIDE
-// ==========================================
-
-        YapitaRouteDetailAside.init({
-
-            selector: '#yapita-route-detail-aside',
-
-            mapId: 'yrda-map',
-
-            initialTab: 'overview',
-
-            maxFitZoom: 19,
-
-            pointZoom: 19,
-
-            maxZoom: 19,
-
-            getShareUrl: route => {
-
-                return route.share_url || '';
-            },
-
-            onClose: ({route}) => {
-
-                console.log(
-                    'Ruta cerrada:',
-                    route
-                );
-            },
-
-            onRetry: () => {
-
-                console.log(
-                    'Volver a consultar la ruta'
-                );
-
-                // Execute your existing AJAX request.
-            },
-
-            onPointSelected: data => {
-
-                console.log(
-                    'Parada seleccionada:',
-                    data
-                );
-            },
-
-            onTabChanged: data => {
-
-                console.log(
-                    'Pestaña seleccionada:',
-                    data.tab
-                );
-            },
-
-            onShare: data => {
-
-                console.log(
-                    'Ruta compartida:',
-                    data
-                );
-            },
-
-            onRendered: data => {
-
-                console.log(
-                    'Ruta cargada:',
-                    data
-                );
-            }
-        });
         // ==========================================
-        // 4. ROUTES MAP
+        // APPLY SEARCH IN CURRENT AREA
         // ==========================================
 
+        onApply: ({mode, latitude, longitude}) => {
 
-        YapitaRoutesMap.init({
+            const radiusKm = getMapSearchRadius();
 
-            // EXISTING LEAFLET MAP
-            getMap: () => {
+            console.log('[Yapita Map Search]', {
+                mode,
+                latitude,
+                longitude,
+                radiusKm
+            });
 
-                // Use the real L.Map of your mapController.
-                return mapController?.map || null;
-            },
+            if (mode === 'routes') {
 
-            markerIcon: 'bi-signpost-split',
+                return searchDiscoveryInCurrentArea({
 
-            markerColor: '#123a96',
-            selectedColor: '#4263eb',
-
-            pathColor: '#4263eb',
-
-            markerZoom: 15,
-
-            fitMarkers: false,
-            fitSelectedRoute: true,
-
-            // To be connected with the route-detail API.
-            getRouteDetails: (routeId) => {
-                return $.ajax({
-                    url: $('#route-detail-manager-action').val(),
-                    type: 'POST',
-                    dataType: 'json',
-                    data: {
-                        routes_map_id: routeId
-                    },
-                    headers: {
-                        'X-CSRF-TOKEN':
-                            $('meta[name="csrf-token"]').attr('content')
+                    center: {
+                        lat: latitude,
+                        lng: longitude
                     }
+
                 });
-            },
 
-            onRouteSelect: route => {
-
-                YapitaRoutesBottomSheet.close(false);
-
-                console.log(
-                    '[Chasqui Ñan] Ruta seleccionada:',
-                    route
-                );
-            },
-
-            onMarkersRendered: info => {
-
-                console.log(
-                    '[Chasqui Ñan] Marcadores:',
-                    info.totalMarkers
-                );
-            },
-
-            debug: true
-        });
-
-
-        // ==========================================
-        // 5. INFINITE SCROLL
-        // ==========================================
-
-        YapitaRoutesListManager.init({
-
-            scrollSelector:
-                '#yapita-routes-panel [data-role="routes-scroll"]',
-
-            sentinelSelector:
-                '#yapita-routes-panel [data-role="routes-sentinel"]',
-
-            rowCount: 10,
-
-            onLoaded: (result, append) => {
-
-                // Append new route markers without
-                // losing the previous pages.
-                YapitaRoutesMap.setRoutes(
-                    result.rows,
-                    append
-                );
-
-                // Update the shared counter.
-                if (
-                    yapitaBusinessFilter &&
-                    yapitaBusinessFilter.getFilters()
-                        .discoveryMode === 'routes'
-                ) {
-                    yapitaBusinessFilter.setResults(
-                        result.total
-                    );
-                }
-
-                // Only notify other components.
-                $('#yapita-business-filter').trigger(
-                    'yapita:routes:loaded',
-                    [result, append]
-                );
-            },
-
-            onError: (xhr, status) => {
-                console.error(
-                    '[Chasqui Ñan] List error:',
-                    status
-                );
             }
-        });
 
-        // ==========================================
-        // 6. BUSINESS FILTER
-        // ==========================================
+            if (mode === 'shop') {
 
-        yapitaBusinessFilter = new YapitaBusinessFilter(
-            YapitaBusinessFilterConfigVersion
-        );
+                return updateBusinessFilters({
 
-        return true;
-    }
+                    latitude,
+
+                    longitude,
+
+                    radiusKm
+
+                });
+
+            }
+
+            return false;
+
+        }
+
+    });
 
     // =========================================================
     // GLOBAL INSTANCE
@@ -4132,7 +3895,7 @@
 
         YapitaMapEvents.on(
             YapitaMapEventTypes.BUSINESSES_RENDERED,
-            ({ detail }) => {
+            ({detail}) => {
 
                 if (
                     !yapitaBusinessFilter ||

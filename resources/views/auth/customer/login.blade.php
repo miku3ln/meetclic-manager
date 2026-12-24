@@ -17,34 +17,10 @@ $rootUrlResetPassword = route("homePage") . "/" . app()->getLocale() . "/passwor
     @include('partials.auth.social-network.reward-modal-util')
     @include('partials.auth.social-network.social-network')
 
-    <script src="https://accounts.google.com/gsi/client"
-            async defer></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    @include('cityBook.partials.register-modal.assets.index-manager-google-auth')<!----DETAILS ROUTE--->
 
     <script>
-        // ==========================================
-        // YAPITA - SOCIAL NETWORK CONFIGURATION
-        // ==========================================
-
-        window.SocialNetworkConfig = {
-            google: {
-                enabled: true,
-                clientId: @json(config('services.google_modal_register.client_id')),
-                endpoint: @json(url('/auth/google/modal'))
-            },
-
-            facebook: {
-                enabled: false,
-                appId: null,
-                apiVersion: null,
-                endpoint: null
-            },
-
-            server: {
-                enabled: false,
-                endpoint: null
-            }
-        };
 
         // ==========================================
         // GOOGLE LOGIN INITIALIZATION

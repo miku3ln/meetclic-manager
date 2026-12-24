@@ -14,51 +14,98 @@
         // INITIALIZATION
         // ======================================
 
+        // ==========================================================
+// YAPITA ROUTES REQUEST - INITIALIZATION
+// ==========================================================
+
         init(options = {}) {
 
             this.cancel();
 
             this.config = $.extend(true, {}, {
 
+                // ==========================================
                 // ENDPOINT
+                // ==========================================
+
                 endpoint: null,
+
                 endpointSelector: null,
 
+                // ==========================================
                 // AJAX
+                // ==========================================
+
                 method: 'POST',
+
                 dataType: 'json',
+
                 csrfSelector: 'meta[name="csrf-token"]',
 
+                // ==========================================
                 // PAGINATION
+                // ==========================================
+
                 pagination: {
+
                     current: 1,
+
                     rowCount: 10
+
                 },
 
-                // LOCATION PROVIDER
+                // ==========================================
+                // DYNAMIC PROVIDERS
+                // ==========================================
+
                 getLocation: () => null,
 
+                getRadiusKm: () => getMapSearchRadius(),
+
+                // ==========================================
                 // DEFAULT FILTERS
+                // ==========================================
+
                 filters: {
+
                     searchPhrase: '',
+
                     radiusKm: null,
+
                     type_shortcut: [],
+
                     adventure_type: []
+
                 },
 
+                // ==========================================
                 // ADDITIONAL BACKEND PARAMETERS
+                // ==========================================
+
                 extraParams: {},
 
+                // ==========================================
                 // CALLBACKS
+                // ==========================================
+
+                onStart: null,
+
                 onSuccess: null,
+
                 onError: null,
+
                 onComplete: null,
 
-                debug: false,
-                onStart: null,
+                // ==========================================
+                // DEBUG
+                // ==========================================
+
+                debug: false
+
             }, options);
 
             return this;
+
         },
 
         // ======================================
@@ -138,126 +185,376 @@
         // BUILD FORM DATA
         // ======================================
 
+        // ==========================================================
+// COMPONENT: YAPITA ROUTES REQUEST
+// METHOD: BUILD FORM DATA
+// ==========================================================
+
         buildFormData(filters = {}) {
 
             const config = this.config;
 
             const formData = new FormData();
 
+            // ======================================================
+            // 1. MERGE FILTERS
+            // ======================================================
+
             const params = {
+
                 ...config.filters,
+
                 ...filters
+
             };
 
-            // PAGINATION
-            formData.set(
-                'current',
-                String(
-                    params.current ??
-                    config.pagination.current
-                )
-            );
+            // ======================================================
+            // 2. NUMBER VALIDATION
+            // ======================================================
 
-            formData.set(
-                'rowCount',
-                String(
-                    params.rowCount ??
-                    config.pagination.rowCount
-                )
-            );
+            const normalizeNumber = value => {
 
-            // SEARCH
-            formData.set(
-                'searchPhrase',
-                String(params.searchPhrase ?? '').trim()
-            );
+                if (
 
-            // GEOGRAPHICAL FILTERS
+                    value === null ||
+
+                    value === undefined ||
+
+                    String(value).trim() === ''
+
+                ) {
+
+                    return null;
+
+                }
+
+                const number = Number(value);
+
+                return Number.isFinite(number)
+
+                    ? number
+
+                    : null;
+
+            };
+
+            const normalizeRadius = value => {
+
+                const radius = normalizeNumber(value);
+
+                return radius !== null && radius > 0
+
+                    ? radius
+
+                    : null;
+
+            };
+
+            const normalizePositiveInteger = value => {
+
+                const number = normalizeNumber(value);
+
+                return Number.isInteger(number) && number > 0
+
+                    ? number
+
+                    : null;
+
+            };
+
+            // ======================================================
+            // 3. PAGINATION
+            // ======================================================
+
+            const current =
+
+                normalizePositiveInteger(params.current)
+
+                ?? normalizePositiveInteger(config.pagination.current)
+
+                ?? 1;
+
+            const rowCount =
+
+                normalizePositiveInteger(params.rowCount)
+
+                ?? normalizePositiveInteger(config.pagination.rowCount)
+
+                ?? 10;
+
+            formData.set('current', String(current));
+
+            formData.set('rowCount', String(rowCount));
+
+            // ======================================================
+            // 4. SEARCH PHRASE
+            // ======================================================
+
+            const searchPhrase = String(
+
+                params.searchPhrase ?? ''
+
+            ).trim();
+
+            formData.set('searchPhrase', searchPhrase);
+
+            // ======================================================
+            // 5. LOCATION PROVIDER
+            // ======================================================
+
             const location = (
+
                 typeof config.getLocation === 'function'
+
                     ? config.getLocation()
+
                     : null
+
             ) || {};
 
+            // ======================================================
+            // 6. RESOLVE SEARCH CENTER
+            // ======================================================
+
             const latitude =
-                params.latitude ?? location.latitude;
+
+                normalizeNumber(params.latitude)
+
+                ?? normalizeNumber(location.latitude);
 
             const longitude =
-                params.longitude ?? location.longitude;
 
-            const radiusKm = params.radiusKm;
+                normalizeNumber(params.longitude)
+
+                ?? normalizeNumber(location.longitude);
+
+            // ======================================================
+            // 7. RESOLVE SEARCH RADIUS
+            // ======================================================
+
+            // PRIORITY 1:
+            // Radius received by the current request.
+            // Preserves the radius during infinite scrolling.
+
+            const receivedRadius =
+
+                normalizeRadius(filters.radiusKm);
+
+            // PRIORITY 2:
+            // Current applied radius in YapitaBusinessFilter.
+
+            const radiusKm =
+
+                receivedRadius
+
+                ?? normalizeRadius(config.getRadiusKm?.())
+
+                ?? normalizeRadius(config.filters.radiusKm)
+
+                ?? normalizeRadius(radiusKmInit);
+
+            // ======================================================
+            // 8. VALIDATE GEOGRAPHICAL FILTERS
+            // ======================================================
 
             const hasLocation = (
+
                 latitude !== null &&
-                latitude !== undefined &&
-                latitude !== '' &&
+
                 longitude !== null &&
-                longitude !== undefined &&
-                longitude !== '' &&
+
                 radiusKm !== null &&
-                radiusKm !== undefined &&
-                radiusKm !== '' &&
-                Number.isFinite(Number(latitude)) &&
-                Number.isFinite(Number(longitude)) &&
-                Number.isFinite(Number(radiusKm)) &&
-                Number(latitude) >= -90 &&
-                Number(latitude) <= 90 &&
-                Number(longitude) >= -180 &&
-                Number(longitude) <= 180 &&
-                Number(radiusKm) > 0
+
+                latitude >= -90 &&
+
+                latitude <= 90 &&
+
+                longitude >= -180 &&
+
+                longitude <= 180
+
             );
+
+            // ======================================================
+            // 9. APPEND GEOGRAPHICAL FILTERS
+            // ======================================================
 
             if (hasLocation) {
 
-                formData.set('latitude', String(latitude));
-                formData.set('longitude', String(longitude));
-                formData.set('radiusKm', String(radiusKm));
+                formData.set(
+
+                    'latitude',
+
+                    String(latitude)
+
+                );
+
+                formData.set(
+
+                    'longitude',
+
+                    String(longitude)
+
+                );
+
+                formData.set(
+
+                    'radiusKm',
+
+                    String(radiusKm)
+
+                );
+
             }
 
-            // ROUTE FILTERS
+            // ======================================================
+            // 10. ROUTE FILTERS
+            // ======================================================
+
             formData.set(
+
                 'type_shortcut',
-                this.serializeValue(params.type_shortcut)
+
+                this.serializeValue(
+
+                    params.type_shortcut ?? []
+
+                )
+
             );
 
             formData.set(
+
                 'adventure_type',
-                this.serializeValue(params.adventure_type)
+
+                this.serializeValue(
+
+                    params.adventure_type ?? []
+
+                )
+
             );
 
-            // ADDITIONAL FILTERS
-            // Reserved keys are controlled above.
+            // ======================================================
+            // 11. RESERVED PARAMETERS
+            // ======================================================
 
             const reserved = new Set([
+
                 'current',
+
                 'rowCount',
+
                 'searchPhrase',
+
                 'latitude',
+
                 'longitude',
+
                 'radiusKm',
+
                 'type_shortcut',
+
                 'adventure_type'
+
             ]);
 
+            // ======================================================
+            // 12. ADDITIONAL PARAMETERS
+            // ======================================================
+
             const additional = {
+
                 ...config.extraParams,
+
                 ...params
+
             };
 
             Object.entries(additional).forEach(
+
                 ([key, value]) => {
 
                     if (reserved.has(key)) {
+
                         return;
+
                     }
 
                     this.appendParams(formData, {
+
                         [key]: value
+
                     });
+
                 }
+
             );
 
+            // ======================================================
+            // 13. DEBUG
+            // ======================================================
+
+            if (config.debug) {
+
+                console.groupCollapsed(
+
+                    '[Yapita Routes Request] Build FormData'
+
+                );
+
+                console.table({
+
+                    current,
+
+                    rowCount,
+
+                    searchPhrase,
+
+                    latitude,
+
+                    longitude,
+
+                    receivedRadius: filters.radiusKm,
+
+                    configuredRadius: config.filters.radiusKm,
+
+                    initialRadius: radiusKmInit,
+
+                    resolvedRadius: radiusKm,
+
+                    hasLocation
+
+                });
+
+                console.log(
+
+                    'Final API Parameters:',
+
+                    Object.fromEntries(formData.entries())
+
+                );
+
+                if (!hasLocation) {
+
+                    console.warn(
+
+                        '[Yapita Routes Request] Invalid search area.'
+
+                    );
+
+                }
+
+                console.groupEnd();
+
+            }
+
+            // ======================================================
+            // 14. RETURN REQUEST DATA
+            // ======================================================
+
             return formData;
+
         },
 
         // ======================================
@@ -318,7 +615,13 @@
             if (csrfToken) {
                 headers['X-CSRF-TOKEN'] = csrfToken;
             }
-            this.config.onStart?.(filters);
+            const requestParams = Object.fromEntries(
+
+                formData.entries()
+
+            );
+
+            this.config.onStart?.(requestParams);
             // ==================================
             // AJAX
             // ==================================

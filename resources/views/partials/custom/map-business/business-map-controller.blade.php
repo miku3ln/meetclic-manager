@@ -1,3 +1,566 @@
+<script id="yapita-search-radius-js">
+    function getMapSearchRadius() {
+
+        const mode = mapSearchState.getDiscoveryMode();
+
+        const radius = Number(
+            mapSearchState.getRadiusKm?.({mode})
+
+            ?? businessFilters.radiusKm
+
+            ?? radiusKmInit
+        );
+
+        return Number.isFinite(radius) && radius > 0
+
+            ? radius
+
+            : radiusKmInit;
+
+    }
+
+    const YapitaSearchRadius = {
+// ==========================================
+// ACTUALIZAR RADIO EN TIEMPO REAL
+// ==========================================
+
+        update: function (params = {}) {
+
+            if (!this.map) {
+
+                return false;
+
+            }
+
+            const data = this.validate(params);
+
+            if (!data) {
+
+                return false;
+
+            }
+
+            // SI TODAVÍA NO EXISTE LA CIRCUNFERENCIA
+
+            if (!this.halo || !this.boundary) {
+
+                return this.show(params);
+
+            }
+
+            const center = L.latLng(
+                data.latitude,
+
+                data.longitude
+            );
+
+            const radiusMeters = data.radiusKm * 1000;
+
+
+            // ======================================
+            // ACTUALIZAR HALO GAUSSIANO
+            // ======================================
+
+            this.halo.setLatLng(center);
+
+            this.halo.setRadius(radiusMeters);
+
+
+            // ======================================
+            // ACTUALIZAR CIRCUNFERENCIA
+            // ======================================
+
+            this.boundary.setLatLng(center);
+
+            this.boundary.setRadius(radiusMeters);
+
+
+            // ======================================
+            // ACTUALIZAR ETIQUETA
+            // ======================================
+
+            if (this.label) {
+
+                const content = document.createElement('span');
+
+                content.textContent = this.config.label.text.replace(
+                    '{radius}',
+
+                    String(data.radiusKm)
+                );
+
+                this.label
+
+                    .setLatLng(center)
+
+                    .setContent(content);
+
+            }
+
+
+            // ======================================
+            // ACTUALIZAR ESTADO
+            // ======================================
+
+            this.current = data;
+
+            this.kind = params.kind || 'search';
+
+
+            // REINICIAR LOS 15 SEGUNDOS
+
+            this.startTimer();
+
+            return true;
+
+        },
+        config: {
+
+            duration: 15000,
+
+            pane: 'yapita-search-radius-pane',
+
+            zIndex: 350,
+
+            color: '#4354E9',
+
+            halo: {
+
+                weight: 12,
+
+                opacity: .55
+
+            },
+
+            boundary: {
+
+                weight: 2,
+
+                opacity: .65,
+
+                fillOpacity: .045,
+
+                dashArray: '7 6'
+
+            },
+
+            label: {
+
+                enabled: true,
+
+                text: 'Radio: {radius} km'
+
+            }
+
+        },
+
+        map: null,
+
+        renderer: null,
+
+        halo: null,
+
+        boundary: null,
+
+        label: null,
+
+        timer: null,
+
+        kind: null,
+
+        current: null,
+
+
+        // ======================================
+        // INICIALIZACIÓN
+        // ======================================
+
+        init: function (map, options = {}) {
+
+            if (!map) {
+
+                return this;
+
+            }
+
+            this.destroy();
+
+            this.config = $.extend(
+                true,
+
+                {},
+
+                this.config,
+
+                options
+            );
+
+            this.map = map;
+
+
+            // ==================================
+            // CAPA INDEPENDIENTE DE LEAFLET
+            // ==================================
+
+            const pane = this.map.getPane(
+                this.config.pane
+            ) || this.map.createPane(
+                this.config.pane
+            );
+
+            pane.style.zIndex = this.config.zIndex;
+
+            pane.style.pointerEvents = 'none';
+
+
+            // SVG NECESARIO PARA EL EFECTO GAUSSIANO
+
+            this.renderer = L.svg({
+
+                pane: this.config.pane,
+
+                padding: 0.5
+
+            });
+
+            return this;
+
+        },
+
+
+        // ======================================
+        // VALIDAR PARÁMETROS
+        // ======================================
+
+        validate: function (params = {}) {
+
+            if (
+
+                params.latitude == null ||
+
+                params.longitude == null ||
+
+                params.radiusKm == null ||
+
+                String(params.latitude).trim() === '' ||
+
+                String(params.longitude).trim() === ''
+
+            ) {
+
+                return null;
+
+            }
+
+            const latitude = Number(params.latitude);
+
+            const longitude = Number(params.longitude);
+
+            const radiusKm = Number(params.radiusKm);
+
+            if (
+
+                !Number.isFinite(latitude) ||
+
+                !Number.isFinite(longitude) ||
+
+                !Number.isFinite(radiusKm) ||
+
+                Math.abs(latitude) > 90 ||
+
+                Math.abs(longitude) > 180 ||
+
+                radiusKm <= 0
+
+            ) {
+
+                return null;
+
+            }
+
+            return {
+
+                latitude,
+
+                longitude,
+
+                radiusKm
+
+            };
+
+        },
+
+
+        // ======================================
+        // MOSTRAR RADIO
+        // ======================================
+
+        show: function (params = {}) {
+
+            if (!this.map) {
+
+                return false;
+
+            }
+
+            const data = this.validate(params);
+
+            if (!data) {
+
+                return false;
+
+            }
+
+
+            // ELIMINAR RADIO Y TEMPORIZADOR ANTERIOR
+
+            this.hide();
+
+            this.current = data;
+
+            this.kind = params.kind || 'search';
+
+
+            const center = L.latLng(
+                data.latitude,
+
+                data.longitude
+            );
+
+
+            // LEAFLET UTILIZA METROS
+
+            const radiusMeters = data.radiusKm * 1000;
+
+            const color = params.color || this.config.color;
+
+
+            // ==================================
+            // HALO GAUSSIANO
+            // ==================================
+
+            this.halo = L.circle(center, {
+
+                renderer: this.renderer,
+
+                pane: this.config.pane,
+
+                radius: radiusMeters,
+
+                color: color,
+
+                weight: this.config.halo.weight,
+
+                opacity: this.config.halo.opacity,
+
+                fill: false,
+
+                interactive: false,
+
+                className: 'yapita-search-radius__halo'
+
+            }).addTo(this.map);
+
+
+            // ==================================
+            // CIRCUNFERENCIA REAL
+            // ==================================
+
+            this.boundary = L.circle(center, {
+
+                renderer: this.renderer,
+
+                pane: this.config.pane,
+
+                radius: radiusMeters,
+
+                color: color,
+
+                fillColor: color,
+
+                weight: this.config.boundary.weight,
+
+                opacity: this.config.boundary.opacity,
+
+                fillOpacity: this.config.boundary.fillOpacity,
+
+                dashArray: this.config.boundary.dashArray,
+
+                interactive: false,
+
+                className: 'yapita-search-radius__boundary'
+
+            }).addTo(this.map);
+
+
+            // ==================================
+            // ETIQUETA DEL RADIO
+            // ==================================
+
+            if (this.config.label.enabled) {
+
+                this.createLabel(center, data.radiusKm);
+
+            }
+
+
+            // ==================================
+            // DESAPARECER AUTOMÁTICAMENTE
+            // ==================================
+
+            this.startTimer();
+
+
+            return true;
+
+        },
+
+
+        // ======================================
+        // CREAR ETIQUETA
+        // ======================================
+
+        createLabel: function (center, radiusKm) {
+
+            const text = this.config.label.text.replace(
+                '{radius}',
+
+                String(radiusKm)
+            );
+
+            const content = document.createElement('span');
+
+            content.textContent = text;
+
+            this.label = L.tooltip({
+
+                permanent: true,
+
+                interactive: false,
+
+                direction: 'top',
+
+                offset: [0, -24],
+
+                opacity: 1,
+
+                className: 'yapita-search-radius__label'
+
+            })
+
+                .setLatLng(center)
+
+                .setContent(content)
+
+                .addTo(this.map);
+
+        },
+
+
+        // ======================================
+        // TEMPORIZADOR
+        // ======================================
+
+        startTimer: function () {
+
+            const self = this;
+
+            clearTimeout(this.timer);
+
+            this.timer = setTimeout(function () {
+
+                self.hide();
+
+            }, this.config.duration);
+
+        },
+
+
+        // ======================================
+        // OCULTAR ÚNICAMENTE LA PREVISUALIZACIÓN
+        // ======================================
+
+        hidePreview: function () {
+
+            if (this.kind === 'preview') {
+
+                this.hide();
+
+            }
+
+        },
+
+
+        // ======================================
+        // OCULTAR RADIO
+        // ======================================
+
+        hide: function () {
+
+            clearTimeout(this.timer);
+
+            this.timer = null;
+
+            if (this.halo) {
+
+                this.halo.remove();
+
+                this.halo = null;
+
+            }
+
+            if (this.boundary) {
+
+                this.boundary.remove();
+
+                this.boundary = null;
+
+            }
+
+            if (this.label) {
+
+                this.label.remove();
+
+                this.label = null;
+
+            }
+
+            this.current = null;
+
+            this.kind = null;
+
+        },
+
+
+        // ======================================
+        // DESTRUIR COMPONENTE
+        // ======================================
+
+        destroy: function () {
+
+            this.hide();
+
+            if (this.renderer && this.map) {
+
+                if (this.map.hasLayer(this.renderer)) {
+
+                    this.map.removeLayer(this.renderer);
+
+                }
+
+            }
+
+            this.renderer = null;
+
+            this.map = null;
+
+        }
+
+    };
+
+    window.YapitaSearchRadius = YapitaSearchRadius;
+
+</script>
 <script>
     class BusinessMapAreaUtil {
 
@@ -482,7 +1045,7 @@
         paddingMeters: 300
     });
 
-    let radiusKmInit = 6;
+    radiusKmInit = 2;
     let allowLocation = false;
     let latitude = 0.2343;
     let longitude = -78.2625;
@@ -508,7 +1071,7 @@
     // ==========================================
 
     const mapSearchState = {
-
+        getRadiusKm: null,
         map: null,
 
         // True only when the user drags the map.
@@ -532,7 +1095,11 @@
     };
 
     function configureMapSearchDiscovery(options = {}) {
+        if (typeof options.getRadiusKm === 'function') {
 
+            mapSearchState.getRadiusKm = options.getRadiusKm;
+
+        }
         if (typeof options.getDiscoveryMode === 'function') {
             mapSearchState.getDiscoveryMode =
                 options.getDiscoveryMode;
@@ -577,6 +1144,8 @@
         mapSearchState.userDragging = false;
 
         setMapSearchVisible(false);
+        YapitaSearchRadius.hidePreview();
+
     }
 
     // ==========================================
@@ -686,6 +1255,165 @@
     }
 
     // ==========================================
+    // PREVISUALIZAR RADIO DE FILTROS
+    // ==========================================
+
+    function previewSearchRadius(radiusKm) {
+
+        const map = mapSearchState.map;
+
+        if (!map) {
+
+            console.warn('[Yapita Radius] Mapa no disponible');
+
+            return false;
+
+        }
+
+        const mode = mapSearchState.getDiscoveryMode();
+
+        let reference =
+
+            mapSearchState.getReferenceCenter?.({
+
+                mode
+
+            }) ?? null;
+
+
+        // ======================================
+        // CENTRO DE BÚSQUEDA SHOP
+        // ======================================
+
+        if (!reference && mode === 'shop') {
+
+            reference = businessFilters;
+
+        }
+
+
+        // ======================================
+        // VALIDAR CENTRO
+        // ======================================
+
+        let data = YapitaSearchRadius.validate({
+
+            latitude: reference?.latitude ?? reference?.lat,
+
+            longitude: reference?.longitude ?? reference?.lng,
+
+            radiusKm: radiusKm
+
+        });
+
+
+        // ======================================
+        // CENTRO ALTERNATIVO
+        // ======================================
+
+        if (!data) {
+
+            const center = map.getCenter();
+
+            data = {
+
+                latitude: center.lat,
+
+                longitude: center.lng,
+
+                radiusKm: radiusKm
+
+            };
+
+        }
+
+
+        // ======================================
+        // ACTUALIZAR RADIO
+        // ======================================
+
+        const result = YapitaSearchRadius.update({
+
+            ...data,
+
+            kind: 'filter-preview'
+
+        });
+
+
+        console.log(
+            '[Yapita Radius] Actualización:',
+
+            result,
+
+            YapitaSearchRadius.current
+        );
+
+        return result;
+
+    }
+
+    // ==========================================
+    // EVENTOS DE RADIO DESDE LOS FILTROS
+    // ==========================================
+
+    function initSearchRadiusFilterEvents() {
+
+        const namespace = '.yapitaSearchRadiusFilters';
+
+        const selectors = [
+
+            'input[type="range"][data-yapita-filter="radiusKm"]',
+
+            'input[type="range"][data-yapita-filter="radius"]',
+
+            'input[type="range"][data-key="radiusKm"]',
+
+            'input[type="range"][data-key="radius"]',
+
+            '#ybf-extra-radius'
+
+        ].join(',');
+
+        $(document)
+
+            .off(namespace)
+
+            .on(
+                'input' + namespace + ' change' + namespace,
+
+                selectors,
+
+                function () {
+
+                    const radiusKm = Number(this.value);
+
+                    if (
+
+                        !Number.isFinite(radiusKm) ||
+
+                        radiusKm <= 0
+
+                    ) {
+
+                        return;
+
+                    }
+
+                    console.log(
+                        '[Yapita Radius] Radio cambiado:',
+
+                        radiusKm
+                    );
+
+                    previewSearchRadius(radiusKm);
+
+                }
+            );
+
+    }
+
+    // ==========================================
     // REGISTER SEARCH CONTROLS
     // ==========================================
 
@@ -751,12 +1479,15 @@
                 function (event) {
 
                     event.preventDefault();
+                    // ELIMINAR CIRCUNFERENCIA
 
+                    YapitaSearchRadius.hide();
                     clearPendingMapSearch();
                 }
             );
 
         clearPendingMapSearch();
+        initSearchRadiusFilterEvents();
     }
 
     /**
@@ -856,6 +1587,14 @@
         let mapLocationController = null;
 
         mapController.on('map:init', async ({map, count}) => {
+            YapitaSearchRadius.init(map, {
+
+                duration: 15000,
+
+                color: '#4354E9'
+
+            });
+
             initMapSearchControls(map);
             YapitaMapEvents.emit(
                 YapitaMapEventTypes.MAP_READY,
@@ -1056,70 +1795,116 @@
             );
         });
 
+        // ==========================================================
+// YAPITA MAP SEARCH - MOVEMENT MANAGEMENT
+// ==========================================================
+
         mapController.on('map:moveend', ({
+
                                              center,
+
                                              zoom
+
                                          }) => {
+
+            // ==========================================
+            // 1. VALIDATE MAP CENTER
+            // ==========================================
+
+            if (!isValidMapSearchCenter(center)) {
+
+                clearPendingMapSearch();
+
+                return;
+
+            }
+
+            // ==========================================
+            // 2. BUSINESS AREA - INFORMATION ONLY
+            // ==========================================
 
             const area = businessMapArea.validate(center);
 
-            // Preserve the existing global event.
+            // ==========================================
+            // 3. GLOBAL MAP EVENT
+            // ==========================================
+
             YapitaMapEvents.emit(
                 YapitaMapEventTypes.MAP_MOVED,
-                { center, zoom, area }
+
+                {
+
+                    center,
+
+                    zoom,
+
+                    area
+
+                }
             );
 
-            if (!isValidMapSearchCenter(center)) {
-                clearPendingMapSearch();
-                return;
-            }
+            // ==========================================
+            // 4. ONLY USER MOVEMENT
+            // ==========================================
 
-            // Only manual map dragging opens search.
             if (!mapSearchState.userDragging) {
+
                 return;
+
             }
 
             mapSearchState.userDragging = false;
 
+            // ==========================================
+            // 5. ACTIVE DISCOVERY MODE
+            // ==========================================
+
             const mode =
+
                 mapSearchState.getDiscoveryMode?.() ?? 'shop';
 
-            // Routes and Events do not use business bounds.
-            if (mode === 'routes' || mode === 'events') {
-                handleManualMapMove(center);
-                return;
-            }
+            // ==========================================
+            // 6. VALIDATE SUPPORTED MODES
+            // ==========================================
 
-            if (mode !== 'shop') {
+            const supportedModes = [
+
+                'shop',
+
+                'events',
+
+                'routes'
+
+            ];
+
+            if (!supportedModes.includes(mode)) {
+
                 clearPendingMapSearch();
+
                 return;
+
             }
 
-            // Preserve Shop's original behavior.
-            if (!area.available || !area.outside) {
-                clearPendingMapSearch();
-                return;
-            }
-
-            if (
-                businessRequest &&
-                businessRequest.readyState !== 4
-            ) {
-                return;
-            }
-
-            const latitude = Number(center.lat);
-            const longitude = Number(center.lng);
-
-            if (
-                Number(businessFilters.latitude) === latitude &&
-                Number(businessFilters.longitude) === longitude
-            ) {
-                clearPendingMapSearch();
-                return;
-            }
+            // ==========================================
+            // 7. VALIDATE GEOGRAPHICAL MOVEMENT
+            // ==========================================
 
             handleManualMapMove(center);
+
+            // ==========================================
+            // 8. CLEAR PREVIOUS EMPTY RESULTS MESSAGE
+            // ==========================================
+
+            // ==========================================
+// CLEAR PREVIOUS SEARCH MESSAGE
+// ==========================================
+
+            if (mapSearchState.pendingCenter) {
+
+                clearBusinessMessage();
+
+            }
+
         });
 
     }
@@ -1226,7 +2011,17 @@
             lat: visualCenter.lat,
             lng: visualCenter.lng
         };
+        YapitaSearchRadius.show({
 
+            latitude: visualCenter.lat,
+
+            longitude: visualCenter.lng,
+
+            radiusKm: getMapSearchRadius(),
+
+            kind: 'preview'
+
+        });
         // ==========================================
         // SHOW SEARCH BUTTON
         // ==========================================
@@ -1273,7 +2068,7 @@
         };
         return {
             ...businessFilters,
-           ... resultFilters,
+            ...resultFilters,
         };
     }
 
@@ -1332,7 +2127,17 @@
             beforeSend: function () {
 
                 setBusinessLoading(true);
+                YapitaSearchRadius.show({
 
+                    latitude: params.latitude,
+
+                    longitude: params.longitude,
+
+                    radiusKm: params.radiusKm,
+
+                    kind: 'search'
+
+                });
                 console.log(
                     'Consultando empresas:',
                     params
@@ -1367,21 +2172,32 @@
                 );
                 initMap([]);
                 clearBusinessMessage();
+                // ==========================================
+// UPDATE BUSINESS AREA
+// ==========================================
+
+                businessMapArea.setBusinesses(businesses);
+
+// ==========================================
+// UPDATE MAP MARKERS
+// ==========================================
+
+                initMap(businesses);
+
+// ==========================================
+// UPDATE RESULTS MESSAGE
+// ==========================================
+
+                clearBusinessMessage();
+
                 if (businesses.length === 0) {
 
                     showBusinessMessage(
-                        'No se encontraron empresas.',
+                        'No se encontraron empresas en esta zona.',
+
                         'info'
                     );
 
-                } else {
-// ==========================================
-// CALCULAR ÁREA GEOGRÁFICA
-// ==========================================
-
-                    businessMapArea.setBusinesses(businesses);
-
-                    initMap(businesses);
                 }
 
                 document.dispatchEvent(
@@ -1842,7 +2658,7 @@
         businessRequest = null;
 
         $(document).off('.businessMap');
-
+        YapitaSearchRadius.destroy();
         mapController?.destroy();
 
         mapController = null;
@@ -1870,6 +2686,7 @@
 
         clearPendingMapSearch();
         setBusinessLoading(false);
+        $(document).off('.yapitaSearchRadiusFilters');
     }
 
     function initModalYapita() {

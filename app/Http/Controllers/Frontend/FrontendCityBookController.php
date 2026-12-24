@@ -50,6 +50,7 @@ class FrontendCityBookController extends FrontendBaseController
 
         return view($renderView, $paramsSend);
     }
+
     public function managerInvitationOtavalo($language = 'es', $document = null)
     {
         $languageManager = $this->modelInitLanguage->managerLanguagePage($language);
@@ -167,6 +168,7 @@ class FrontendCityBookController extends FrontendBaseController
 
         return view($renderView, $paramsSend);
     }
+
     public function boardingEmbarkation($language = 'es')
     {
 
@@ -185,6 +187,7 @@ class FrontendCityBookController extends FrontendBaseController
         return view($renderView, $paramsSend);
 
     }
+
     public function boardingEmbarkationManagement($language = 'es')
     {
 
@@ -402,6 +405,7 @@ class FrontendCityBookController extends FrontendBaseController
             $result
         );
     }
+
     public function businessPullkay($language = 'es', $id = null, $type = 2)
     {
         if ($id) {
@@ -432,6 +436,7 @@ class FrontendCityBookController extends FrontendBaseController
 
         }
     }
+
     public function businessDetails($language = 'es', $id = null, $type = 2)
     {
         if ($id) {
@@ -730,6 +735,7 @@ class FrontendCityBookController extends FrontendBaseController
             $result
         );
     }
+
     public function getListS2DictionaryKichwaToCastilianAdmin()//CMS-TEMPLATE-MENU-CONTROLLER---KICHWA-CASTILIAN
     {
 
@@ -741,6 +747,7 @@ class FrontendCityBookController extends FrontendBaseController
             $result
         );
     }
+
     public function getApuntesAdmin($language = 'es')//CMS-TEMPLATE-MENU-CONTROLLER---KICHWA-CASTILIAN
     {
 
@@ -1235,6 +1242,7 @@ class FrontendCityBookController extends FrontendBaseController
 
         }
     }
+
     public function dictionaryWordsManagement($language = 'es')
     {
 
@@ -1252,6 +1260,7 @@ class FrontendCityBookController extends FrontendBaseController
 
         return view($renderView, $paramsSend);
     }
+
     public function rondinManagement($language = 'es')
     {
 
@@ -1268,13 +1277,14 @@ class FrontendCityBookController extends FrontendBaseController
         ]);
         return view($renderView, $paramsSend);
     }
-    public function participantes($language = 'es',$idEvent=0)
+
+    public function participantes($language = 'es', $idEvent = 0)
     {
         $nameProcess = 'participantes';
         $renderView = self::LAYOUT_MAIN . '.web.participantes';
         $languageManager = $this->modelInitLanguage->managerLanguagePage($language);
-        $modelType=new MapZoneEvent();
-        $zonesManager=   $modelType->findActiveAll();
+        $modelType = new MapZoneEvent();
+        $zonesManager = $modelType->findActiveAll();
         $language = $languageManager['language'];
         $paramsRequest = [];
         $paramsRequest['language'] = $language;
@@ -1284,17 +1294,18 @@ class FrontendCityBookController extends FrontendBaseController
             'paramsRequest' => $paramsRequest
 
         ]);
-        $paramsSend["zonesManager"]=$zonesManager;
-        $modelRewards= new EventBusinessPrize();
-        $canManage=true;
-        $users=   $modelRewards-> getUsersEvent(1,$canManage);
-        $paramsSend["users"]=$users;
-        $rewards=   $modelRewards-> getPrizesByEventId(1);
-        $paramsSend["rewards"]=$rewards;
-        $paramsSend["canManage"]=$canManage;
+        $paramsSend["zonesManager"] = $zonesManager;
+        $modelRewards = new EventBusinessPrize();
+        $canManage = true;
+        $users = $modelRewards->getUsersEvent(1, $canManage);
+        $paramsSend["users"] = $users;
+        $rewards = $modelRewards->getPrizesByEventId(1);
+        $paramsSend["rewards"] = $rewards;
+        $paramsSend["canManage"] = $canManage;
 
         return view($renderView, $paramsSend);
     }
+
     public function shopBusiness($language = 'es')
     {
         $nameProcess = 'shopBusiness';
@@ -1316,15 +1327,16 @@ class FrontendCityBookController extends FrontendBaseController
                 'search_value' => [
                     'term' => ''
                 ],
-                'category_id' =>  'all'
+                'category_id' => 'all'
             ]
         ];
 
         $data = $this->serviceUser->getCategoriesBusiness($params);
-        $paramsSend["categories"]=$data;
+        $paramsSend["categories"] = $data;
         return view($renderView, $paramsSend);
     }
-    public function shopBusinessV2($language="es")
+
+    public function shopBusinessV2($language = "es")
     {
 
         $nameProcess = 'shopBusiness';
@@ -1346,14 +1358,712 @@ class FrontendCityBookController extends FrontendBaseController
                 'search_value' => [
                     'term' => ''
                 ],
-                'category_id' =>  'all'
+                'category_id' => 'all'
             ]
         ];
 
         $data = $this->serviceUser->getCategoriesBusiness($params);
-        $paramsSend["categories"]=$data;
+        $yapitaMenu = $this->getMenuYapita($paramsSend);
+        $paramsSend["categories"] = $data;
+        $paramsSend["yapitaMenu"] = $yapitaMenu;
+
         return view($renderView, $paramsSend);
     }
+
+    private function getMenuYapita($params)
+    {
+        $userGamification = $params["userGamification"];
+        // ==========================================
+        // CONFIGURACIÓN GENERAL
+        // ==========================================
+
+        $yapitaMenuBase = [
+
+            'enabled' => true,
+
+            'keepNavigationVisible' => true,
+
+            'labels' => [
+
+                'menu' => 'Menú Yapita',
+                'welcome' => 'Explora Yapita',
+                'login' => 'Ingresar',
+                'register' => 'Crear cuenta',
+                'hello' => 'Hola,',
+                'profile' => 'Mi perfil',
+                'points' => 'Yapitas',
+                'wallet' => 'Mis Yapitas',
+                'manage' => 'Gestionar mi cuenta',
+                'management' => 'Gestión',
+                'shortcuts' => 'Accesos directos',
+                'exploration' => 'Exploración',
+                'close' => 'Cerrar',
+                'back' => 'Regresar',
+                'return' => 'Volver al mapa',
+                'logout' => 'Cerrar sesión'
+
+            ],
+
+            'icons' => [
+
+                'menu' => 'bi bi-list',
+                'close' => 'bi bi-x-lg',
+                'back' => 'bi bi-arrow-left',
+                'login' => 'bi bi-person',
+                'avatar' => 'bi bi-person-circle',
+                'wallet' => 'bi bi-coin',
+                'manage' => 'bi bi-gear',
+                'return' => 'bi bi-map',
+                'logout' => 'bi bi-box-arrow-right',
+                'expand' => 'bi bi-chevron-down',
+                'next' => 'bi bi-chevron-right'
+
+            ]
+
+        ];
+
+
+        // ==========================================
+        // MENÚ PÚBLICO
+        // Disponible con o sin autenticación
+        // ==========================================
+
+        $yapitaMenuPublic = [
+
+            // ======================================
+            // COMUNIDAD
+            // ======================================
+
+            [
+
+                'key' => 'community',
+
+                'label' => 'Comunidad',
+
+                'icon' => 'bi bi-people',
+
+                'children' => [
+
+                    [
+
+                        'key' => 'earn',
+
+                        'label' => __('frontend.menu.home'),
+
+                        'icon' => 'bi bi-coin',
+
+                        'url' => route('urlBase'),
+
+                        'highlight' => true
+
+                    ],
+
+                    [
+
+                        'key' => 'shop',
+
+                        'label' => __('frontend.menu.shop-page'),
+
+                        'icon' => 'bi bi-shop',
+
+                        'url' => route('shopBusiness', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'how-it-works',
+
+                        'label' => __('frontend.menu.gamification.activities'),
+
+                        'icon' => 'bi bi-info-circle',
+
+                        'url' => route('howItWorks', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'about-us',
+
+                        'label' => __('frontend.menu.about-us'),
+
+                        'icon' => 'bi bi-people',
+
+                        'url' => route('aboutUsBee', app()->getLocale())
+
+                    ],
+
+                    // ==============================
+                    // SUBMENÚ CULTURA
+                    // ==============================
+
+                    [
+
+                        'key' => 'culture',
+
+                        'label' => __('frontend.menu.project'),
+
+                        'icon' => 'bi bi-book',
+
+                        'expanded' => false,
+
+                        'children' => [
+
+                            [
+
+                                'key' => 'kichwa',
+
+                                'label' => __('frontend.menu.project.one'),
+
+                                'icon' => 'bi bi-translate',
+
+                                'url' => route('ricksichishun', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'events',
+
+                                'label' => __('frontend.menu.experiencesEvents'),
+
+                                'icon' => 'bi bi-calendar-event',
+
+                                'url' => route('events-manager', app()->getLocale())
+
+                            ]
+
+                        ]
+
+                    ]
+
+                ]
+
+            ],
+
+            // ======================================
+            // AYUDA
+            // ======================================
+
+            [
+
+                'key' => 'help',
+
+                'label' => 'Ayuda',
+
+                'icon' => 'bi bi-headset',
+
+                'children' => [
+
+                    [
+
+                        'key' => 'contact',
+
+                        'label' => __('frontend.menu.contact-us'),
+
+                        'icon' => 'bi bi-headset',
+
+                        'url' => route('contactUsBee', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'language',
+
+                        'label' => 'Idioma',
+
+                        'icon' => 'bi bi-globe',
+
+                        'action' => 'language',
+
+                        'description' => 'Español'
+
+                    ]
+
+                ]
+
+            ]
+
+        ];
+
+
+        // ==========================================
+        // CONFIGURACIÓN SIN AUTENTICACIÓN
+        // ==========================================
+
+        $yapitaMenuGuest = array_merge(
+
+            $yapitaMenuBase,
+
+            [
+
+                'auth' => [
+
+                    'login' => [
+
+                        'url' => route("homePage") . "/" . app()->getLocale() . "/login"
+
+                    ],
+
+                    'register' => [
+
+                        'url' => null
+
+                    ]
+
+                ],
+
+                'public' => $yapitaMenuPublic,
+
+                'shortcuts' => [],
+
+                'management' => []
+
+            ]
+
+        );
+
+
+        // ==========================================
+        // CONFIGURACIÓN CON AUTENTICACIÓN
+        // ==========================================
+
+        $yapitaMenuAuth = array_merge(
+
+            $yapitaMenuBase,
+
+            [
+
+                // ==================================
+                // DATOS DEL USUARIO
+                // ==================================
+
+                'user' => [
+
+                    'name' => $userGamification["user"]["name"] ?? "",//TODO DATA USER
+
+                    'avatar' => ($userGamification["user"]["avatar"]) ?? "",//TODO DATA USER
+
+                    'balance' => ($userGamification["points"]["bee"]) ?? 0,//TODO DATA USER
+
+                ],
+
+                // ==================================
+                // ACCIONES DE CUENTA
+                // ==================================
+
+                'auth' => [
+
+                    'profile' => [
+
+                        'url' => route('myProfile', app()->getLocale())
+
+                    ],
+
+                    'wallet' => [
+
+                        'url' => route('profileAccount', app()->getLocale())
+
+                    ],
+
+                    'logout' => [
+
+                        'url' => route("homePage") . "/" . app()->getLocale() . "/logout"
+
+                    ]
+
+                ],
+
+                // ==================================
+                // MENÚ PÚBLICO
+                // ==================================
+
+                'public' => $yapitaMenuPublic,
+
+                // ==================================
+                // ACCESOS DIRECTOS
+                // ==================================
+
+                'shortcuts' => [
+
+                    [
+
+                        'key' => 'profile',
+
+                        'label' => __('frontend.account.menu.profile'),
+
+                        'icon' => 'bi bi-person',
+
+                        'url' => route('myProfile', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'business',
+
+                        'label' => __('frontend.account.menu.my-business'),
+
+                        'icon' => 'bi bi-shop',
+
+                        'url' => route('business', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'partners',
+
+                        'label' => __('frontend.account.menu.my-bees'),
+
+                        'icon' => 'bi bi-buildings',
+
+                        'url' => route('bee', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'suggestions',
+
+                        'label' => __('frontend.account.menu.reviews'),
+
+                        'icon' => 'bi bi-chat-dots',
+
+                        'url' => route('reviewsTo', app()->getLocale())
+
+                    ]
+
+                ],
+
+                // ==================================
+                // GESTIÓN DE PROCESOS
+                // ==================================
+
+                'management' => [
+
+                    // ==============================
+                    // 1. MI CUENTA
+                    // ==============================
+
+                    [
+
+                        'key' => 'account',
+
+                        'label' => 'Mi cuenta',
+
+                        'icon' => 'bi bi-person-gear',
+
+                        'expanded' => true,
+
+                        'children' => [
+
+                            [
+
+                                'key' => 'dashboard',
+
+                                'label' => __('frontend.account.menu.dashboard'),
+
+                                'icon' => 'bi bi-speedometer2',
+
+                                'url' => route('profileAccount', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'profile',
+
+                                'label' => __('frontend.account.menu.profile'),
+
+                                'icon' => 'bi bi-person',
+
+                                'url' => route('myProfile', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'password',
+
+                                'label' => __('frontend.account.menu.change-password'),
+
+                                'icon' => 'bi bi-lock',
+
+                                'url' => route('password', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'mailbox',
+
+                                'label' => __('frontend.account.menu.suggestions-mailbox'),
+
+                                'icon' => 'bi bi-envelope',
+
+                                'url' => route('suggestionsMailBox', app()->getLocale())
+
+                            ]
+
+                        ]
+
+                    ],
+
+                    // ==============================
+                    // 2. MI ACTIVIDAD
+                    // ==============================
+
+                    [
+
+                        'key' => 'activity',
+
+                        'label' => 'Mi actividad',
+
+                        'icon' => 'bi bi-activity',
+
+                        'expanded' => true,
+
+                        'children' => [
+
+                            [
+
+                                'key' => 'orders',
+
+                                'label' => __('frontend.account.menu.records.one'),
+
+                                'icon' => 'bi bi-cart-check',
+
+                                'url' => route('orders', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'friends',
+
+                                'label' => __('frontend.account.menu.my-bees'),
+
+                                'icon' => 'bi bi-people',
+
+                                'url' => route('bee', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'suggestions',
+
+                                'label' => __('frontend.account.menu.reviews'),
+
+                                'icon' => 'bi bi-chat-dots',
+
+                                'url' => route('reviewsTo', app()->getLocale())
+
+                            ]
+
+                        ]
+
+                    ],
+
+                    // ==============================
+                    // 3. NEGOCIOS Y TRABAJO
+                    // ==============================
+
+                    [
+
+                        'key' => 'business-management',
+
+                        'label' => 'Negocios y trabajo',
+
+                        'icon' => 'bi bi-briefcase',
+
+                        'expanded' => true,
+
+                        'children' => [
+
+                            [
+
+                                'key' => 'business',
+
+                                'label' => __('frontend.account.menu.my-business'),
+
+                                'icon' => 'bi bi-shop',
+
+                                'url' => route('business', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'employment',
+
+                                'label' => __('frontend.account.menu.my-businessEmployer'),
+
+                                'icon' => 'bi bi-briefcase',
+
+                                'url' => route('businessEmployer', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'partners',
+
+                                'label' => __('frontend.account.menu.my-queens'),
+
+                                'icon' => 'bi bi-buildings',
+
+                                'url' => route('listingsQueen', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'points-sales',
+
+                                'label' => __('frontend.account.menu.records.two'),
+
+                                'icon' => 'bi bi-geo-alt',
+
+                                'url' => route('pointsSales', app()->getLocale())
+
+                            ]
+
+                        ]
+
+                    ],
+
+                    // ==============================
+                    // 4. HERRAMIENTAS ESPECIALES
+                    // ==============================
+
+                    [
+
+                        'key' => 'special-tools',
+
+                        'label' => 'Herramientas especiales',
+
+                        'icon' => 'bi bi-layers',
+
+                        'expanded' => false,
+
+                        'children' => [
+
+                            // ======================
+                            // GESTIÓN MARÍTIMA
+                            // ======================
+
+                            [
+
+                                'key' => 'maritime-management',
+
+                                'label' => 'Gestión marítima',
+
+                                'icon' => 'bi bi-water',
+
+                                'expanded' => false,
+
+                                'children' => [
+
+                                    [
+
+                                        'key' => 'boarding',
+
+                                        'label' => __('frontend.account.menu.records.three'),
+
+                                        'icon' => 'bi bi-water',
+
+                                        'url' => route('boardingEmbarkation', app()->getLocale())
+
+                                    ],
+
+                                    [
+
+                                        'key' => 'boarding-management',
+
+                                        'label' => __('frontend.account.menu.records.four'),
+
+                                        'icon' => 'bi bi-gear',
+
+                                        'url' => route('boardingEmbarkationManagement', app()->getLocale())
+
+                                    ]
+
+                                ]
+
+                            ],
+
+                            // ======================
+                            // GESTIÓN CULTURAL
+                            // ======================
+
+                            [
+
+                                'key' => 'culture-management',
+
+                                'label' => 'Gestión cultural',
+
+                                'icon' => 'bi bi-book',
+
+                                'expanded' => false,
+
+                                'children' => [
+
+                                    [
+
+                                        'key' => 'dictionary-management',
+
+                                        'label' => __('frontend.account.menu.records.five'),
+
+                                        'icon' => 'bi bi-translate',
+
+                                        'url' => route('dictionary-words-management', app()->getLocale())
+
+                                    ],
+
+                                    [
+
+                                        'key' => 'rondin-management',
+
+                                        'label' => __('frontend.account.menu.records.six'),
+
+                                        'icon' => 'bi bi-music-note-beamed',
+
+                                        'url' => route('rondin-management', app()->getLocale())
+
+                                    ]
+
+                                ]
+
+                            ]
+
+                        ]
+
+                    ]
+
+                ]
+
+            ]
+
+        );
+
+
+        // ==========================================
+        // CONFIGURACIÓN A ENVIAR AL COMPONENTE
+        // ==========================================
+
+        return Auth::check()
+
+            ? $yapitaMenuAuth
+
+            : $yapitaMenuGuest;
+
+
+    }
+
     public function reportViewManager($language = 'es')
     {
         $nameProcess = 'reportViewManager';
@@ -1371,18 +2081,20 @@ class FrontendCityBookController extends FrontendBaseController
 
         $reportFilterConfig =
             TrackingReportUtil::getFilterConfig();
-        $paramsSend["dataManagerPage"]["managerDataReports"]=$reportFilterConfig;
+        $paramsSend["dataManagerPage"]["managerDataReports"] = $reportFilterConfig;
         return view($renderView, $paramsSend);
     }
+
     /**
      * Validates report filters and returns statistical data
      * for the available report dimensions.
      */
     private function getTrackingReportDiagnostics(
         Request $request,
-        array $filters = [],
-        array $scope = []
-    ): array {
+        array   $filters = [],
+        array   $scope = []
+    ): array
+    {
 
         $database = DB::selectOne("
         SELECT
@@ -1456,6 +2168,7 @@ class FrontendCityBookController extends FrontendBaseController
 
         ];
     }
+
     public function getTrackingReportData(Request $request)
     {
 
@@ -1658,7 +2371,8 @@ class FrontendCityBookController extends FrontendBaseController
             return response()->json($result, 500);
         }
     }
-    public function getTrackingReportData2 (Request $request)
+
+    public function getTrackingReportData2(Request $request)
     {
 
         $result = [
@@ -1771,20 +2485,21 @@ class FrontendCityBookController extends FrontendBaseController
             report($exception);
 
             $result['message'] =
-                'No fue posible obtener la información del reporte.'.$exception->getMessage();
+                'No fue posible obtener la información del reporte.' . $exception->getMessage();
 
             return response()->json($result, 500);
         }
     }
+
     public function maskana($language = 'es')
     {
         $nameProcess = 'maskana';
         $renderView = self::LAYOUT_MAIN . '.web.maskana';
         $languageManager = $this->modelInitLanguage->managerLanguagePage($language);
         $type = request()->query('type');
-        $modelType=new MapZoneEvent();
-        $zoneManager=   $modelType->findActiveById($type);
-        $zonesManager=   $modelType->findActiveAll();
+        $modelType = new MapZoneEvent();
+        $zoneManager = $modelType->findActiveById($type);
+        $zonesManager = $modelType->findActiveAll();
 
         $language = $languageManager['language'];
         $paramsRequest = [];
@@ -1795,24 +2510,25 @@ class FrontendCityBookController extends FrontendBaseController
             'paramsRequest' => $paramsRequest
 
         ]);
-        $paramsSend["zoneManager"]=$zoneManager;
-        $paramsSend["zonesManager"]=$zonesManager;
-        $modelRewards= new EventBusinessPrize();
-        $rewards=   $modelRewards-> getPrizesByEventId(1);
-        $paramsSend["rewards"]=$rewards;
+        $paramsSend["zoneManager"] = $zoneManager;
+        $paramsSend["zonesManager"] = $zonesManager;
+        $modelRewards = new EventBusinessPrize();
+        $rewards = $modelRewards->getPrizesByEventId(1);
+        $paramsSend["rewards"] = $rewards;
 
-        $paramsSend["typeId"]=$type;
+        $paramsSend["typeId"] = $type;
 
         return view($renderView, $paramsSend);
     }
+
     public function karay($language = 'es')
     {
         $nameProcess = 'karay';
         $renderView = self::LAYOUT_MAIN . '.web.karay';
         $languageManager = $this->modelInitLanguage->managerLanguagePage($language);
-        $modelType=new MapZoneEvent();
-        $zoneManager=   $modelType->findActiveById(0);
-        $zonesManager=   $modelType->findActiveAll();
+        $modelType = new MapZoneEvent();
+        $zoneManager = $modelType->findActiveById(0);
+        $zonesManager = $modelType->findActiveAll();
 
         $language = $languageManager['language'];
         $paramsRequest = [];

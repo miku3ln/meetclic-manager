@@ -1,3 +1,112 @@
+<style id="yapita-search-radius-css">
+
+    /* ==========================================
+       YAPITA - SEARCH RADIUS
+    ========================================== */
+
+    .yapita-search-radius__halo {
+
+        pointer-events: none;
+
+        filter: blur(6px);
+
+        animation: yapita-search-radius-pulse
+        3s ease-in-out infinite;
+
+    }
+
+
+    /* ==========================================
+       BORDE PRINCIPAL
+    ========================================== */
+
+    .yapita-search-radius__boundary {
+
+        pointer-events: none;
+
+        stroke-linecap: round;
+
+        stroke-linejoin: round;
+
+        transition: opacity 300ms ease;
+
+    }
+
+
+    /* ==========================================
+       ETIQUETA DE RADIO
+    ========================================== */
+
+    .leaflet-tooltip.yapita-search-radius__label {
+
+        background: rgba(255, 255, 255, .94);
+
+        color: var(--yapita-color-primary, #4354E9);
+
+        border: 1px solid rgba(67, 84, 233, .18);
+
+        border-radius: 30px;
+
+        padding: 5px 12px;
+
+        font-family: inherit;
+
+        font-size: 12px;
+
+        font-weight: 600;
+
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .08);
+
+        pointer-events: none;
+
+    }
+
+    .yapita-search-radius__label::before {
+
+        display: none;
+
+    }
+
+
+    /* ==========================================
+       ANIMACIÓN GAUSSIANA
+    ========================================== */
+
+    @keyframes yapita-search-radius-pulse {
+
+        0%,
+        100% {
+
+            opacity: .30;
+
+        }
+
+        50% {
+
+            opacity: .75;
+
+        }
+
+    }
+
+
+    /* ==========================================
+       ACCESIBILIDAD
+    ========================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .yapita-search-radius__halo {
+
+            animation: none;
+
+            opacity: .45;
+
+        }
+
+    }
+
+</style>
 <style id="loading-yapita-map">
     /* ==========================================
    MANAGER MAP - CONTAINER

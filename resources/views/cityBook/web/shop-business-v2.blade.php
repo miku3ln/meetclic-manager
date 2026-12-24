@@ -1,108 +1,18 @@
+
 @extends('layouts.yapita')
-
-{{-- ==========================================
-     IDENTIDAD DE LA PÁGINA - HATUNA
-========================================== --}}
-
-@section('site-name', 'Yapita')
-
-@section('theme-color', '#143BCC')
-
-@section('status-bar-color', '#143BCC')
-
-@section('background-color', '#FFFFFF')
-
-@section('body-class', 'yapita-layout--map')
-
-{{-- ==========================================
-     SEO PRINCIPAL
-========================================== --}}
-
-@section('title',
-    'HATUNA | Comercios locales— Yapita'
-)
-
-@section('meta-description',
-    'Descubre negocios, productos y servicios locales. Con HATUNA de Yapita, cada compra fortalece la comunidad, la reciprocidad y nuestra identidad andina.'
-)
-
-@section('meta-author', 'Yapita')
-
-@section('meta-robots',
-    app()->environment('production')
-        ? 'index, follow, max-image-preview:large'
-        : 'noindex, nofollow'
-)
-
-@section('meta-canonical',
-    url('es/shop-business')
-)
-
-{{-- ==========================================
-     IMAGEN PRINCIPAL
-========================================== --}}
-
-@section('meta-image',
-    asset('public/yapitas/assets/meta/hatuna-og.jpg')
-)
-
-@section('meta-image-alt',
-    'HATUNA de Yapita: comercio local, reciprocidad y comunidad entre artesanos y productores locales.'
-)
-
-{{-- ==========================================
-     OPEN GRAPH
-     Facebook, WhatsApp y otras plataformas
-========================================== --}}
-
-@section('og-title',
-    'HATUNA | Más que comprar y vender, compartimos vida'
-)
-
-@section('og-description',
-    'Conecta con nuestros productores, artesanos y negocios locales. Descubre una nueva forma de comerciar que fortalece nuestra comunidad y valora nuestra identidad andina.'
-)
-
-@section('og-type', 'website')
-
-@section('og-locale', 'es_EC')
-
-{{-- ==========================================
-     TWITTER / X
-========================================== --}}
-
-@section('twitter-card', 'summary_large_image')
-
-@section('twitter-title',
-    'HATUNA | Compartimos vida con Yapita'
-)
-
-@section('twitter-description',
-    'Descubre los comercios y fortalece nuestra comunidad. Más que comprar y vender, compartimos vida.'
-)
-
-{{-- ==========================================
-     METADATOS ADICIONALES
-========================================== --}}
-
-@section('data-meta')
-
-    <meta property="og:image:width" content="1600">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:type" content="image/jpeg">
-@endsection
+@include('cityBook.web.shop-business-v2.partials.data.configuration-page')
 @section('data-css')
     <link
-        rel="stylesheet"
-        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-        crossorigin=""
+            rel="stylesheet"
+            href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+            integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+            crossorigin=""
     />
     <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet"/>
     <!-- Bootstrap Icons -->
     <link
-        rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
     >
     @include('cityBook.web.shop-business-v2.partials.assets.css.index')
 
@@ -110,6 +20,17 @@
     @include('partials.custom.map-business.assets.css.marker-manager')<!----MAP--->
     @include('cityBook.web.partials.shop-business.routes.details.assets.css-index')<!----DETAILS ROUTE--->
 
+    @include('partials.custom.yapitas.modals.assets.css-intro-manager-yapita')<!----MODAL SPONSER-REGISTER--->
+    @include('cityBook.partials.register-modal.assets.index-css')<!----MODAL SPONSER-REGISTER--->
+    @include('partials.auth.modals.modal-manager-reward')<!----MODAL SPONSER-REGISTER--->
+    <style>
+        .business-detail__route-badge {
+            display: none;
+        }
+        .leaflet-top.leaflet-left {
+            display: none;
+        }
+    </style>
 @endsection
 
 @section('data-content')
@@ -117,19 +38,19 @@
     @include('cityBook.web.partials.shop-business.actions')
 
     <div
-        id="yapita-map-manager"
-        class="yapita-map manager-map"
+            id="yapita-map-manager"
+            class="yapita-map manager-map"
     >
 
         {{-- MAPA PRINCIPAL --}}
 
         <div
 
-            id="business-map"
+                id="business-map"
 
-            class="yapita-map__canvas business-map-layout__map"
+                class="yapita-map__canvas business-map-layout__map"
 
-            aria-label="Mapa de exploración Yapita"
+                aria-label="Mapa de exploración Yapita"
 
         ></div>
 
@@ -137,11 +58,11 @@
 
         <div
 
-            id="business-map-loading"
+                id="business-map-loading"
 
-            class="yapita-map__loading d-none"
+                class="yapita-map__loading d-none"
 
-            role="status"
+                role="status"
 
         >
 
@@ -157,11 +78,11 @@
 
         <div
 
-            id="business-map-message"
+                id="business-map-message"
 
-            class="yapita-map__message alert d-none"
+                class="yapita-map__message alert d-none"
 
-            role="status"
+                role="status"
 
         ></div>
 
@@ -175,39 +96,180 @@
 
     @include('cityBook.web.shop-business-v2.partials.assets.js.index')
     @include('partials.custom.map-business.map-manager')
-    @include('cityBook.web.partials.shop-business.assets.yapita-register-modal')
+    @include('cityBook.web.partials.shop-business.assets.yapita-register-modal')<!----MODAL SPONSER-REGISTER--->
+    @include('cityBook.partials.register-modal.assets.index-manager-google-auth')<!----DETAILS ROUTE--->
+
+    @include('partials.custom.yapitas.modals.assets.js-intro-manager-yapita')<!----MODAL SPONSER-REGISTER--->
+    @include('cityBook.web.partials.shop-business.assets.util-social-network-authentication')<!----MODAL login--->
+
     @include('cityBook.web.shop-business.partials.business-response-data')
     @include('cityBook.web.partials.shop-business.routes.details.assets.js-index')<!----DETAILS ROUTE--->
     @include('partials.custom.map-business.maskana-map-location-controller')<!----MAP--->
     @include('partials.custom.map-business.business-map-controller')<!----MAP--->
+    <script>
+        $(document).ready(async function () {
+
+            try {
+
+                SocialNetworkLoginUtil.init(
+                    window.SocialNetworkConfig
+                );
+
+                initSocialLoginEvents();
+
+                await initGoogleLoginButton();
+
+            } catch (error) {
+
+                console.error(
+                    '[Social Login] Error de inicialización:',
+                    error
+                );
+
+            }
+
+        });
+
+        function initSocialLoginEvents() {
+            YapitaRewardModalUtil.init();
+            // ==========================================
+            // AUTH SUCCESS
+            // ==========================================
+// ==========================================
+// YAPITA - SOCIAL AUTH SUCCESS
+// ==========================================
+
+            $(document)
+                .off('social:auth:success.maskana')
+                .on('social:auth:success.maskana', function (event, detail) {
+
+                    const { provider, response } = detail || {};
+
+                    // ==========================================
+                    // 1. VALIDAR AUTENTICACIÓN
+                    // ==========================================
+
+                    if (response?.success !== true) {
+                        return;
+                    }
+
+                    console.log(
+                        '[Social Login] Autenticación correcta:',
+                        provider,
+                        response
+                    );
+
+                    // ==========================================
+                    // 2. OBTENER INFORMACIÓN
+                    // ==========================================
+
+                    const user = response?.data?.user;
+
+                    const gamification = response?.data?.gamification;
+
+                    const isCreate = user?.isCreate === true;
+
+                    const rewardSuccess =
+                        gamification?.success === true &&
+                        gamification?.data?.reward?.success === true;
+
+                    // ==========================================
+                    // 3. USUARIO EXISTENTE
+                    // ==========================================
+
+                    if (!isCreate || !rewardSuccess) {
+
+                        window.location.reload();
+                        return;
+                    }
+
+                    // ==========================================
+                    // 4. CERRAR MODAL DE REGISTRO
+                    // ==========================================
+
+                    const registerModalElement = document.getElementById(
+                        'yapitaRegisterModal'
+                    );
+
+                    if (!registerModalElement) {
+
+                        YapitaRewardModalUtil.show(response);
+
+                        return;
+                    }
+
+                    const registerModal = bootstrap.Modal.getInstance(
+                        registerModalElement
+                    );
+
+                    // ==========================================
+                    // 5. ESPERAR CIERRE DEL MODAL ANTERIOR
+                    // ==========================================
+
+                    if (
+                        registerModal &&
+                        registerModalElement.classList.contains('show')
+                    ) {
+
+                        $(registerModalElement)
+                            .one('hidden.bs.modal', function () {
+
+                                YapitaRewardModalUtil.show(response);
+
+                            });
+
+                        registerModal.hide();
+
+                    } else {
+
+                        YapitaRewardModalUtil.show(response);
+
+                    }
+
+                });
 
 
+            // ==========================================
+            // AUTH ERROR
+            // ==========================================
+            $(document)
+                .off('social:auth:error.maskana')
+                .on('social:auth:error.maskana', function (event, detail) {
 
+                    console.error('[Social Login] Error:', detail);
+
+                    alert(
+                        detail.message ||
+                        'No se pudo iniciar sesión. Inténtalo nuevamente.'
+                    );
+                });
+        }
+    </script>
 @endsection
 
 @section('data-floating')
 
     <div
-        id="yapita-explore"
-        class="yapita-explore"
+            id="yapita-explore"
+            class="yapita-explore"
     >
         <div
 
-            id="yapita-map-search"
+                id="yapita-map-search"
 
-            class="yapita-map-search"
+                class="yapita-map-search"
 
-            hidden
+                hidden
 
         >
 
             <button
 
-                type="button"
+                    type="button"
 
-                class="yapita-map-search__apply"
+                    class="yapita-map-search__apply"
 
-                data-role="map-search-apply"
+                    data-role="map-search-apply"
 
             >
 
@@ -219,13 +281,13 @@
 
             <button
 
-                type="button"
+                    type="button"
 
-                class="yapita-map-search__dismiss"
+                    class="yapita-map-search__dismiss"
 
-                data-role="map-search-dismiss"
+                    data-role="map-search-dismiss"
 
-                aria-label="Cerrar"
+                    aria-label="Cerrar"
 
             >
 
@@ -239,19 +301,19 @@
         =================================== --}}
 
         <form
-            id="yapita-search"
-            class="yapita-search"
-            role="search"
-            autocomplete="off"
+                id="yapita-search"
+                class="yapita-search"
+                role="search"
+                autocomplete="off"
         >
 
             {{-- EJECUTAR BÚSQUEDA --}}
 
             <button
-                type="submit"
-                id="yapita-search-submit"
-                class="yapita-search__submit"
-                aria-label="Buscar"
+                    type="submit"
+                    id="yapita-search-submit"
+                    class="yapita-search__submit"
+                    aria-label="Buscar"
             >
 
                 <i class="bi bi-search"
@@ -263,19 +325,19 @@
 
             <input
 
-                type="search"
+                    type="search"
 
-                id="yapita-search-input"
+                    id="yapita-search-input"
 
-                class="yapita-search__input"
+                    class="yapita-search__input"
 
-                placeholder="Buscar negocios, productos o servicios"
+                    placeholder="Buscar negocios, productos o servicios"
 
-                aria-label="Buscar negocios, productos o servicios"
+                    aria-label="Buscar negocios, productos o servicios"
 
-                enterkeyhint="search"
+                    enterkeyhint="search"
 
-                autocomplete="off"
+                    autocomplete="off"
 
             >
 
@@ -283,15 +345,15 @@
 
             <button
 
-                type="button"
+                    type="button"
 
-                id="yapita-search-clear"
+                    id="yapita-search-clear"
 
-                class="yapita-search__clear"
+                    class="yapita-search__clear"
 
-                aria-label="Limpiar búsqueda"
+                    aria-label="Limpiar búsqueda"
 
-                hidden
+                    hidden
             >
 
                 <i class="bi bi-x-lg"
@@ -304,21 +366,21 @@
             =============================== --}}
 
             <div
-                id="yapita-filters"
-                class="yapita-filters"
+                    id="yapita-filters"
+                    class="yapita-filters"
             >
 
                 <button
 
-                    type="button"
+                        type="button"
 
-                    id="yapita-filters-trigger"
+                        id="yapita-filters-trigger"
 
-                    class="yapita-filters__trigger"
+                        class="yapita-filters__trigger"
 
-                    aria-label="Abrir filtros"
+                        aria-label="Abrir filtros"
 
-                    aria-controls="yapita-explore-aside"
+                        aria-controls="yapita-explore-aside"
 
                 >
 
@@ -327,11 +389,11 @@
 
                     <span
 
-                        id="yapita-filters-count"
+                            id="yapita-filters-count"
 
-                        class="yapita-filters__count"
+                            class="yapita-filters__count"
 
-                        hidden
+                            hidden
 
                     >0</span>
 
@@ -347,11 +409,11 @@
 
         <nav
 
-            id="yapita-navigation"
+                id="yapita-navigation"
 
-            class="yapita-navigation"
+                class="yapita-navigation"
 
-            aria-label="Navegación principal"
+                aria-label="Navegación principal"
 
         >
 
@@ -373,25 +435,25 @@
 
 
     <aside
-        id="businessDetailAside"
-        class="business-map-aside business-map-aside--detail"
-        aria-label=" {{ __('frontend.maskana.business.detail') }}"
-        aria-hidden="true"
-        inert
+            id="businessDetailAside"
+            class="business-map-aside business-map-aside--detail"
+            aria-label=" {{ __('frontend.maskana.business.detail') }}"
+            aria-hidden="true"
+            inert
     >
 
         <button
-            type="button"
-            class="business-map-aside__close"
-            data-business-aside-close
-            aria-label="{{ __('frontend.maskana.business.close_detail') }}"
+                type="button"
+                class="business-map-aside__close"
+                data-business-aside-close
+                aria-label="{{ __('frontend.maskana.business.close_detail') }}"
         >
             &times;
         </button>
 
         <div
-            class="business-map-aside__content"
-            data-business-detail-content
+                class="business-map-aside__content"
+                data-business-detail-content
         ></div>
 
     </aside>
@@ -401,18 +463,18 @@
     ====================================== -->
 
     <aside
-        id="businessGroupAside"
-        class="business-map-aside business-map-aside--group"
-        aria-label="{{ __('frontend.maskana.businesses.at_location') }}"
-        aria-hidden="true"
-        inert
+            id="businessGroupAside"
+            class="business-map-aside business-map-aside--group"
+            aria-label="{{ __('frontend.maskana.businesses.at_location') }}"
+            aria-hidden="true"
+            inert
     >
 
         <button
-            type="button"
-            class="business-map-aside__close"
-            data-business-aside-close
-            aria-label="{{ __('frontend.maskana.businesses.close_list') }}"
+                type="button"
+                class="business-map-aside__close"
+                data-business-aside-close
+                aria-label="{{ __('frontend.maskana.businesses.close_list') }}"
         >
             &times;
         </button>
@@ -425,25 +487,21 @@
     </aside>
 
     <aside
-
         id="yapita-explore-aside"
-
-        class="offcanvas offcanvas-bottom
-               yapita-explore-aside"
-
+        class="offcanvas offcanvas-bottom yapita-explore-aside"
         tabindex="-1"
-
         aria-labelledby="yapita-explore-aside-title"
-
         data-bs-backdrop="false"
-
         data-bs-scroll="true"
-
     >
 
-        {{-- HEADER --}}
+        {{-- ==========================================
+             HEADER
+        =========================================== --}}
 
         <div class="yapita-explore-aside__header">
+
+            {{-- TÍTULO DINÁMICO --}}
 
             <div class="yapita-explore-aside__heading">
 
@@ -460,37 +518,69 @@
 
             </div>
 
-            <button
+            {{-- ======================================
+                 HEADER ACTIONS
+            ======================================= --}}
 
-                type="button"
+            <div class="yapita-explore-aside__header-actions">
 
-                class="yapita-explore-aside__close"
+                {{-- FILTERS SHORTCUT --}}
 
-                data-bs-dismiss="offcanvas"
+                <button
+                    type="button"
+                    id="yapita-explore-aside-filters-trigger"
+                    class="yapita-explore-aside__filters-trigger"
+                    aria-label="Abrir filtros"
+                    aria-controls="yapita-filters-form"
+                    title="Filtros"
 
-                aria-label="Cerrar"
+                >
 
-            >
+                    <i
+                        class="bi bi-sliders"
+                        aria-hidden="true"
+                    ></i>
 
-                <i class="bi bi-x-lg"
-                   aria-hidden="true"></i>
+                    <span
+                        id="yapita-explore-aside-filters-count"
+                        class="yapita-explore-aside__filters-count"
+                        hidden
+                    >0</span>
 
-            </button>
+                </button>
+
+                {{-- CLOSE ASIDE --}}
+
+                <button
+                    type="button"
+                    class="yapita-explore-aside__close"
+                    data-bs-dismiss="offcanvas"
+                    aria-label="Cerrar"
+                >
+
+                    <i
+                        class="bi bi-x-lg"
+                        aria-hidden="true"
+                    ></i>
+
+                </button>
+
+            </div>
 
         </div>
 
-        {{-- BODY DINÁMICO --}}
+        {{-- ==========================================
+             BODY DINÁMICO
+        =========================================== --}}
 
         <div
-
             id="yapita-explore-aside-body"
-
-            class="offcanvas-body
-                   yapita-explore-aside__body"
-
+            class="offcanvas-body yapita-explore-aside__body"
         ></div>
 
-        {{-- FORMULARIO DE FILTROS --}}
+        {{-- ==========================================
+             FORMULARIO DE FILTROS
+        =========================================== --}}
 
         <form
             id="yapita-filters-form"
@@ -498,10 +588,14 @@
             hidden
         >
 
+            {{-- CAMPOS DINÁMICOS --}}
+
             <div
                 id="yapita-filters-fields"
                 class="yapita-explore-aside__fields"
             ></div>
+
+            {{-- FOOTER --}}
 
             <div class="yapita-explore-aside__footer">
 
@@ -509,7 +603,7 @@
                     type="button"
                     id="yapita-filters-reset"
                     class="yapita-explore-aside__button
-                           yapita-explore-aside__button--secondary"
+                       yapita-explore-aside__button--secondary"
                 >
 
                     Limpiar
@@ -519,7 +613,7 @@
                 <button
                     type="submit"
                     class="yapita-explore-aside__button
-                           yapita-explore-aside__button--primary"
+                       yapita-explore-aside__button--primary"
                 >
 
                     Aplicar filtros
@@ -533,3 +627,8 @@
     </aside>
 
 @endpush
+@section('data-modal')
+    @include('cityBook.web.shop-business.partials.yapita.register.modal')<!----MODAL SPONSER-REGISTER--->
+    @include('partials.custom.yapitas.modals.intro-manager-yapita')<!----MODAL SPONSER-REGISTER--->
+
+@endsection

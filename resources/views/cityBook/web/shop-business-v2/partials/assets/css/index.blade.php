@@ -508,9 +508,8 @@
 
     }
 
-
     /* ==========================================
-       HEADER DEL ASIDE
+       HEADER
     ========================================== */
 
     .yapita-explore-aside__header {
@@ -520,6 +519,8 @@
         align-items: center;
 
         justify-content: space-between;
+
+        flex-shrink: 0;
 
         gap: 12px;
 
@@ -535,6 +536,8 @@
 
         align-items: center;
 
+        flex: 1;
+
         gap: 10px;
 
         min-width: 0;
@@ -542,6 +545,8 @@
     }
 
     .yapita-explore-aside__icon {
+
+        flex-shrink: 0;
 
         color: var(--yapita-mode-color);
 
@@ -551,6 +556,8 @@
 
     .yapita-explore-aside__title {
 
+        min-width: 0;
+
         margin: 0;
 
         color: var(--yapita-color-text);
@@ -559,11 +566,39 @@
 
         font-weight: 600;
 
+        line-height: 1.35;
+
+        overflow-wrap: anywhere;
+
     }
 
-    .yapita-explore-aside__close {
+    /* ==========================================
+       HEADER ACTIONS
+    ========================================== */
+
+    .yapita-explore-aside__header-actions {
 
         display: flex;
+
+        align-items: center;
+
+        justify-content: flex-end;
+
+        flex-shrink: 0;
+
+        gap: 8px;
+
+    }
+
+    /* ==========================================
+       FILTERS SHORTCUT
+    ========================================== */
+
+    .yapita-explore-aside__filters-trigger {
+
+        position: relative;
+
+        display: inline-flex;
 
         align-items: center;
 
@@ -571,9 +606,116 @@
 
         flex-shrink: 0;
 
-        width: 40px;
+        width: 44px;
 
-        height: 40px;
+        height: 44px;
+
+        padding: 0;
+
+        background-color: var(--yapita-mode-soft);
+
+        color: var(--yapita-mode-color);
+
+        border: 1px solid transparent;
+
+        border-radius: 50%;
+
+        font-size: 22px;
+
+        line-height: 1;
+
+        cursor: pointer;
+
+        transition:
+            transform .2s ease,
+            background-color .2s ease,
+            border-color .2s ease;
+
+    }
+
+    .yapita-explore-aside__filters-trigger:hover {
+
+        border-color: var(--yapita-mode-color);
+
+    }
+
+    .yapita-explore-aside__filters-trigger:active {
+
+        transform: scale(.94);
+
+    }
+
+    /* ==========================================
+       ACTIVE FILTERS
+    ========================================== */
+
+    .yapita-explore-aside__filters-trigger--active {
+
+        border-color: var(--yapita-mode-color);
+
+    }
+
+    /* ==========================================
+       FILTERS COUNT
+    ========================================== */
+
+    .yapita-explore-aside__filters-count {
+
+        position: absolute;
+
+        top: -4px;
+
+        right: -4px;
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        min-width: 20px;
+
+        height: 20px;
+
+        padding: 0 4px;
+
+        background-color: #FFD600;
+
+        color: #172044;
+
+        border: 2px solid var(--yapita-color-white);
+
+        border-radius: 20px;
+
+        font-size: 10px;
+
+        font-weight: 700;
+
+        line-height: 1;
+
+        pointer-events: none;
+
+    }
+
+    /* ==========================================
+       CLOSE BUTTON
+    ========================================== */
+
+    .yapita-explore-aside__close {
+
+        display: inline-flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        flex-shrink: 0;
+
+        width: 44px;
+
+        height: 44px;
+
+        padding: 0;
 
         color: var(--yapita-color-text);
 
@@ -583,8 +725,33 @@
 
         border-radius: 50%;
 
+        font-size: 18px;
+
+        cursor: pointer;
+
+        transition: transform .2s ease;
+
     }
 
+    .yapita-explore-aside__close:active {
+
+        transform: scale(.94);
+
+    }
+
+    /* ==========================================
+       ACCESSIBILITY
+    ========================================== */
+
+    .yapita-explore-aside__close:focus-visible,
+
+    .yapita-explore-aside__filters-trigger:focus-visible {
+
+        outline: 2px solid var(--yapita-mode-color);
+
+        outline-offset: 3px;
+
+    }
 
     /* ==========================================
        BODY
@@ -608,9 +775,8 @@
 
     }
 
-
     /* ==========================================
-       ACCIONES DINÁMICAS
+       DYNAMIC ACTIONS
     ========================================== */
 
     .yapita-explore-aside__action {
@@ -641,6 +807,8 @@
 
     .yapita-explore-aside__action-icon {
 
+        flex-shrink: 0;
+
         font-size: 20px;
 
     }
@@ -655,9 +823,8 @@
 
     }
 
-
     /* ==========================================
-       FORMULARIO DE FILTROS
+       FILTERS FORM
     ========================================== */
 
     .yapita-explore-aside__form {
@@ -720,14 +887,15 @@
 
     }
 
-
     /* ==========================================
-       BOTONES DEL ASIDE
+       FOOTER
     ========================================== */
 
     .yapita-explore-aside__footer {
 
         display: flex;
+
+        flex-shrink: 0;
 
         gap: 10px;
 
@@ -751,6 +919,8 @@
 
         font-weight: 600;
 
+        cursor: pointer;
+
     }
 
     .yapita-explore-aside__button--primary {
@@ -773,9 +943,75 @@
 
     }
 
+    /* ==========================================
+       HIDDEN ELEMENTS
+    ========================================== */
+
     .yapita-explore-aside [hidden] {
 
         display: none !important;
+
+    }
+
+    /* ==========================================
+       MOBILE RESPONSIVE
+    ========================================== */
+
+    @media (max-width: 575.98px) {
+
+        .yapita-explore-aside__header {
+
+            gap: 8px;
+
+            padding: 10px 12px;
+
+        }
+
+        .yapita-explore-aside__heading {
+
+            gap: 8px;
+
+        }
+
+        .yapita-explore-aside__title {
+
+            font-size: 14px;
+
+        }
+
+        .yapita-explore-aside__icon {
+
+            font-size: 22px;
+
+        }
+
+        .yapita-explore-aside__header-actions {
+
+            gap: 6px;
+
+        }
+
+        .yapita-explore-aside__filters-trigger {
+
+            font-size: 20px;
+
+        }
+
+    }
+
+    /* ==========================================
+       REDUCED MOTION
+    ========================================== */
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .yapita-explore-aside__filters-trigger,
+
+        .yapita-explore-aside__close {
+
+            transition: none;
+
+        }
 
     }
 
@@ -2883,4 +3119,9 @@
 
     }
 
+</style>
+<style>
+    .yapita-map-search {
+        bottom: 143px !important;
+    }
 </style>
