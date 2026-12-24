@@ -1894,14 +1894,7 @@ target="_blank"
     }
 
     window.BusinessMapHtmlUtil = BusinessMapHtmlUtil;
-    const escapeHtml = (value) =>
-        String(value ?? '').replace(/[&<>"']/g, c => ({
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#39;'
-        }[c]));
+
     const safeUrl = (value) => {
         if (!value || value === 'null') return '';
 

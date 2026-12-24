@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api;
 
 use App\Models\BusinessByRoutesMap;
+use App\Models\Events\Event;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use App\Services\BusinessAppService;
 use App\Http\Controllers\Controller;
+use InvalidArgumentException;
 
 
 class BusinessAppController extends Controller
@@ -90,7 +92,26 @@ class BusinessAppController extends Controller
 
         return response()->json($data);
     }
+    public function searchNearbyEventsManager(Request $request)
+    {
+        try {
 
+            $model = new Event();
+
+            $result = $model->getDataEventsYapitas(
+                $request->all()
+            );
+
+            return response()->json($result);
+
+        } catch (InvalidArgumentException $e) {
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+    }
     public function getRouteManagerById(Request $request)
     {
         $validated = $request->validate([

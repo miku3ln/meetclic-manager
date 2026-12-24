@@ -1094,33 +1094,7 @@
         canLoadBusinesses: () => true,
     };
 
-    function configureMapSearchDiscovery(options = {}) {
-        if (typeof options.getRadiusKm === 'function') {
 
-            mapSearchState.getRadiusKm = options.getRadiusKm;
-
-        }
-        if (typeof options.getDiscoveryMode === 'function') {
-            mapSearchState.getDiscoveryMode =
-                options.getDiscoveryMode;
-        }
-
-        if (typeof options.getReferenceCenter === 'function') {
-            mapSearchState.getReferenceCenter =
-                options.getReferenceCenter;
-        }
-
-        if (typeof options.onApply === 'function') {
-            mapSearchState.onApply = options.onApply;
-        }
-
-        if (typeof options.canLoadBusinesses === 'function') {
-            mapSearchState.canLoadBusinesses =
-                options.canLoadBusinesses;
-        }
-
-        return mapSearchState;
-    }
 
     // ==========================================
     // SHOW / HIDE SEARCH CONTROL
@@ -1916,7 +1890,9 @@
         // ==========================================
 
         if (!isValidMapSearchCenter(center)) {
+
             clearPendingMapSearch();
+
             return;
         }
 
@@ -1938,15 +1914,19 @@
         if (
             typeof mapSearchState.getReferenceCenter === 'function'
         ) {
+
             reference = mapSearchState.getReferenceCenter({
                 mode,
                 center
             });
         }
 
-        // Legacy fallback for pages using Shop only.
+        // Legacy fallback for Shop.
+
         if (reference == null && mode === 'shop') {
+
             reference = businessFilters;
+
         }
 
         // ==========================================
@@ -1963,82 +1943,194 @@
         // ==========================================
 
         const referenceLat = Number(
-            reference?.latitude ?? reference?.lat
+            reference?.latitude ?? reference?.lat ?? NaN
         );
 
         const referenceLng = Number(
-            reference?.longitude ?? reference?.lng
+            reference?.longitude ?? reference?.lng ?? NaN
         );
 
         const validReference =
+
             reference != null &&
+
             Number.isFinite(referenceLat) &&
+
             Number.isFinite(referenceLng) &&
+
             Math.abs(referenceLat) <= 90 &&
+
             Math.abs(referenceLng) <= 180;
 
         // ==========================================
-        // COMPARE DISTANCE
+        // CURRENT SEARCH RADIUS
         // ==========================================
+
+        const radiusKm = getMapSearchRadius();
+
+        const searchedRadiusKm = Number(
+            mode === 'shop'
+                ? businessFilters.radiusKm
+                : radiusKm
+        );
+
+        const radiusMeters = searchedRadiusKm * 1000;
+
+        const minDistanceMeters = Number(
+            mapSearchState.minDistanceMeters ?? 150
+        );
+
+        // ==========================================
+        // VALIDATE AVAILABLE BUSINESSES
+        // ==========================================
+
+        const hasBusinesses =
+
+            mode === 'shop' &&
+
+            typeof businessMapArea !== 'undefined' &&
+
+            businessMapArea.hasArea();
+
+        // ==========================================
+        // COMPARE GEOGRAPHICAL COVERAGE
+        // ==========================================
+
+        let distanceMeters = null;
 
         if (validReference) {
 
             const searchedCenter = L.latLng(
+
                 referenceLat,
+
                 referenceLng
+
             );
 
-            const distanceMeters =
+            distanceMeters =
                 searchedCenter.distanceTo(visualCenter);
 
+            // ======================================
+            // CASE 1: BUSINESSES FOUND
+            // ======================================
+            // Do not suggest searching while the
+            // map center remains inside the area.
+
             if (
-                distanceMeters <
-                mapSearchState.minDistanceMeters
+
+                hasBusinesses &&
+
+                Number.isFinite(radiusMeters) &&
+
+                radiusMeters > 0 &&
+
+                distanceMeters <= radiusMeters
+
             ) {
+
                 clearPendingMapSearch();
+
+                console.debug(
+                    '[Yapita Map] Dentro del área consultada',
+                    {
+                        mode,
+                        distanceMeters,
+                        radiusMeters,
+                        hasBusinesses
+                    }
+                );
+
                 return;
             }
-        }
 
-        // When a mode has no previous reference,
-        // allow searching from the current visual area.
+            // ======================================
+            // CASE 2: MINIMUM MAP MOVEMENT
+            // ======================================
+            // Allows a new search when no results
+            // were found in the previous query.
+
+            if (distanceMeters < minDistanceMeters) {
+
+                clearPendingMapSearch();
+
+                return;
+
+            }
+        }
 
         // ==========================================
         // SAVE PENDING CENTER
         // ==========================================
 
         mapSearchState.pendingCenter = {
+
             lat: visualCenter.lat,
+
             lng: visualCenter.lng
+
         };
+
+        // ==========================================
+        // SHOW SEARCH RADIUS PREVIEW
+        // ==========================================
+
         YapitaSearchRadius.show({
 
             latitude: visualCenter.lat,
 
             longitude: visualCenter.lng,
 
-            radiusKm: getMapSearchRadius(),
+            radiusKm: radiusKm,
 
             kind: 'preview'
 
         });
+
         // ==========================================
         // SHOW SEARCH BUTTON
         // ==========================================
 
         setMapSearchVisible(true);
 
+        // ==========================================
+        // DEBUG
+        // ==========================================
+
         console.debug(
+
             '[Yapita Map] Nueva zona disponible',
+
             {
+
                 mode,
+
+                hasBusinesses,
+
+                radiusKm,
+
+                searchedRadiusKm,
+
+                distanceMeters,
+
+                radiusMeters,
+
+                minDistanceMeters,
+
                 pendingCenter: mapSearchState.pendingCenter,
+
                 reference: validReference
+
                     ? {
+
                         latitude: referenceLat,
+
                         longitude: referenceLng
+
                     }
+
                     : null
+
             }
         );
     }

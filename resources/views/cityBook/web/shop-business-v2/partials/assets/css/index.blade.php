@@ -1,3 +1,5 @@
+@include('partials.custom.yapitas.index-css-task-yapita')
+
 <style
     id="yapita-search-css"
     data-module="home"
@@ -271,20 +273,26 @@
 >
 
     /* ==========================================
-       NAVEGACIÓN PRINCIPAL
+       NAVIGATION
     ========================================== */
 
     .yapita-navigation {
 
+        --yapita-nav-count: 4;
+
         display: grid;
 
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns:
+            repeat(
+                var(--yapita-nav-count),
+                minmax(0, 1fr)
+            );
 
-        gap: 5px;
+        gap: 4px;
 
         width: 100%;
 
-        padding: 6px;
+        padding: 5px;
 
         background-color: var(--yapita-color-white);
 
@@ -298,9 +306,8 @@
 
     }
 
-
     /* ==========================================
-       ITEMS DEL MENÚ
+       NAVIGATION ITEM
     ========================================== */
 
     .yapita-navigation__item {
@@ -313,13 +320,13 @@
 
         justify-content: center;
 
-        gap: 4px;
+        gap: 3px;
 
         min-width: 0;
 
-        min-height: 62px;
+        min-height: 54px;
 
-        padding: 8px 4px;
+        padding: 6px 3px;
 
         background-color: var(--yapita-item-soft);
 
@@ -331,18 +338,26 @@
 
         cursor: pointer;
 
+        touch-action: manipulation;
+
         transition:
             transform var(--yapita-transition),
-            border-color var(--yapita-transition);
+            border-color var(--yapita-transition),
+            background-color var(--yapita-transition);
 
     }
+
+    /* ==========================================
+       ACTIVE STATE
+    ========================================== */
 
     .yapita-navigation__item.is-active {
 
         border-color: var(--yapita-item-color);
 
-        box-shadow: inset 0 0 0 1px
-        var(--yapita-item-color);
+        box-shadow:
+            inset 0 0 0 1px
+            var(--yapita-item-color);
 
     }
 
@@ -360,19 +375,29 @@
 
     }
 
+    /* ==========================================
+       ICON
+    ========================================== */
+
     .yapita-navigation__icon {
 
-        font-size: 25px;
+        display: block;
+
+        font-size: 22px;
 
         line-height: 1;
 
     }
 
+    /* ==========================================
+       LABEL
+    ========================================== */
+
     .yapita-navigation__label {
 
         max-width: 100%;
 
-        font-size: 13px;
+        font-size: 12px;
 
         font-weight: 600;
 
@@ -380,19 +405,83 @@
 
         text-align: center;
 
+        white-space: nowrap;
+
+        overflow: hidden;
+
+        text-overflow: ellipsis;
+
     }
+
+    /* ==========================================
+       SMALL MOBILE
+    ========================================== */
 
     @media (max-width: 359.98px) {
 
+        .yapita-navigation {
+
+            gap: 3px;
+
+            padding: 4px;
+
+        }
+
+        .yapita-navigation__item {
+
+            min-height: 49px;
+
+            padding: 5px 2px;
+
+            gap: 3px;
+
+        }
+
         .yapita-navigation__icon {
 
-            font-size: 22px;
+            font-size: 20px;
 
         }
 
         .yapita-navigation__label {
 
             font-size: 11px;
+
+        }
+
+    }
+
+    /* ==========================================
+       DESKTOP
+    ========================================== */
+
+    @media (min-width: 768px) {
+
+        .yapita-navigation__item {
+
+            min-height: 58px;
+
+        }
+
+        .yapita-navigation__icon {
+
+            font-size: 24px;
+
+        }
+
+        .yapita-navigation__label {
+
+            font-size: 13px;
+
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .yapita-navigation__item {
+
+            transition: none;
 
         }
 
@@ -3124,4 +3213,809 @@
     .yapita-map-search {
         bottom: 143px !important;
     }
+</style>
+<style
+    id="yapita-discovery-event-card-css"
+    data-module="home"
+    data-component="discovery-event-card"
+>
+
+    /* ==========================================
+       CONTENEDOR DE IMAGEN
+    ========================================== */
+
+    .yapita-discovery-card__media {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        background-color: #F4F5F8;
+    }
+
+    .yapita-discovery-card__media
+    .yapita-discovery-card__image {
+
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+
+    }
+
+    .yapita-discovery-card__placeholder {
+
+        position: absolute;
+        inset: 0;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        background-color: var(
+            --yapita-mode-soft,
+            #FFF2D1
+        );
+
+        color: var(
+            --yapita-mode-color,
+            #A56800
+        );
+
+        font-size: 36px;
+
+    }
+
+    /* ==========================================
+       PRECIO
+    ========================================== */
+
+    .yapita-discovery-card__price {
+
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 1;
+
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+
+        padding: 6px 10px;
+
+        border-radius: 30px;
+
+        font-size: 12px;
+        font-weight: 700;
+
+        box-shadow: 0 2px 8px rgba(0, 0, 0, .12);
+
+    }
+
+    .yapita-discovery-card__price--free {
+
+        background-color: #E5F7EB;
+        color: #167D39;
+
+    }
+
+    .yapita-discovery-card__price--paid {
+
+        background-color: #FFF2D1;
+        color: #925B00;
+
+    }
+
+    .yapita-discovery-card__price--unknown {
+
+        background-color: #F1F3F6;
+        color: #667085;
+
+    }
+
+    /* ==========================================
+       INFORMACIÓN DEL EVENTO
+    ========================================== */
+
+    .yapita-discovery-card__metadata {
+
+        padding: 10px 0;
+
+    }
+
+    .yapita-discovery-card__schedule {
+
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+
+    }
+
+    .yapita-discovery-card__meta-item {
+
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+
+        color: #5D6475;
+
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.5;
+
+        text-align: left;
+
+    }
+
+    .yapita-discovery-card__meta-item i {
+
+        flex-shrink: 0;
+
+        color: #A56800;
+
+        font-size: 15px;
+
+    }
+
+    /* ==========================================
+       RESPONSIVE
+    ========================================== */
+
+    @media (max-width: 576px) {
+
+        .yapita-discovery-card__price {
+
+            top: 8px;
+            right: 8px;
+
+            padding: 5px 9px;
+
+            font-size: 11px;
+
+        }
+
+        .yapita-discovery-card__meta-item {
+
+            font-size: 12px;
+
+        }
+
+    }
+
+</style>
+<style
+    id="yapita-events-filters-css"
+    data-module="home"
+    data-component="events-filters"
+>
+
+    /* ==========================================
+       CONTENEDOR GENERAL
+    ========================================== */
+
+    #yapita-filters-fields[data-mode="events"] {
+
+        display: grid;
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        align-content: start;
+
+        gap: 12px;
+
+    }
+
+    #yapita-filters-fields[data-mode="events"] > * {
+
+        grid-column: 1 / -1;
+
+        min-width: 0;
+
+    }
+
+    /* ==========================================
+       PRECIO - DOS COLUMNAS
+    ========================================== */
+
+    #yapita-filters-fields[data-mode="events"]
+    [data-card-field="priceType"] {
+
+        display: grid;
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 8px;
+
+    }
+
+    /* ==========================================
+       FECHA - TRES COLUMNAS
+    ========================================== */
+
+    #yapita-filters-fields[data-mode="events"]
+    [data-card-field="date"] {
+
+        display: grid;
+
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+
+        gap: 8px;
+
+    }
+
+    /* ==========================================
+       CARDS COMPACTAS
+    ========================================== */
+
+    #yapita-filters-fields[data-mode="events"]
+    .yapita-explore-aside__card {
+
+        min-width: 0;
+
+        min-height: 60px;
+
+        padding: 8px;
+
+        gap: 5px;
+
+        border-radius: 12px;
+
+    }
+
+    #yapita-filters-fields[data-mode="events"]
+    .yapita-explore-aside__card-icon {
+
+        font-size: 22px;
+
+    }
+
+    #yapita-filters-fields[data-mode="events"]
+    .yapita-explore-aside__card-label {
+
+        font-size: 12px;
+
+        line-height: 1.2;
+
+    }
+
+    /* ==========================================
+       PRECIO HORIZONTAL
+    ========================================== */
+
+    [data-card-field="priceType"]
+    .yapita-explore-aside__card {
+
+        flex-direction: row;
+
+        justify-content: center;
+
+        align-items: center;
+
+        min-height: 54px;
+
+        padding: 10px 20px;
+
+    }
+
+    /* ==========================================
+       CATEGORÍAS HORIZONTALES
+    ========================================== */
+
+    #yapita-filters-fields[data-mode="events"]
+    [data-card-field="categoryIds"] {
+
+        display: flex;
+
+        flex-wrap: nowrap;
+
+        gap: 8px;
+
+        overflow-x: auto;
+
+        overflow-y: hidden;
+
+        scroll-snap-type: x proximity;
+
+        padding-bottom: 5px;
+
+    }
+
+    [data-card-field="categoryIds"]
+    .yapita-explore-aside__card {
+
+        flex: 0 0 110px;
+
+        scroll-snap-align: start;
+
+    }
+
+    /* ==========================================
+       RANGO HORIZONTAL
+    ========================================== */
+
+    #yapita-filters-fields[data-mode="events"]
+    [data-yapita-filter-group="dateFrom"],
+
+    #yapita-filters-fields[data-mode="events"]
+    [data-yapita-filter-group="dateTo"] {
+
+        grid-column: span 1;
+
+        min-width: 0;
+
+    }
+
+    #yapita-filters-fields[data-mode="events"]
+    input[type="date"] {
+
+        width: 100%;
+
+        min-width: 0;
+
+        font-size: 13px;
+
+        padding: 9px 7px;
+
+    }
+
+    /* ==========================================
+       ESTADO ACTIVO
+    ========================================== */
+
+    #yapita-filters-fields[data-mode="events"]
+    .yapita-explore-aside__card--active {
+
+        background-color: var(--yapita-mode-soft);
+
+        border-color: var(--yapita-mode-color);
+
+        color: var(--yapita-mode-color);
+
+    }
+
+    #yapita-filters-fields[data-mode="events"]
+    [hidden] {
+
+        display: none !important;
+
+    }
+
+</style>
+<style id="yapita-events-filters-css" data-module="home" data-component="events-filters">
+    #yapita-filters-fields[data-mode="events"] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+        gap: 12px;
+    }
+
+    #yapita-filters-fields[data-mode="events"] > * {
+        grid-column: 1 / -1;
+        min-width: 0;
+    }
+
+    #yapita-filters-fields[data-mode="events"] [data-card-field="priceType"] {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    #yapita-filters-fields[data-mode="events"] [data-card-field="date"] {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    #yapita-filters-fields[data-mode="events"] .yapita-explore-aside__card {
+        position: relative;
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        padding: 8px 12px;
+        gap: 4px;
+        border-radius: 10px;
+    }
+
+    #yapita-filters-fields[data-mode="events"] [data-card-field="priceType"] .yapita-explore-aside__card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        min-height: 44px;
+    }
+
+    #yapita-filters-fields[data-mode="events"] .yapita-explore-aside__card-icon {
+        font-size: 19px;
+    }
+
+    #yapita-filters-fields[data-mode="events"] .yapita-explore-aside__card-label {
+        font-size: 12px;
+        line-height: 1.25;
+        white-space: normal;
+    }
+
+    #yapita-filters-fields[data-mode="events"] .yapita-explore-aside__card--active {
+        background-color: var(--yapita-mode-soft, #FFF2D1);
+        border-color: var(--yapita-mode-color, #A56800);
+        color: var(--yapita-mode-color, #A56800);
+    }
+
+    #yapita-filters-fields[data-mode="events"] [data-value="FREE"] .yapita-explore-aside__card-icon {
+        color: #198754;
+    }
+
+    #yapita-filters-fields[data-mode="events"] [data-card-field="categoryIds"] {
+        display: flex;
+        flex-wrap: nowrap;
+        gap: 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x proximity;
+        padding-bottom: 5px;
+    }
+
+    #yapita-filters-fields[data-mode="events"] [data-card-field="categoryIds"] .yapita-explore-aside__card {
+        flex: 0 0 110px;
+        scroll-snap-align: start;
+    }
+
+    #yapita-filters-fields[data-mode="events"] [data-yapita-filter-group="dateFrom"],
+    #yapita-filters-fields[data-mode="events"] [data-yapita-filter-group="dateTo"] {
+        grid-column: span 1;
+        min-width: 0;
+    }
+
+    #yapita-filters-fields[data-mode="events"] input[type="date"] {
+        width: 100%;
+        min-width: 0;
+        font-size: 13px;
+        padding: 9px 7px;
+    }
+
+    #yapita-filters-fields[data-mode="events"] [hidden] {
+        display: none !important;
+    }
+</style>
+<style
+    id="yapita-earn-discovery-css"
+    data-module="home"
+    data-component="earn-discovery"
+>
+
+    /* ==========================================
+       RESULTS CONTAINER
+    ========================================== */
+
+    .yapita-earn-results {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 12px;
+
+        width: 100%;
+
+        min-width: 0;
+
+    }
+
+    .yapita-earn-results__count {
+
+        padding: 10px 12px;
+
+        color: var(--yapita-mode-color);
+
+        background: var(--yapita-mode-soft);
+
+        border-radius: var(--yapita-radius-md);
+
+        font-size: 13px;
+
+        font-weight: 600;
+
+    }
+
+    /* ==========================================
+       TASKS LIST
+    ========================================== */
+
+    .yapita-earn-results__list {
+
+        display: grid;
+
+        grid-template-columns: minmax(0, 1fr);
+
+        gap: 12px;
+
+        min-width: 0;
+
+        width: 100%;
+
+    }
+
+    .yapita-earn-results__list .yapita-task {
+
+        min-width: 0;
+
+        width: 100%;
+
+        margin: 0;
+
+    }
+
+    .yapita-earn-results__list .yapita-task--selected {
+
+        outline: 2px solid var(--yapita-mode-color);
+
+        outline-offset: -2px;
+
+    }
+
+    /* ==========================================
+       COMPACT CARDS
+    ========================================== */
+
+    .yapita-earn-results .yapita-task__content {
+
+        display: grid;
+
+        grid-template-columns:
+
+            68px minmax(0, 1fr) 32px;
+
+        align-items: start;
+
+        gap: 10px;
+
+    }
+
+    .yapita-earn-results .yapita-task__media {
+
+        grid-column: 1;
+
+        width: 68px;
+
+        height: 80px;
+
+        overflow: hidden;
+
+        border-radius: 12px;
+
+    }
+
+    .yapita-earn-results .yapita-task__media img {
+
+        display: block;
+
+        width: 100%;
+
+        height: 100%;
+
+        object-fit: cover;
+
+    }
+
+    .yapita-earn-results .yapita-task__information {
+
+        grid-column: 2;
+
+        min-width: 0;
+
+    }
+
+    .yapita-earn-results .yapita-task__view-details {
+
+        grid-column: 3;
+
+        width: 32px;
+
+        height: 32px;
+
+    }
+
+    .yapita-earn-results .yapita-task__title {
+
+        font-size: 14px;
+
+        font-weight: 700;
+
+        line-height: 1.4;
+
+    }
+
+    .yapita-earn-results .yapita-task__description {
+
+        font-size: 12px;
+
+        line-height: 1.5;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    .yapita-earn-results .yapita-task__business {
+
+        font-size: 12px;
+
+    }
+
+    .yapita-earn-results .yapita-task__frequency {
+
+        font-size: 11px;
+
+    }
+
+    .yapita-earn-results .yapita-task__button {
+
+        min-height: 40px;
+
+        font-size: 13px;
+
+    }
+
+    /* ==========================================
+       LOADING / EMPTY / ERRORS
+    ========================================== */
+
+    .yapita-earn-results__status {
+
+        display: flex;
+
+        flex-wrap: wrap;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 8px;
+
+        padding: 12px;
+
+        font-size: 12px;
+
+        color: var(--yapita-color-text);
+
+        text-align: center;
+
+    }
+
+    .yapita-earn-results__status:empty {
+
+        display: none;
+
+    }
+
+    .yapita-earn-results__retry {
+
+        padding: 8px 14px;
+
+        background: var(--yapita-mode-soft);
+
+        color: var(--yapita-mode-color);
+
+        border: 0;
+
+        border-radius: 10px;
+
+        font-size: 12px;
+
+        font-weight: 600;
+
+    }
+
+    /* ==========================================
+       MAP MARKERS
+    ========================================== */
+
+    .yapita-earn-marker-wrapper {
+
+        background: transparent;
+
+        border: 0;
+
+    }
+
+    .yapita-earn-marker {
+
+        position: relative;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        width: 38px;
+
+        height: 38px;
+
+        background: #6241CC;
+
+        color: #FFFFFF;
+
+        border: 3px solid #FFFFFF;
+
+        border-radius: 50%;
+
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .25);
+
+    }
+
+    .yapita-earn-marker i {
+
+        font-size: 20px;
+
+        line-height: 1;
+
+    }
+
+    .yapita-earn-marker__count {
+
+        position: absolute;
+
+        top: -7px;
+
+        right: -7px;
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        min-width: 21px;
+
+        height: 21px;
+
+        padding: 0 4px;
+
+        background: #FFDA44;
+
+        color: #533A00;
+
+        border: 2px solid #FFFFFF;
+
+        border-radius: 20px;
+
+        font-size: 10px;
+
+        font-weight: 700;
+
+    }
+
+    @media (min-width: 768px) {
+
+        .yapita-earn-results__list {
+
+            grid-template-columns:
+
+                repeat(2, minmax(0, 1fr));
+
+        }
+
+    }
+
+    @media (max-width: 359.98px) {
+
+        .yapita-earn-results .yapita-task__content {
+
+            grid-template-columns:
+
+                52px minmax(0, 1fr) 28px;
+
+            gap: 6px;
+
+        }
+
+        .yapita-earn-results .yapita-task__media {
+
+            width: 52px;
+
+            height: 64px;
+
+        }
+
+    }
+
 </style>

@@ -92,6 +92,7 @@
 
 
 @section('data-js')
+    @include('partials.custom.map-business.business-map-controller')<!----MAP--->
     @include('cityBook.web.partials.shop-business.assets.utils-manager-main')
 
     @include('cityBook.web.shop-business-v2.partials.assets.js.index')
@@ -105,7 +106,7 @@
     @include('cityBook.web.shop-business.partials.business-response-data')
     @include('cityBook.web.partials.shop-business.routes.details.assets.js-index')<!----DETAILS ROUTE--->
     @include('partials.custom.map-business.maskana-map-location-controller')<!----MAP--->
-    @include('partials.custom.map-business.business-map-controller')<!----MAP--->
+
     <script>
         $(document).ready(async function () {
 
@@ -630,5 +631,6 @@
 @section('data-modal')
     @include('cityBook.web.shop-business.partials.yapita.register.modal')<!----MODAL SPONSER-REGISTER--->
     @include('partials.custom.yapitas.modals.intro-manager-yapita')<!----MODAL SPONSER-REGISTER--->
+    @include('frontend.web.homePage.modals.modal-task-details')
 
 @endsection

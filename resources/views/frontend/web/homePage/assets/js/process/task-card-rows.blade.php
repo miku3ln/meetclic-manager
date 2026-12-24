@@ -1,4 +1,12 @@
 <script>
+    function escapeHtml(s) {
+        return String(s || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
     /* Yapita Task Cards | Bootstrap 5.0.2 | jQuery | Vue v-html */
     (function (window, $) {
         'use strict';
@@ -21,12 +29,6 @@
         };
         let config = {...DEFAULTS, labels: {...DEFAULTS.labels}};
 
-        function escapeHtml(value) {
-            return String(value == null ? '' : value)
-                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-                .replace(/'/g, '&#39;');
-        }
 
         function parseDescription(value) {
             if (value && typeof value === 'object') return value;
@@ -291,332 +293,7 @@
            1. OBTENER LIMITACIONES NORMALIZADAS
         ========================================== */
 
-        function getTaskLimitations(params = {}) {
 
-            const labels = YapitaLimitationsConfig.labels;
-
-            const type = String(
-                params.frequency_limit_type ||
-                params.frequencyType ||
-                'NONE'
-            ).toUpperCase();
-
-            const rawValue =
-                params.frequency_limit_value ??
-                params.frequencyValue;
-
-            const parsedValue = Number(rawValue);
-
-            const value = Number.isInteger(parsedValue) &&
-            parsedValue > 0
-                ? parsedValue
-                : 1;
-
-            const validFrom =
-                params.valid_from ?? params.validFrom ?? null;
-
-            const validUntil =
-                params.valid_until ?? params.validUntil ?? null;
-
-            // ======================================
-            // UTILIDADES
-            // ======================================
-
-            function applyValue(template, number) {
-
-                const text = String(template || '');
-
-                if (/:value|\{value\}/.test(text)) {
-                    return text
-                        .replace(/:value/g, String(number))
-                        .replace(/\{value\}/g, String(number));
-                }
-
-                return `${number} ${text}`.trim();
-            }
-
-            function parseDate(input, endOfDay = false) {
-
-                if (!input) return null;
-
-                const match = String(input).trim().match(
-                    /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/
-                );
-
-                if (!match) return null;
-
-                const year = Number(match[1]);
-                const month = Number(match[2]);
-                const day = Number(match[3]);
-
-                const hasTime = match[4] !== undefined;
-
-                const hour = hasTime
-                    ? Number(match[4])
-                    : endOfDay ? 23 : 0;
-
-                const minute = hasTime
-                    ? Number(match[5])
-                    : endOfDay ? 59 : 0;
-
-                const second = hasTime
-                    ? Number(match[6] || 0)
-                    : endOfDay ? 59 : 0;
-
-                const date = new Date(
-                    year,
-                    month - 1,
-                    day,
-                    hour,
-                    minute,
-                    second,
-                    endOfDay && !hasTime ? 999 : 0
-                );
-
-                if (
-                    date.getFullYear() !== year ||
-                    date.getMonth() !== month - 1 ||
-                    date.getDate() !== day ||
-                    date.getHours() !== hour ||
-                    date.getMinutes() !== minute ||
-                    date.getSeconds() !== second
-                ) {
-                    return null;
-                }
-
-                return date;
-            }
-
-            function formatDate(date) {
-
-                if (!date) return '';
-
-                return new Intl.DateTimeFormat('es-EC', {
-                    day: 'numeric',
-                    month: 'short',
-                    year: 'numeric'
-                }).format(date);
-            }
-
-            // ======================================
-            // 2. FRECUENCIA
-            // ======================================
-
-            const frequency = {
-                type,
-                value,
-                text: labels.undefined,
-                icon: 'bi-question-circle',
-                modifier: 'info'
-            };
-
-            switch (type) {
-
-                case 'NONE':
-                case 'UNLIMITED':
-                    frequency.text = labels.unlimited;
-                    frequency.icon = 'bi-infinity';
-                    frequency.modifier = 'ok';
-                    break;
-
-                case 'ONCE':
-                    frequency.text = labels.once;
-                    frequency.icon = 'bi-lock';
-                    frequency.modifier = 'danger';
-                    break;
-
-                case 'DAILY':
-                    frequency.text = applyValue(labels.daily, value);
-                    frequency.icon = 'bi-arrow-repeat';
-                    break;
-
-                case 'WEEKLY':
-                    frequency.text = applyValue(labels.weekly, value);
-                    frequency.icon = 'bi-calendar-week';
-                    break;
-
-                case 'MONTHLY':
-                    frequency.text = applyValue(labels.monthly, value);
-                    frequency.icon = 'bi-calendar-month';
-                    break;
-
-                case 'TOTAL_LIMIT':
-                    frequency.text = applyValue(labels.total, value);
-                    frequency.icon = 'bi-layers';
-                    frequency.modifier = 'warn';
-                    break;
-            }
-
-            // ======================================
-            // 3. VIGENCIA
-            // ======================================
-
-            const start = parseDate(validFrom);
-            const end = parseDate(validUntil, true);
-
-            const validity = {
-                from: start,
-                until: end,
-                text: labels.always,
-                icon: 'bi-calendar3',
-                modifier: 'ok'
-            };
-
-            if (start && end) {
-
-                validity.text =
-                    `${labels.between} ${formatDate(start)} al ${formatDate(end)}`;
-
-                validity.modifier = 'info';
-
-            } else if (start) {
-
-                validity.text =
-                    `${labels.from} ${formatDate(start)}`;
-
-                validity.modifier = 'info';
-
-            } else if (end) {
-
-                validity.text =
-                    `${labels.until} ${formatDate(end)}`;
-
-                validity.modifier = 'warn';
-            }
-
-            // ======================================
-            // 4. ESTADO
-            // ======================================
-
-            const active = typeof params.active === 'boolean'
-                ? params.active
-                : String(params.state || 'ACTIVE').toUpperCase() === 'ACTIVE';
-
-            const now = new Date();
-
-            const status = {
-                code: 'ACTIVE',
-                text: labels.available,
-                modifier: 'active',
-                canExecute: true
-            };
-
-            if (!active) {
-
-                status.code = 'INACTIVE';
-                status.text = labels.inactive;
-                status.modifier = 'inactive';
-                status.canExecute = false;
-
-            } else if (start && now < start) {
-
-                status.code = 'UPCOMING';
-                status.text = labels.upcoming;
-                status.modifier = 'upcoming';
-                status.canExecute = false;
-
-            } else if (end && now > end) {
-
-                status.code = 'EXPIRED';
-                status.text = labels.expired;
-                status.modifier = 'expired';
-                status.canExecute = false;
-
-            } else if (end) {
-
-                const remainingDays =
-                    (end.getTime() - now.getTime()) / 86400000;
-
-                if (remainingDays <= YapitaLimitationsConfig.warningDays) {
-
-                    status.code = 'EXPIRING';
-                    status.text = labels.expiring;
-                    status.modifier = 'warning';
-                }
-            }
-
-            return {
-                frequency,
-                validity,
-                status
-            };
-        }
-
-
-        function renderFooterNew(t) {
-
-            const limits = getTaskLimitations(t);
-
-            const frequency = limits.frequency;
-            const validity = limits.validity;
-            const status = limits.status;
-
-            return `
-        <footer class="yapita-task__footer">
-
-            <!-- FRECUENCIA Y VIGENCIA -->
-            <div class="yapita-task__meta">
-
-                <div class="yapita-task__meta-item">
-
-                    <i
-                        class="bi ${escapeHtml(frequency.icon)}"
-                        aria-hidden="true"
-                    ></i>
-
-                    <span class="yapita-task__meta-content">
-
-                        <small>Frecuencia</small>
-
-                        <strong>
-                            ${escapeHtml(frequency.text)}
-                        </strong>
-
-                    </span>
-
-                </div>
-
-                <div class="yapita-task__meta-item">
-
-                    <i
-                        class="bi ${escapeHtml(validity.icon)}"
-                        aria-hidden="true"
-                    ></i>
-
-                    <span class="yapita-task__meta-content">
-
-                        <small>Vigencia</small>
-
-                        <strong>
-                            ${escapeHtml(validity.text)}
-                        </strong>
-
-                    </span>
-
-                </div>
-
-            </div>
-
-            <!-- ESTADO -->
-            <div class="yapita-task__status-row">
-
-                <span class="
-                    yapita-task__status
-                    yapita-task__status--${status.modifier}
-                ">
-                    ${escapeHtml(status.text)}
-                </span>
-
-            </div>
-
-            <!-- ACCIÓN PRINCIPAL -->
-            <div class="yapita-task__actions">
-                ${renderActions(t)}
-            </div>
-
-        </footer>
-    `;
-        }
 
         function renderFooter(t) {
 
@@ -763,4 +440,121 @@ Frecuencia
             hideDetails: 'Ocultar detalles'
         }
     });
+</script>
+
+<script id="management-tasks">
+
+    function pushIf(arr, cond, html) {
+        if (cond) arr.push(html);
+    }
+
+    function getActionType(task) {
+        var url = String(task.url_manager || "");
+        var code = String(task.code || "").toUpperCase();
+        if (url.indexOf("whatsapp") >= 0 || code.indexOf("WHATSAPP") >= 0) return "WHATSAPP";
+        if (url.indexOf("qr_") >= 0 || code.indexOf("QR") >= 0) return "QR";
+        if (code.indexOf("FORM") >= 0 || url.indexOf("register") >= 0) return "FORM";
+        if (Number(task.is_url) === 1) return "CLICK";
+        return "IN_APP";
+    }
+
+    // ✅ usa t.action
+    function actionLabel(t, task) {
+        var type = getActionType(task);
+        if (type === "WHATSAPP") return {icon: "fa-whatsapp", text: t.action.open_whatsapp};
+        if (type === "QR") return {icon: "fa-qrcode", text: t.action.scan_qr};
+        if (type === "FORM") return {icon: "fa-pencil-square-o", text: t.action.open_form};
+        if (type === "CLICK") return {icon: "fa-external-link", text: t.action.open};
+        return {icon: "fa-check", text: t.action.complete};
+    }
+
+
+
+    function safeJsonParse(str) {
+        try {
+            if (!str) return null;
+            if (typeof str === "object") return str;
+            return JSON.parse(str);
+        } catch (e) {
+            return null;
+        }
+    }
+
+
+    function sanitizeUrl(url) {
+        url = String(url || "").trim();
+        if (!url) return "";
+        if (url.indexOf("/") === 0) return url;
+        if (/^https?:\/\//i.test(url)) return url;
+        return "";
+    }
+
+    function safeDomId(s) {
+        return String(s || "")
+            .replace(/[^a-zA-Z0-9_-]/g, "_")
+            .slice(0, 80);
+    }
+
+    function buildList(items) {
+        if (!items || !items.length) return "";
+        var li = items.map(function (x) {
+            return "<li>" + escapeHtml(x) + "</li>";
+        }).join("");
+        return '<ul class="mc-list">' + li + '</ul>';
+    }
+
+    function limitLabel(p, t) {
+        var type = String(p.frequency_limit_type || "").toUpperCase();
+        var vRaw = p.frequency_limit_value;
+
+        // Normaliza: si viene null/undefined => 1
+        var v = Number(vRaw);
+        if (isNaN(v) || v <= 0) v = 1;
+
+        // Helper: reemplaza :value o {value}
+        function applyValue(template, value) {
+            template = String(template || "");
+            return template
+                .replace(/:value/g, String(value))
+                .replace(/\{value\}/g, String(value));
+        }
+
+        // Si no está definido el tipo
+        if (!type) {
+            return (t.limit && t.limit.not_defined) ? t.limit.not_defined : "Not defined";
+        }
+
+        // Tipos directos
+        if (type === "UNLIMITED") return (t.limit && t.limit.unlimited) ? t.limit.unlimited : "Unlimited";
+        if (type === "ONCE") return (t.limit && t.limit.only_once) ? t.limit.only_once : "Only once";
+
+        // Plantillas con placeholder (ya NO concatenamos)
+        if (type === "DAILY") {
+            return applyValue((t.limit && t.limit.per_day) ? t.limit.per_day : ":value use per day", v);
+        }
+        if (type === "WEEKLY") {
+            return applyValue((t.limit && t.limit.per_week) ? t.limit.per_week : ":value use per week", v);
+        }
+        if (type === "MONTHLY") {
+            return applyValue((t.limit && t.limit.per_month) ? t.limit.per_month : ":value use per month", v);
+        }
+        if (type === "TOTAL_LIMIT") {
+            return applyValue((t.limit && t.limit.total_limit) ? t.limit.total_limit : ":value use in total", v);
+        }
+
+        // Fallback final
+        return (t.limit && t.limit.not_defined) ? t.limit.not_defined : "Not defined";
+    }
+
+    function validityLabel(p, t) {
+        var vf = p.valid_from;
+        var vu = p.valid_until;
+
+        if (!vf && !vu) return (t.validity && t.validity.always) ? t.validity.always : "Always available";
+        if (vf && !vu) return ((t.validity && t.validity.from) ? t.validity.from : "Available from") + " " + vf;
+        if (!vf && vu) return ((t.validity && t.validity.until) ? t.validity.until : "Available until") + " " + vu;
+
+        return ((t.validity && t.validity.between) ? t.validity.between : "Available between") + " " + vf + " - " + vu;
+
+    }
 </script>

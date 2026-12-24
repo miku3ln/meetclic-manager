@@ -305,6 +305,10 @@ class BusinessByRoutesMap extends Model
     {
         return $this->getDataRoutesYapitas($params);
     }
+    public function getDataEventsManagerYapitas($params)
+    {
+        return $this->getDataEventsYapitas($params);
+    }
 
     public function getDataRoutesYapitas($params)
     {

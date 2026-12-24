@@ -3754,7 +3754,33 @@
             }
         }
     }
+    function configureMapSearchDiscovery(options = {}) {
+        if (typeof options.getRadiusKm === 'function') {
 
+            mapSearchState.getRadiusKm = options.getRadiusKm;
+
+        }
+        if (typeof options.getDiscoveryMode === 'function') {
+            mapSearchState.getDiscoveryMode =
+                options.getDiscoveryMode;
+        }
+
+        if (typeof options.getReferenceCenter === 'function') {
+            mapSearchState.getReferenceCenter =
+                options.getReferenceCenter;
+        }
+
+        if (typeof options.onApply === 'function') {
+            mapSearchState.onApply = options.onApply;
+        }
+
+        if (typeof options.canLoadBusinesses === 'function') {
+            mapSearchState.canLoadBusinesses =
+                options.canLoadBusinesses;
+        }
+
+        return mapSearchState;
+    }
 
     // ==========================================
     // YAPITA - MAP SEARCH DISCOVERY
@@ -3890,7 +3916,6 @@
     $(document).ready(function () {
 
 
-        initRouteParams();
 
 
         YapitaMapEvents.on(

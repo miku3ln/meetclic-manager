@@ -1,52 +1,19 @@
-<script>
-    var yapitaShopCategoryOptions = $categories
+@include('cityBook.web.shop-business-v2.partials.assets.js.util-manager')<!----MAP--->
+@include('cityBook.web.shop-business-v2.partials.assets.js.earn-yapita')
 
-        .filter(function (category) {
-
-            return !category.status
-                || category.status === 'ACTIVE';
-
-        })
-
-        .map(function (category) {
-
-            return {
-
-                value: category.id,
-
-                label: category.name || category.text,
-
-                icon: category.icon || 'bi bi-shop',
-
-                children: (category.subcategories || [])
-
-                    .filter(function (subcategory) {
-
-                        return !subcategory.status
-                            || subcategory.status === 'ACTIVE';
-
-                    })
-
-                    .map(function (subcategory) {
-
-                        return {
-
-                            value: subcategory.id,
-
-                            label: subcategory.name
-                                || subcategory.text,
-
-                            icon: subcategory.icon
-                                || 'bi bi-tag'
-
-                        };
-
-                    })
-
-            };
-
-        });
+<script id="yapita-events-categories-js" data-module="home" data-component="events-categories">
+    var yapitaEventCategoryOptions = [
+        { value: 1, label: 'Música', icon: 'bi bi-music-note-beamed' },
+        { value: 2, label: 'Cultura', icon: 'bi bi-bank' },
+        { value: 3, label: 'Gastronomía', icon: 'bi bi-cup-hot' },
+        { value: 4, label: 'Deportes', icon: 'bi bi-trophy' },
+        { value: 5, label: 'Ferias', icon: 'bi bi-shop' },
+        { value: 6, label: 'Arte', icon: 'bi bi-palette' },
+        { value: 7, label: 'Naturaleza', icon: 'bi bi-tree' },
+        { value: 8, label: 'Talleres', icon: 'bi bi-book' }
+    ];
 </script>
+
 <script
     id="yapita-explore-config-js"
     data-module="home"
@@ -437,7 +404,12 @@
                 events: {
 
                     enabled: true,
+                    endpointSelector: '#search-nearby-events-manager-action',
 
+                    pagination: {
+                        current: 1,
+                        rowCount: 10
+                    },
                     title: 'Qué hacer',
 
                     asideTitle: 'Descubre qué hacer',
@@ -546,77 +518,58 @@
                     // ======================================
 
                     filters: [
-                        getRadiusFilter(),
-                        // ==================================
-                        // DATE
-                        // ==================================
-
                         {
-
-                            key: 'date',
-
-                            type: 'select',
-
-                            label: 'Fecha',
-
-                            icon: 'bi bi-calendar-event',
-
-                            defaultValue: '',
-
-                            options: [
-
-                                {
-
-                                    value: 'today',
-
-                                    label: 'Hoy'
-
-                                },
-
-                                {
-
-                                    value: 'tomorrow',
-
-                                    label: 'Mañana'
-
-                                },
-
-                                {
-
-                                    value: 'weekend',
-
-                                    label: 'Este fin de semana'
-
-                                }
-
-                            ]
-
-                        },
-
-                        // ==================================
-                        // FREE ACTIVITIES
-                        // ==================================
-
-                        {
-
-                            key: 'onlyFree',
-
-                            type: 'switch',
-
-                            label: 'Actividades gratuitas',
-
+                            key: 'priceType',
+                            type: 'cards',
+                            layout: 'grid',
+                            label: '¿Cuánto deseas gastar?',
                             icon: 'bi bi-ticket-perforated',
-
-                            defaultValue: false
-
+                            defaultValue: null,
+                            allowEmpty: true,
+                            options: [
+                                { value: 'FREE', label: 'Gratis', icon: 'bi bi-gift' },
+                                { value: 'PAID', label: 'De pago', icon: 'bi bi-wallet2' }
+                            ]
                         },
-
-                        // ==================================
-                        // SHARED SEARCH RADIUS
-                        // ==================================
-
-
-
+                        {
+                            key: 'date',
+                            type: 'cards',
+                            layout: 'grid',
+                            label: '¿Cuándo deseas ir?',
+                            icon: 'bi bi-calendar-event',
+                            defaultValue: 'today',
+                            allowEmpty: false,
+                            options: [
+                                { value: 'today', label: 'Hoy', icon: 'bi bi-calendar-check' },
+                                { value: 'range', label: 'Elegir fechas', icon: 'bi bi-calendar-range' },
+                                { value: 'all', label: 'Todas', icon: 'bi bi-calendar3' }
+                            ]
+                        },
+                        {
+                            key: 'dateFrom',
+                            type: 'date',
+                            label: 'Desde',
+                            defaultValue: '',
+                            showWhen: { key: 'date', value: 'range' }
+                        },
+                        {
+                            key: 'dateTo',
+                            type: 'date',
+                            label: 'Hasta',
+                            defaultValue: '',
+                            showWhen: { key: 'date', value: 'range' }
+                        },
+                        {
+                            key: 'categoryIds',
+                            type: 'cards-multiple',
+                            layout: 'carousel',
+                            label: '¿Qué te interesa?',
+                            icon: 'bi bi-grid',
+                            defaultValue: [],
+                            showCount: true,
+                            options: yapitaEventCategoryOptions
+                        },
+                        getRadiusFilter()
                     ]
 
                 },
@@ -799,381 +752,135 @@
 
                     ]
 
-                }
+                },
+                earn: {
 
+                    enabled: true,
+
+                    comingSoon: false,
+
+                    navLabel: 'Gana',
+
+                    navOrder: 4,
+
+                    title: 'Gana Yapitas',
+
+                    asideTitle: 'Juega, aprende y gana Yapitas',
+
+                    filtersTitle: 'Filtros para ganar Yapitas',
+
+                    icon: 'bi-coin',
+
+                    endpointSelector:
+                        '#action-manager-business-gamification-home',
+
+                    placeholder: 'Buscar negocios, juegos o misiones',
+
+                    pagination: {
+
+                        current: 1,
+
+                        rowCount: 10
+
+                    },
+
+                    colors: {
+
+                        primary: '#6241CC',
+
+                        soft: '#EDE8FD'
+
+                    },
+
+                    data: {
+
+                        module: 'earn',
+
+                        entity: 'task',
+
+                        country_id: '',
+
+                        searchTypes: [
+                            'task',
+                            'game',
+                            'challenge'
+                        ]
+
+                    },
+
+                    events: {},
+
+                    actions: [],
+
+                    filters: [
+
+                        getRadiusFilter(),
+
+                        {
+                            key: 'check',
+
+                            type: 'switch',
+
+                            label: 'Mostrar tareas cerca de mí',
+
+                            description: 'Buscar dentro del área del mapa',
+
+                            icon: 'bi bi-geo-alt',
+
+                            defaultValue: false
+                        },
+
+                        {
+                            key: 'categoryId',
+
+                            type: 'cards',
+
+                            layout: 'carousel',
+
+                            label: 'Categorías',
+
+                            icon: 'bi bi-grid',
+
+                            defaultValue: null,
+
+                            showCount: true,
+
+                            options: yapitaShopCategoryOptions
+                        },
+
+                        {
+                            key: 'subcategoryIds',
+
+                            type: 'cards-multiple',
+
+                            layout: 'carousel',
+
+                            label: 'Subcategorías',
+
+                            icon: 'bi bi-tags',
+
+                            defaultValue: [],
+
+                            dependsOn: 'categoryId',
+
+                            optionsSource: 'children',
+
+                            hideWhenEmpty: true,
+
+                            showCount: true
+                        }
+
+                    ]
+
+                }
             }
 
         };
 
     })();
-
 </script>
-<script
-    id="yapita-search-js"
-    data-module="home"
-    data-component="search"
->
 
-    var YapitaSearch = {
 
-        controller: null,
-
-        timer: null,
-
-        selectors: {
-
-            form: '#yapita-search',
-
-            input: '#yapita-search-input',
-
-            clear: '#yapita-search-clear'
-
-        },
-
-        init: function (controller) {
-
-            this.controller = controller;
-
-            this.bindEvents();
-
-        },
-
-        bindEvents: function () {
-
-            var self = this;
-
-            $(document)
-
-                .off('.yapitaSearch').on(
-                'click.yapitaFilters',
-
-                self.selectors.fields
-                + ' [data-yapita-card-option]',
-
-                function () {
-
-                    self.selectCard($(this));
-
-                }
-            )
-
-                .on(
-                    'input.yapitaSearch',
-
-                    self.selectors.input,
-
-                    function () {
-
-                        var value = $(this).val();
-
-                        self.controller.setQuery(value);
-
-                        self.updateClear();
-
-                        self.cancel();
-
-                        var mode =
-                            self.controller.state.activeMode;
-
-                        self.timer = setTimeout(function () {
-
-                            self.controller.emit(
-                                'searchChange',
-
-                                {
-                                    source: 'input'
-                                },
-
-                                mode
-                            );
-
-                        }, self.controller.config.searchDelay);
-
-                    }
-                )
-
-                .on(
-                    'submit.yapitaSearch',
-
-                    self.selectors.form,
-
-                    function (event) {
-
-                        event.preventDefault();
-
-                        self.cancel();
-
-                        self.controller.setQuery(
-                            $(self.selectors.input).val()
-                        );
-
-                        self.controller.emit(
-                            'searchSubmit',
-
-                            {
-                                source: 'submit'
-                            }
-                        );
-
-                    }
-                )
-
-                .on(
-                    'click.yapitaSearch',
-
-                    self.selectors.clear,
-
-                    function () {
-
-                        self.clear();
-
-                    }
-                )
-
-        },
-// ==========================================
-// SELECCIONAR TARJETA
-// ==========================================
-
-
-        sync: function () {
-
-            var mode = this.controller.getMode();
-
-            var state = this.controller.getModeState();
-
-            $(this.selectors.input)
-
-                .attr('placeholder', mode.placeholder)
-
-                .attr('aria-label', mode.placeholder)
-
-                .val(state.query);
-
-            this.updateClear();
-
-        },
-
-        updateClear: function () {
-
-            var value = $(this.selectors.input).val();
-
-            $(this.selectors.clear)
-
-                .prop('hidden', !value);
-
-        },
-
-        cancel: function () {
-
-            clearTimeout(this.timer);
-
-            this.timer = null;
-
-        },
-
-        clear: function () {
-
-            this.cancel();
-
-            this.controller.setQuery('');
-
-            $(this.selectors.input).val('');
-
-            this.updateClear();
-
-            this.controller.emit(
-                'searchClear',
-
-                {
-                    source: 'clear'
-                }
-            );
-
-            this.controller.emit(
-                'searchChange',
-
-                {
-                    source: 'clear'
-                }
-            );
-
-        },
-
-        destroy: function () {
-
-            this.cancel();
-
-            $(document).off('.yapitaSearch');
-
-        }
-
-    };
-
-</script>
-<script
-    id="yapita-navigation-js"
-    data-module="home"
-    data-component="navigation"
->
-
-    var YapitaNavigation = {
-
-        controller: null,
-
-        selectors: {
-
-            container: '#yapita-navigation',
-
-            item: '[data-yapita-mode]'
-
-        },
-
-        init: function (controller) {
-
-            this.controller = controller;
-
-            this.render();
-
-            this.bindEvents();
-
-        },
-
-        render: function () {
-
-            var self = this;
-
-            var $container = $(this.selectors.container);
-
-            $container.empty();
-
-            $.each(
-                this.controller.config.modes,
-
-                function (key, item) {
-
-                    if (item.enabled === false) {
-
-                        return;
-
-                    }
-
-                    var $button = $('<button>', {
-
-                        type: 'button',
-
-                        class: 'yapita-navigation__item',
-
-                        'data-yapita-mode': key,
-
-                        'aria-pressed': 'false',
-
-                        'aria-controls': 'yapita-explore-aside'
-
-                    });
-
-                    $button
-
-                        .css(
-                            '--yapita-item-color',
-                            item.colors.primary
-                        )
-
-                        .css(
-                            '--yapita-item-soft',
-                            item.colors.soft
-                        );
-
-                    $('<i>', {
-
-                        class: 'bi '
-                            + item.icon
-                            + ' yapita-navigation__icon',
-
-                        'aria-hidden': 'true'
-
-                    }).appendTo($button);
-
-                    $('<span>', {
-
-                        class: 'yapita-navigation__label',
-
-                        text: item.title
-
-                    }).appendTo($button);
-
-                    $container.append($button);
-
-                }
-            );
-
-            self.sync();
-
-        },
-
-        bindEvents: function () {
-
-            var self = this;
-
-            $(document)
-
-                .off('.yapitaNavigation')
-
-                .on(
-                    'click.yapitaNavigation',
-
-                    self.selectors.container + ' '
-                    + self.selectors.item,
-
-                    function () {
-
-                        var key = $(this).attr(
-                            'data-yapita-mode'
-                        );
-
-                        self.controller.selectMode(key);
-
-                    }
-                );
-
-        },
-
-        sync: function () {
-
-            var current = this.controller.state.activeMode;
-
-            $(this.selectors.container)
-
-                .find(this.selectors.item)
-
-                .each(function () {
-
-                    var active =
-                        $(this).attr('data-yapita-mode')
-                        === current;
-
-                    $(this)
-
-                        .toggleClass('is-active', active)
-
-                        .attr(
-                            'aria-pressed',
-                            active ? 'true' : 'false'
-                        );
-
-                });
-
-        },
-
-        destroy: function () {
-
-            $(document).off('.yapitaNavigation');
-
-        }
-
-    };
-
-</script>
 <script
     id="yapita-filters-js"
     data-module="home"
@@ -1253,9 +960,10 @@
 
                     function () {
 
-                        self.render(
-                            self.controller.getDefaults()
-                        );
+                        var defaults = self.controller.getDefaults();
+                        // El radio aplicado es compartido entre modalidades.
+                        defaults.radiusKm = self.controller.getRadiusKm();
+                        self.render(defaults);
 
                     }
                 )
@@ -1283,6 +991,19 @@
                             .find('[data-role="diameter"]')
                             .text('Diámetro: ' + (Number($(this).val()) * 2) + ' ' + unit);
 
+                    }
+                )
+                .on(
+                    'input.yapitaFilters change.yapitaFilters',
+                    self.selectors.fields + ' input[type="date"]',
+                    function () {
+                        var $fields = $(self.selectors.fields);
+                        var from = $fields.find('[data-yapita-filter="dateFrom"]').val();
+                        var end = $fields.find('[data-yapita-filter="dateTo"]')[0];
+                        if (end) {
+                            end.min = from || '';
+                            end.setCustomValidity('');
+                        }
                     }
                 )
                 .on(
@@ -1374,13 +1095,23 @@
                 // SELECCIÓN ÚNICA
                 // ==================================
 
-                values[key] =
+                values[key] = field.allowEmpty === false
+                    ? value
+                    : (String(values[key]) === String(value) ? null : value);
 
-                    String(values[key]) === String(value)
-
-                        ? null
-
-                        : value;
+                if (key === 'date' && values[key] === 'range' &&
+                    this.controller.state.activeMode === 'events') {
+                    var parts = new Intl.DateTimeFormat('en-CA', {
+                        timeZone: 'America/Guayaquil',
+                        year: 'numeric', month: '2-digit', day: '2-digit'
+                    }).formatToParts(new Date());
+                    var p = Object.fromEntries(parts.map(function (item) {
+                        return [item.type, item.value];
+                    }));
+                    var today = p.year + '-' + p.month + '-' + p.day;
+                    values.dateFrom = values.dateFrom || today;
+                    values.dateTo = values.dateTo || values.dateFrom;
+                }
 
             }
 
@@ -1445,7 +1176,8 @@
 
             var mode = this.controller.getMode();
 
-            var $container = $(this.selectors.fields);
+            var $container = $(this.selectors.fields)
+                .attr('data-mode', this.controller.state.activeMode);
 
             var scrollPositions = {};
 
@@ -1898,6 +1630,18 @@
                 // RANGE
                 // ==============================
 
+                case 'date':
+                    $input = $('<input>', {
+                        id: id,
+                        type: 'date',
+                        class: 'form-control yapita-explore-aside__field'
+                    }).val(value || '');
+                    if (field.key === 'dateTo' && (values || {}).dateFrom) {
+                        $input.attr('min', values.dateFrom);
+                    }
+                    $group.append($label, $input);
+                    break;
+
                 case 'range':
 
                     $('<span>', {
@@ -1995,6 +1739,15 @@
                 );
 
             }
+            $group.attr('data-yapita-filter-group', field.key);
+
+            if (field.showWhen) {
+                var visible = (values || {})[field.showWhen.key] === field.showWhen.value;
+                $group.prop('hidden', !visible);
+                $input.prop('disabled', !visible);
+                $input.prop('required', visible);
+            }
+
             return $group;
 
         },
@@ -2072,6 +1825,19 @@
 
             var mode = this.controller.state.activeMode;
 
+            if (mode === 'events' && values.date === 'range') {
+                var end = $(this.selectors.fields)
+                    .find('[data-yapita-filter="dateTo"]')[0];
+                if (!values.dateFrom || !values.dateTo || values.dateTo < values.dateFrom) {
+                    if (end) {
+                        end.setCustomValidity('La fecha Hasta debe ser igual o posterior a Desde.');
+                        end.reportValidity();
+                    }
+                    return;
+                }
+                if (end) end.setCustomValidity('');
+            }
+
             this.controller.setFilters(values);
 
             this.sync();
@@ -2114,6 +1880,8 @@
 
                     : field.defaultValue;
 
+                if (field.showWhen) return;
+
                 if (Array.isArray(value)) {
 
                     count += value.length;
@@ -2130,79 +1898,79 @@
 
         },
 
-            // ==========================================================
+        // ==========================================================
 // YAPITA FILTERS - SYNCHRONIZE BUTTONS
 // ==========================================================
 
-            sync: function () {
+        sync: function () {
 
-                var count = this.count();
+            var count = this.count();
 
-                var hasFilters = count > 0;
+            var hasFilters = count > 0;
 
-                var countText = count > 99
+            var countText = count > 99
 
-                    ? '99+'
+                ? '99+'
 
-                    : count;
+                : count;
 
-                // ==========================================
-                // MAIN FILTERS BUTTON
-                // ==========================================
+            // ==========================================
+            // MAIN FILTERS BUTTON
+            // ==========================================
 
-                $(this.selectors.count)
+            $(this.selectors.count)
 
-                    .text(countText)
+                .text(countText)
 
-                    .prop('hidden', !hasFilters);
+                .prop('hidden', !hasFilters);
 
-                $(this.selectors.trigger)
+            $(this.selectors.trigger)
 
-                    .toggleClass(
+                .toggleClass(
 
-                        'is-active',
+                    'is-active',
 
-                        hasFilters
+                    hasFilters
 
-                    )
+                )
 
-                    .attr(
+                .attr(
 
-                        'aria-label',
+                    'aria-label',
 
-                        'Abrir filtros. ' + count + ' activos'
+                    'Abrir filtros. ' + count + ' activos'
 
-                    );
+                );
 
-                // ==========================================
-                // ASIDE FILTERS BUTTON
-                // ==========================================
+            // ==========================================
+            // ASIDE FILTERS BUTTON
+            // ==========================================
 
-                $('#yapita-explore-aside-filters-count')
+            $('#yapita-explore-aside-filters-count')
 
-                    .text(countText)
+                .text(countText)
 
-                    .prop('hidden', !hasFilters);
+                .prop('hidden', !hasFilters);
 
-                $('#yapita-explore-aside-filters-trigger')
+            $('#yapita-explore-aside-filters-trigger')
 
-                    .toggleClass(
+                .toggleClass(
 
-                        'yapita-explore-aside__filters-trigger--active',
+                    'yapita-explore-aside__filters-trigger--active',
 
-                        hasFilters
+                    hasFilters
 
-                    )
+                )
 
-                    .attr(
+                .attr(
 
-                        'aria-label',
+                    'aria-label',
 
-                        'Abrir filtros. ' + count + ' activos'
+                    'Abrir filtros. ' + count + ' activos'
 
-                    );
+                );
 
-            },
+        },
 
         destroy: function () {
 
@@ -2361,164 +2129,7 @@
                         }
 
                     }
-                ).on(
-                'click.yapitaFilters',
-
-                self.selectors.fields
-                + ' [data-yapita-card-option]',
-
-                function () {
-
-                    var $button = $(this);
-
-                    var key = $button.attr(
-                        'data-yapita-card-option'
-                    );
-
-                    var index = Number(
-                        $button.attr('data-option-index')
-                    );
-
-                    var mode = self.controller.getMode();
-
-                    var field = (mode.filters || [])
-
-                        .find(function (item) {
-
-                            return item.key === key;
-
-                        });
-
-                    if (!field) {
-
-                        return;
-
-                    }
-
-                    var values = self.getValues();
-
-                    var options = self.getFieldOptions(
-                        field,
-                        values
-                    );
-
-                    var option = options[index];
-
-                    if (!option) {
-
-                        return;
-
-                    }
-
-                    var value = option.value;
-
-                    // ==================================
-                    // SELECCIÓN MÚLTIPLE
-                    // ==================================
-
-                    if (field.type === 'cards-multiple') {
-
-                        var selected = Array.isArray(values[key])
-
-                            ? values[key].slice()
-
-                            : [];
-
-                        var selectedIndex = selected.findIndex(
-                            function (item) {
-
-                                return String(item)
-                                    === String(value);
-
-                            }
-                        );
-
-                        if (selectedIndex >= 0) {
-
-                            selected.splice(selectedIndex, 1);
-
-                        } else {
-
-                            selected.push(value);
-
-                        }
-
-                        values[key] = selected;
-
-                    } else {
-
-                        // ==============================
-                        // SELECCIÓN ÚNICA
-                        // ==============================
-
-                        values[key] =
-
-                            String(values[key]) === String(value)
-
-                                ? null
-
-                                : value;
-
-                    }
-
-                    // ==================================
-                    // REINICIAR CAMPOS DEPENDIENTES
-                    // ==================================
-
-                    $.each(mode.filters || [], function (_, item) {
-
-                        if (item.dependsOn === key) {
-
-                            values[item.key] =
-
-                                Array.isArray(item.defaultValue)
-
-                                    ? item.defaultValue.slice()
-
-                                    : item.defaultValue;
-
-                            $(self.selectors.fields)
-
-                                .find('[data-card-field]')
-
-                                .filter(function () {
-
-                                    return $(this).attr('data-card-field')
-                                        === item.key;
-
-                                })
-
-                                .scrollLeft(0);
-
-                        }
-
-                    });
-
-                    // ==================================
-                    // RENDERIZAR CONTENIDO ACTUALIZADO
-                    // ==================================
-
-                    self.render(values);
-
-                    // Recuperar el foco de la tarjeta.
-
-                    $(self.selectors.fields)
-
-                        .find('[data-yapita-card-option]')
-
-                        .filter(function () {
-
-                            return $(this).attr('data-yapita-card-option') === key
-                                && $(this).attr('data-value') === String(value);
-
-                        })
-
-                        .first()
-
-                        .trigger('focus');
-
-                }
-            );
+                );
 
         },
 
@@ -2628,9 +2239,15 @@
 
             var activeMode = this.controller.state.activeMode;
 
-            if (activeMode === 'routes') {
+            var provider =
+                YapitaExploreIntegration.providers[activeMode];
 
-                YapitaRoutesDiscovery.render();
+            if (
+                provider &&
+                typeof provider.render === 'function'
+            ) {
+
+                provider.render();
 
                 return;
 
@@ -2821,7 +2438,23 @@
             return this.config.modes[key];
 
         },
+        getRadiusKm: function (key = null) {
 
+            const state = this.getModeState(key);
+
+            const radius = Number(
+                state?.filters?.radiusKm
+            );
+
+            return Number.isFinite(radius) &&
+            radius >= 1 &&
+            radius <= 20
+
+                ? radius
+
+                : radiusKmInit;
+
+        },
         getModeState: function (key) {
 
             key = key || this.state.activeMode;
@@ -2842,7 +2475,7 @@
 
             $.each(mode.filters || [], function (index, field) {
 
-                result[field.key] = field.defaultValue;
+                result[field.key] = Array.isArray(field.defaultValue) ? field.defaultValue.slice() : field.defaultValue;
 
             });
 
@@ -3297,201 +2930,6 @@
 >
 
     var YapitaExploreIntegration = {
-// ==========================================
-// CARGAR SIGUIENTE PÁGINA SIN LIMPIAR
-// ==========================================
-
-        loadNext: function (mode = null) {
-
-            mode = mode || this.activeMode;
-
-            if (
-
-                !this.map ||
-
-                mode !== this.activeMode ||
-
-                mode !== YapitaExplore.state.activeMode
-
-            ) {
-
-                return false;
-
-            }
-
-            var provider = this.providers[mode];
-
-            if (
-
-                !provider ||
-
-                provider.pagination !== true ||
-
-                typeof provider.loadNext !== 'function'
-
-            ) {
-
-                return false;
-
-            }
-
-            // IMPORTANTE:
-            // No llamar activateMode().
-            // No incrementar sequence.
-            // No ejecutar clear().
-            // No cambiar el centro de búsqueda.
-
-            return provider.loadNext();
-
-        },
-        init: function () {
-
-            var self = this;
-
-            $(document)
-
-                .off('.yapitaExploreIntegration')
-
-                .on(
-                    'yapita:explore:ready.yapitaExploreIntegration',
-
-                    function (event, data) {
-
-                        self.load(data);
-
-                    }
-                )
-
-                .on(
-                    'yapita:mode:change.yapitaExploreIntegration',
-
-                    function (event, data) {
-
-                        self.load(data);
-
-                    }
-                )
-
-                .on(
-                    'yapita:search:change.yapitaExploreIntegration '
-                    + 'yapita:search:submit.yapitaExploreIntegration',
-
-                    function (event, data) {
-
-                        self.load(data);
-
-                    }
-                )
-
-                .on(
-                    'yapita:filters:apply.yapitaExploreIntegration',
-
-                    function (event, data) {
-
-                        self.load(data);
-
-                    }
-                )
-
-                .on(
-                    'yapita:aside:action.yapitaExploreIntegration',
-
-                    function (event, data) {
-
-                        self.action(data);
-
-                    }
-                );
-
-        },
-
-        load: function (data) {
-
-            switch (data.mode) {
-
-                case 'shopping':
-
-                    console.log(
-                        'Cargar negocios:',
-                        data
-                    );
-
-                    break;
-
-                case 'events':
-
-                    console.log(
-                        'Cargar eventos:',
-                        data
-                    );
-
-                    break;
-
-                case 'routes':
-
-                    console.log(
-                        'Cargar rutas:',
-                        data
-                    );
-
-                    break;
-
-            }
-
-        },
-
-        action: function (data) {
-
-            console.log(
-                'Acción seleccionada:',
-
-                data.action,
-
-                data.actionData,
-
-                data
-            );
-
-        }
-
-    };
-
-    YapitaExploreIntegration.init();
-
-</script>
-<script>
-    YapitaExplore.setFilterOptions(
-        'shopping',
-
-        'category',
-
-        [
-
-            {
-                value: 1,
-                label: 'Restaurantes'
-            },
-
-            {
-                value: 2,
-                label: 'Cafeterías'
-            },
-
-            {
-                value: 3,
-                label: 'Artesanías'
-            }
-
-        ]
-    );
-</script>
-<script
-    id="yapita-explore-integration-js"
-    data-module="home"
-    data-component="explore-integration"
->
-
-    var YapitaExploreIntegration = {
 
         map: null,
 
@@ -3546,7 +2984,35 @@
             this.initMap();
 
         },
+        loadNext: function (mode = null) {
 
+            mode = mode || this.activeMode;
+
+            if (
+                !this.map ||
+                mode !== this.activeMode ||
+                mode !== YapitaExplore.state.activeMode
+            ) {
+
+                return false;
+
+            }
+
+            const provider = this.providers[mode];
+
+            if (
+                !provider ||
+                provider.pagination !== true ||
+                typeof provider.loadNext !== 'function'
+            ) {
+
+                return false;
+
+            }
+
+            return provider.loadNext();
+
+        },
         // ======================================
         // REGISTRAR PROVEEDORES
         // ======================================
@@ -3555,9 +3021,9 @@
 
             var self = this;
 
-            // ======================================
-            // COMPRA
-            // ======================================
+            // ==========================================
+            // 1. COMPRA - SHOPPING
+            // ==========================================
 
             this.registerProvider('shopping', {
 
@@ -3583,35 +3049,77 @@
 
             });
 
-            // ======================================
-            // DÓNDE IR
-            // ======================================
+            // ==========================================
+            // 2. INICIALIZAR DETALLE DE RUTAS
+            // ==========================================
 
-            YapitaRoutesDiscovery.init();
             YapitaRouteDetailManager.init();
-            this.registerProvider('routes', {
 
-                pagination: true,
+            // ==========================================
+            // 3. CONFIGURACIÓN DE PROVEEDORES PAGINADOS
+            // ==========================================
 
-                load: function (context) {
+            const discoveries = {
 
-                    return YapitaRoutesDiscovery.load(context);
+                routes: YapitaRoutesDiscovery,
 
-                },
+                events: YapitaEventsDiscovery,
+                earn: YapitaEarnDiscovery
+            };
 
-                loadNext: function () {
+            // ==========================================
+            // 4. REGISTRO DINÁMICO DE PROVEEDORES
+            // ==========================================
 
-                    return YapitaRoutesDiscovery.loadNext();
+            Object.entries(discoveries).forEach(
 
-                },
+                function ([mode, discovery]) {
 
-                clear: function () {
+                    // INICIALIZAR COMPONENTE
 
-                    YapitaRoutesDiscovery.clear();
+                    discovery.init();
+
+                    self.registerProvider(mode, {
+
+                        pagination: true,
+
+                        // NUEVA BÚSQUEDA
+
+                        load: function (context) {
+
+                            return discovery.load(context);
+
+                        },
+
+                        // SIGUIENTE PÁGINA
+
+                        loadNext: function () {
+
+                            return discovery.loadNext();
+
+                        },
+
+                        // LIMPIAR RESULTADOS Y MARCADORES
+
+                        clear: function () {
+
+                            discovery.clear();
+
+                        },
+
+                        // RENDERIZAR EN EL MISMO ASIDE
+
+                        render: function () {
+
+                            discovery.render();
+
+                        }
+
+                    });
 
                 }
 
-            });
+            );
 
         },
 
@@ -3698,7 +3206,11 @@
             var self = this;
 
             configureMapSearchDiscovery({
+                getRadiusKm: function () {
 
+                    return YapitaExplore.getRadiusKm();
+
+                },
                 getDiscoveryMode: function () {
 
                     var mode = YapitaExplore.state.activeMode;
@@ -3725,11 +3237,24 @@
 
                 onApply: function (params) {
 
-                    return self.load(
-                        YapitaExplore.getPayload(),
+                    const payload = YapitaExplore.getPayload();
 
+                    const result = self.load(
+                        payload,
                         params.center
                     );
+
+                    if (
+                        result !== false &&
+                        result != null &&
+                        self.providers[payload.mode]?.pagination === true
+                    ) {
+
+                        YapitaAside.open('mode');
+
+                    }
+
+                    return result;
 
                 }
 
@@ -4852,9 +4377,13 @@
                         longitude: context.longitude,
 
                         radiusKm: Number(
+
                             filters.radiusKm ??
+
                             filters.radius ??
-                            6
+
+                            YapitaExplore.getRadiusKm(config.mode)
+
                         )
 
                     };
@@ -5380,14 +4909,251 @@
                     this.markers.set(id, marker);
 
                 },
+                getEventPrice: function (row) {
 
+                    const priceType = String(
+                        row.price_type || ''
+                    ).toUpperCase();
+
+                    const isFree =
+                        priceType === 'FREE' ||
+                        (
+                            priceType !== 'PAID' &&
+                            (
+                                row.is_free === true ||
+                                row.is_free === 1 ||
+                                row.is_free === '1'
+                            )
+                        );
+
+                    if (isFree) {
+
+                        return {
+                            label: 'Gratis',
+                            type: 'free',
+                            icon: 'bi-ticket-perforated'
+                        };
+
+                    }
+
+                    if (priceType === 'PAID') {
+
+                        const min = Number(row.price_min);
+                        const max = Number(row.price_max);
+
+                        const currency = row.currency || 'USD';
+
+                        const format = function (value) {
+
+                            try {
+
+                                return new Intl.NumberFormat(
+                                    'es-EC',
+                                    {
+                                        style: 'currency',
+                                        currency: currency,
+                                        maximumFractionDigits: 2
+                                    }
+                                ).format(value);
+
+                            } catch (error) {
+
+                                return value.toFixed(2) + ' ' + currency;
+
+                            }
+
+                        };
+
+                        let label = 'De pago';
+
+                        if (Number.isFinite(min) && min > 0) {
+
+                            label = format(min);
+
+                            if (Number.isFinite(max) && max > min) {
+
+                                label += ' - ' + format(max);
+
+                            }
+
+                        }
+
+                        return {
+                            label: label,
+                            type: 'paid',
+                            icon: 'bi-ticket-perforated'
+                        };
+
+                    }
+
+                    return {
+                        label: 'Precio por confirmar',
+                        type: 'unknown',
+                        icon: 'bi-info-circle'
+                    };
+
+                },
+                createEventMetadata: function (row) {
+
+                    const price = this.getEventPrice(row);
+
+                    const start = this.formatEventDate(row.start_at);
+                    const end = this.formatEventDate(row.end_at);
+
+                    const $metadata = $('<div>', {
+                        class: 'yapita-discovery-card__metadata'
+                    });
+
+                    // ==========================================
+                    // FECHA Y HORA
+                    // ==========================================
+
+                    const $schedule = $('<div>', {
+                        class: 'yapita-discovery-card__schedule'
+                    }).appendTo($metadata);
+
+                    const addInfo = function (icon, label) {
+
+                        const $item = $('<div>', {
+                            class: 'yapita-discovery-card__meta-item'
+                        }).appendTo($schedule);
+
+                        $('<i>', {
+                            class: 'bi ' + icon,
+                            'aria-hidden': 'true'
+                        }).appendTo($item);
+
+                        $('<span>', {
+                            text: label
+                        }).appendTo($item);
+
+                    };
+
+                    if (start && end) {
+
+                        if (start.date === end.date) {
+
+                            // Evento de un solo día.
+
+                            addInfo(
+                                'bi-calendar-event',
+                                start.date
+                            );
+
+                            addInfo(
+                                'bi-clock',
+                                start.time + ' - ' + end.time
+                            );
+
+                        } else {
+
+                            // Evento que abarca varios días.
+
+                            addInfo(
+                                'bi-calendar-event',
+                                'Desde: ' + start.date
+                                + ' · ' + start.time
+                            );
+
+                            addInfo(
+                                'bi-calendar-check',
+                                'Hasta: ' + end.date
+                                + ' · ' + end.time
+                            );
+
+                        }
+
+                    } else if (start) {
+
+                        addInfo(
+                            'bi-calendar-event',
+                            start.date
+                        );
+
+                        addInfo(
+                            'bi-clock',
+                            'Desde las ' + start.time
+                        );
+
+                    } else {
+
+                        addInfo(
+                            'bi-calendar-event',
+                            'Fecha por confirmar'
+                        );
+
+                    }
+
+                    return {
+                        metadata: $metadata,
+                        price: price
+                    };
+
+                },
+                formatEventDate: function (value) {
+
+                    if (!value) {
+                        return null;
+                    }
+
+                    const raw = String(value).trim();
+
+                    // DATETIME local de Ecuador, recibido desde MySQL.
+                    const localDateTime = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2}(\.\d+)?)?$/;
+
+                    const isLocal = localDateTime.test(raw);
+
+                    const date = new Date(
+                        isLocal
+                            ? raw.replace(' ', 'T') + 'Z'
+                            : raw
+                    );
+
+                    if (!Number.isFinite(date.getTime())) {
+                        return null;
+                    }
+
+                    // Para DATETIME sin zona horaria conservamos
+                    // exactamente la hora local enviada por Laravel.
+
+                    const timeZone = isLocal
+                        ? 'UTC'
+                        : 'America/Guayaquil';
+
+                    const dateLabel = new Intl.DateTimeFormat(
+                        'es-EC',
+                        {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                            timeZone: timeZone
+                        }
+                    ).format(date);
+
+                    const timeLabel = new Intl.DateTimeFormat(
+                        'es-EC',
+                        {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hourCycle: 'h23',
+                            timeZone: timeZone
+                        }
+                    ).format(date);
+
+                    return {
+                        date: dateLabel,
+                        time: timeLabel
+                    };
+
+                },
                 // ==============================
                 // CREAR TARJETA
                 // ==============================
-
                 createCard: function (id, row) {
 
-                    var $card = $('<button>', {
+                    const isEvent = config.mode === 'events';
+
+                    const $card = $('<button>', {
 
                         type: 'button',
 
@@ -5395,65 +5161,162 @@
 
                         'data-yapita-discovery-id': id,
 
-                        'data-yapita-discovery-mode':
-                        config.mode
+                        'data-yapita-discovery-mode': config.mode
 
                     });
 
-                    if (row.src) {
+                    $card.toggleClass(
+                        'yapita-discovery-card--event',
+                        isEvent
+                    );
 
-                        $('<img>', {
+                    // ==========================================
+                    // INFORMACIÓN PARTICULAR DEL EVENTO
+                    // ==========================================
 
-                            class:
-                                'yapita-discovery-card__image',
+                    const eventData = isEvent
+                        ? this.createEventMetadata(row)
+                        : null;
 
-                            src: row.src,
+                    // ==========================================
+                    // IMAGEN
+                    // ==========================================
 
-                            alt: row.name || '',
+                    if (row.src || isEvent) {
 
-                            loading: 'lazy'
+                        const $media = $('<div>', {
 
-                        })
+                            class: 'yapita-discovery-card__media'
 
-                            .on('error', function () {
+                        }).appendTo($card);
 
-                                $(this).hide();
+                        const $placeholder = $('<div>', {
+
+                            class: 'yapita-discovery-card__placeholder'
+
+                        }).appendTo($media);
+
+                        $('<i>', {
+
+                            class: isEvent
+                                ? 'bi bi-calendar-event'
+                                : 'bi bi-image',
+
+                            'aria-hidden': 'true'
+
+                        }).appendTo($placeholder);
+
+                        if (row.src) {
+
+                            $('<img>', {
+
+                                class: 'yapita-discovery-card__image',
+
+                                src: row.src,
+
+                                alt: row.name || '',
+
+                                loading: 'lazy'
 
                             })
 
-                            .appendTo($card);
+                                .on('error', function () {
+
+                                    $(this).remove();
+
+                                })
+
+                                .appendTo($media);
+
+                        }
+
+                        // ======================================
+                        // PRECIO SOBRE LA IMAGEN
+                        // ======================================
+
+                        if (eventData) {
+
+                            const price = eventData.price;
+
+                            const $badge = $('<span>', {
+
+                                class: 'yapita-discovery-card__price'
+                                    + ' yapita-discovery-card__price--'
+                                    + price.type
+
+                            }).appendTo($media);
+
+                            $('<i>', {
+
+                                class: 'bi ' + price.icon,
+
+                                'aria-hidden': 'true'
+
+                            }).appendTo($badge);
+
+                            $('<span>', {
+
+                                text: price.label
+
+                            }).appendTo($badge);
+
+                        }
 
                     }
 
-                    var $content = $('<div>', {
+                    // ==========================================
+                    // CONTENIDO PRINCIPAL
+                    // ==========================================
 
-                        class:
-                            'yapita-discovery-card__content'
+                    const $content = $('<div>', {
+
+                        class: 'yapita-discovery-card__content'
 
                     }).appendTo($card);
 
+                    // TÍTULO
+
                     $('<h3>', {
 
-                        class:
-                            'yapita-discovery-card__title',
+                        class: 'yapita-discovery-card__title',
 
                         text: row.name || 'Sin nombre'
 
                     }).appendTo($content);
 
-                    $('<p>', {
+                    // ==========================================
+                    // FECHA Y HORA DEL EVENTO
+                    // ==========================================
 
-                        class:
-                            'yapita-discovery-card__description',
+                    if (eventData) {
 
-                        text: row.description || ''
+                        $content.append(
+                            eventData.metadata
+                        );
 
-                    }).appendTo($content);
+                    }
 
-                    var $footer = $('<div>', {
+                    // DESCRIPCIÓN
 
-                        class:
-                            'yapita-discovery-card__footer'
+                    if (row.description) {
+
+                        $('<p>', {
+
+                            class: 'yapita-discovery-card__description',
+
+                            text: row.description
+
+                        }).appendTo($content);
+
+                    }
+
+                    // ==========================================
+                    // FOOTER
+                    // ==========================================
+
+                    const $footer = $('<div>', {
+
+                        class: 'yapita-discovery-card__footer'
 
                     }).appendTo($content);
 
@@ -5468,9 +5331,7 @@
                     $('<span>', {
 
                         text: this.markers.has(id)
-
                             ? 'Ver en el mapa'
-
                             : 'Ubicación no disponible'
 
                     }).appendTo($footer);
@@ -5478,6 +5339,7 @@
                     return $card;
 
                 },
+
 
                 // ==============================
                 // VALIDAR VISTA DEL ASIDE
@@ -6020,5 +5882,51 @@
             }
 
         });
-
 </script>
+<script id="yapita-events-discovery-js" data-module="home" data-component="events-discovery">
+    var YapitaEventsDiscovery =
+        YapitaPaginatedDiscovery.create({
+
+            mode: 'events',
+
+            icon: 'bi-calendar-event-fill',
+
+            singular: 'actividad encontrada',
+
+            plural: 'actividades encontradas',
+
+            getId: function (row) {
+
+                return row.event_id ?? row.id;
+
+            },
+
+            getFilters: function (filters) {
+
+                return {
+
+                    date: filters.date || 'today',
+
+                    dateFrom: filters.date === 'range' ? (filters.dateFrom || '') : '',
+
+                    dateTo: filters.date === 'range' ? (filters.dateTo || '') : '',
+
+                    onlyFree: false,
+
+                    eventType: filters.eventType ?? '',
+
+                    priceType: ['FREE', 'PAID'].includes(filters.priceType)
+                        ? filters.priceType
+                        : '',
+
+                    categoryIds: Array.isArray(filters.categoryIds)
+                        ? filters.categoryIds
+                        : []
+
+                };
+
+            }
+
+        });
+</script>
+
