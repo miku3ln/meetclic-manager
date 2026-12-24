@@ -1,3 +1,4 @@
+
 @php
     // ==========================================
     // CONFIGURACIÓN DE RECURSOS
@@ -440,6 +441,31 @@ $logoMain= URL::asset(
         )
     );
 
+    // Propiedades de la imagen para redes sociales.
+    $ogImageSecureUrl = $resolve(
+        'og.image_secure_url',
+        'og-image-secure-url',
+        str_starts_with($ogImage, 'https://') ? $ogImage : ''
+    );
+
+    $ogImageWidth = $resolve(
+        'og.image_width',
+        'og-image-width',
+        ''
+    );
+
+    $ogImageHeight = $resolve(
+        'og.image_height',
+        'og-image-height',
+        ''
+    );
+
+    $ogImageType = $resolve(
+        'og.image_type',
+        'og-image-type',
+        ''
+    );
+
     $ogImageAlt = $resolve(
         'og.image_alt',
         'og-image-alt',
@@ -554,7 +580,7 @@ $backgroundColor = $resolve(
 
 @endphp
 
-        <!DOCTYPE html>
+    <!DOCTYPE html>
 
 <html lang="{{ $language }}"
       style="
@@ -628,6 +654,26 @@ $backgroundColor = $resolve(
 
     <meta property="og:image"
           content="{{ $ogImage }}">
+
+    @if(str_starts_with($ogImageSecureUrl, 'https://'))
+        <meta property="og:image:secure_url"
+              content="{{ $ogImageSecureUrl }}">
+    @endif
+
+    @if(!empty($ogImageType))
+        <meta property="og:image:type"
+              content="{{ $ogImageType }}">
+    @endif
+
+    @if(ctype_digit($ogImageWidth) && (int) $ogImageWidth > 0)
+        <meta property="og:image:width"
+              content="{{ $ogImageWidth }}">
+    @endif
+
+    @if(ctype_digit($ogImageHeight) && (int) $ogImageHeight > 0)
+        <meta property="og:image:height"
+              content="{{ $ogImageHeight }}">
+    @endif
 
     <meta property="og:image:alt"
           content="{{ $ogImageAlt }}">

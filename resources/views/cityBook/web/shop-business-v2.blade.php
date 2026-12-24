@@ -19,11 +19,11 @@
 ========================================== --}}
 
 @section('title',
-    'HATUNA | Comercio local en Otavalo — Yapita'
+    'HATUNA | Comercios locales— Yapita'
 )
 
 @section('meta-description',
-    'Descubre negocios, productos y servicios locales en Otavalo. Con HATUNA de Yapita, cada compra fortalece la comunidad, la reciprocidad y nuestra identidad andina.'
+    'Descubre negocios, productos y servicios locales. Con HATUNA de Yapita, cada compra fortalece la comunidad, la reciprocidad y nuestra identidad andina.'
 )
 
 @section('meta-author', 'Yapita')
@@ -43,7 +43,7 @@
 ========================================== --}}
 
 @section('meta-image',
-    asset('public/yapitas/assets/meta/hatuna-og.png')
+    asset('public/yapitas/assets/meta/hatuna-og.jpg')
 )
 
 @section('meta-image-alt',
@@ -78,7 +78,7 @@
 )
 
 @section('twitter-description',
-    'Descubre el comercio local de Otavalo y fortalece nuestra comunidad. Más que comprar y vender, compartimos vida.'
+    'Descubre los comercios y fortalece nuestra comunidad. Más que comprar y vender, compartimos vida.'
 )
 
 {{-- ==========================================
@@ -88,8 +88,8 @@
 @section('data-meta')
 
     <meta property="og:image:width" content="1600">
-    <meta property="og:image:height" content="837">
-    <meta property="og:image:type" content="image/png">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:type" content="image/jpeg">
 @endsection
 @section('data-css')
     <link
