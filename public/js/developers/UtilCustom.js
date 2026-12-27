@@ -864,7 +864,7 @@ function replaceAll(str, find, replace) {
 /*
 ---google mapa---*/
 
-function getKMLUpload(params) {
+function getKMLUpload2(params) {
     var kmlNS = "http://www.opengis.net/kml/2.2";
     var gxNS = "http://www.google.com/kml/ext/2.2";
     var haystack = params.haystack;
@@ -1671,113 +1671,355 @@ function getCenterByType(params) {
 }
 
 function polygonCenter(poly) {
-    var lowx,
-        highx,
-        lowy,
-        highy,
-        lats = [],
-        lngs = [];
+
+    if (!poly) {
+        return null;
+    }
+
     var vertices = [];
-    if (poly.type == "rectangle") {
 
-        if (poly.bounds.east) {
-            vertices.push(poly.bounds.east);
-            vertices.push(poly.bounds.north);
-            vertices.push(poly.bounds.south);
-            vertices.push(poly.bounds.west);
+    var type = poly.type;
 
-        } else {
-            var lat = 0;
-            var lng = 0;
-            if (poly.bounds.ga) {
-                lat = poly.bounds.ga.j;
-                lng = poly.bounds.ga.l;
-            } else if (poly.bounds.pa) {
-                lat = poly.bounds.pa.g;
-                lng = poly.bounds.pa.h;
-            }
+    var hasGoogle =
 
-            vertices.push({
-                lat: lat,
-                lng: lng
+        typeof google !== "undefined" &&
+
+        typeof google.maps !== "undefined";
+
+    // ==========================================
+    // 1. NORMALIZAR VÉRTICES
+    // ==========================================
+
+    function addVertices(path) {
+
+        if (!path) {
+            return;
+        }
+
+        // Google Maps MVCArray
+
+        if (typeof path.getArray === "function") {
+
+            path = path.getArray();
+
+        }
+
+        // Array normal o array de polígonos
+
+        if (Array.isArray(path)) {
+
+            path.forEach(function (point) {
+
+                addVertices(point);
+
             });
-            lat = 0;
-            lng = 0;
-            if (poly.bounds.na) {
-                lat = poly.bounds.na.j;
-                lng = poly.bounds.na.l;
-            } else if (poly.bounds.ka) {
-                lat = poly.bounds.ka.g;
-                lng = poly.bounds.ka.h;
+
+        } else {
+
+            vertices.push(path);
+
+        }
+
+    }
+
+    // ==========================================
+    // 2. OBTENER VÉRTICES SEGÚN EL TIPO
+    // ==========================================
+
+    switch (type) {
+
+        // ======================================
+        // RECTANGLE
+        // ======================================
+
+        case "rectangle":
+
+            var bounds =
+
+                typeof poly.getBounds === "function"
+
+                    ? poly.getBounds()
+
+                    : poly.bounds;
+
+            if (!bounds) {
+
+                return null;
+
             }
 
-            vertices.push({
-                lat: lat,
-                lng: lng
-            });
-        }
+            // Google Maps LatLngBounds
 
-    } else if (poly.type == "polygon") {
+            if (
 
-        if (typeof google !== 'undefined') {
-            vertices = poly.getPath();
-        } else {
-            vertices = poly.paths;
-        }
-    } else {
+                typeof bounds.getNorthEast === "function" &&
 
+                typeof bounds.getSouthWest === "function"
 
-        if (poly.type == "polyline") {
+            ) {
 
-            vertices = poly.path;
-        } else if (poly.type == "rectangle") {
+                vertices.push(
+                    bounds.getNorthEast()
+                );
 
-        } else {
-            if (typeof google !== 'undefined') {
-                vertices = poly.getPath();
+                vertices.push(
+                    bounds.getSouthWest()
+                );
+
+            } else if (
+
+                bounds.east != null &&
+
+                bounds.north != null &&
+
+                bounds.south != null &&
+
+                bounds.west != null
+
+            ) {
+
+                // Objeto normal: north, south, east, west
+
+                vertices.push({
+
+                    lat: bounds.north,
+
+                    lng: bounds.east
+
+                });
+
+                vertices.push({
+
+                    lat: bounds.south,
+
+                    lng: bounds.west
+
+                });
+
+            } else if (bounds.ne && bounds.sw) {
+
+                // Estructura almacenada en base de datos
+
+                vertices.push(bounds.ne);
+
+                vertices.push(bounds.sw);
+
             } else {
-                vertices = poly.paths;
-            }
-        }
 
-    }
-    for (var i = 0; i < vertices.length; i++) {
-        if (poly.type == "rectangle") {
-            lngs.push(vertices[i].lng);
-            lats.push(vertices[i].lat);
-        } else {
-            if (typeof google !== 'undefined') {
-                lngs.push(vertices.getAt(i).lng());
-                lats.push(vertices.getAt(i).lat());
+                // Compatibilidad con estructuras antiguas
+                // de tu implementación.
+
+                var point1 = null;
+
+                var point2 = null;
+
+                if (bounds.ga) {
+
+                    point1 = {
+
+                        lat: bounds.ga.j,
+
+                        lng: bounds.ga.l
+
+                    };
+
+                } else if (bounds.pa) {
+
+                    point1 = {
+
+                        lat: bounds.pa.g,
+
+                        lng: bounds.pa.h
+
+                    };
+
+                }
+
+                if (bounds.na) {
+
+                    point2 = {
+
+                        lat: bounds.na.j,
+
+                        lng: bounds.na.l
+
+                    };
+
+                } else if (bounds.ka) {
+
+                    point2 = {
+
+                        lat: bounds.ka.g,
+
+                        lng: bounds.ka.h
+
+                    };
+
+                }
+
+                if (point1 && point2) {
+
+                    vertices.push(point1);
+
+                    vertices.push(point2);
+
+                }
+
+            }
+
+            break;
+
+        // ======================================
+        // POLYGON
+        // ======================================
+
+        case "polygon":
+
+            if (typeof poly.getPaths === "function") {
+
+                addVertices(
+                    poly.getPaths()
+                );
+
+            } else if (typeof poly.getPath === "function") {
+
+                addVertices(
+                    poly.getPath()
+                );
+
             } else {
-                lngs.push(vertices[i].lng);
-                lats.push(vertices[i].lat);
+
+                addVertices(
+                    poly.paths || []
+                );
+
             }
 
-        }
+            break;
+
+        // ======================================
+        // POLYLINE
+        // ======================================
+        // WIKILOC / GEO TRACKER / BASE DE DATOS
+
+        case "polyline":
+
+            if (typeof poly.getPath === "function") {
+
+                addVertices(
+                    poly.getPath()
+                );
+
+            } else {
+
+                addVertices(
+                    poly.path || []
+                );
+
+            }
+
+            break;
+
+        // ======================================
+        // OTROS OBJETOS COMPATIBLES
+        // ======================================
+
+        default:
+
+            if (typeof poly.getPath === "function") {
+
+                addVertices(
+                    poly.getPath()
+                );
+
+            } else {
+
+                addVertices(
+
+                    poly.path ||
+
+                    poly.paths ||
+
+                    []
+
+                );
+
+            }
+
+            break;
+
     }
 
-    lats.sort();
-    lngs.sort();
-    lowx = lats[0];
-    highx = lats[vertices.length - 1];
-    lowy = lngs[0];
-    highy = lngs[vertices.length - 1];
-    center_x = lowx + (highx - lowx) / 2;
-    center_y = lowy + (highy - lowy) / 2;
-    let result = null;
-    if (typeof google !== 'undefined') {
-        result = new google.maps.LatLng(center_x, center_y);
+    // ==========================================
+    // 3. VALIDAR VÉRTICES
+    // ==========================================
 
-    } else {
-        result = {
-            center_x: center_x,
-            center_y: center_y,
+    if (!vertices.length) {
 
-        };
+        console.warn(
+
+            "[polygonCenter] No existen vértices",
+
+            type,
+
+            poly
+
+        );
+
+        return null;
 
     }
-    return result;
+
+    // ==========================================
+    // 4. CALCULAR CENTRO CON YAPITA KML UTIL
+    // ==========================================
+
+    var center = YapitaKmlUtil.getPolylineCenter({
+
+        path: vertices
+
+    });
+
+    if (!center) {
+
+        console.warn(
+
+            "[polygonCenter] Coordenadas inválidas",
+
+            type,
+
+            vertices
+
+        );
+
+        return null;
+
+    }
+
+    // ==========================================
+    // 5. CONSERVAR RESPUESTA ORIGINAL
+    // ==========================================
+
+    if (hasGoogle) {
+
+        return new google.maps.LatLng(
+
+            center.lat,
+
+            center.lng
+
+        );
+
+    }
+
+    return {
+
+        center_x: center.lat,
+
+        center_y: center.lng
+
+    };
+
 }
 
 function getCenterDataLatLng(params) {

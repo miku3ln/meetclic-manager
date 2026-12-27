@@ -1828,43 +1828,30 @@
             }
 
             mapSearchState.userDragging = false;
-
             // ==========================================
             // 5. ACTIVE DISCOVERY MODE
             // ==========================================
-
-            const mode =
-
-                mapSearchState.getDiscoveryMode?.() ?? 'shop';
-
+            const mode =   mapSearchState.getDiscoveryMode?.() ?? 'shop';
             // ==========================================
             // 6. VALIDATE SUPPORTED MODES
             // ==========================================
-
             const supportedModes = [
-
                 'shop',
-
                 'events',
-
-                'routes'
-
+                'routes',
+                'earn'
             ];
 
             if (!supportedModes.includes(mode)) {
-
                 clearPendingMapSearch();
-
                 return;
 
             }
-
             // ==========================================
             // 7. VALIDATE GEOGRAPHICAL MOVEMENT
             // ==========================================
 
             handleManualMapMove(center);
-
             // ==========================================
             // 8. CLEAR PREVIOUS EMPTY RESULTS MESSAGE
             // ==========================================

@@ -1,4 +1,4 @@
-<script>
+<script id="data-manager-util">
     var yapitaShopCategoryOptions = $categories
 
         .filter(function (category) {
@@ -47,6 +47,7 @@
 
         });
 </script>
+
 <script
     id="yapita-search-js"
     data-module="home"
@@ -250,6 +251,7 @@
     };
 
 </script>
+
 <script
     id="yapita-navigation-js"
     data-module="home"

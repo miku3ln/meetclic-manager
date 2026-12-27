@@ -1080,4 +1080,110 @@
         }
     }
 
+
+    }/* ==========================================
+   YAPITA - TOURIST GUIDES
+========================================== */
+
+    .yrda__guides-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .yrda__guide-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        padding: 12px;
+
+        border: 1px solid var(--yrda-border);
+        border-radius: 12px;
+
+        background: #fff;
+        color: var(--yrda-text);
+
+        text-decoration: none !important;
+
+        transition:
+            background .2s ease,
+            border-color .2s ease;
+    }
+
+    .yrda__guide-card:hover,
+    .yrda__guide-card:focus-visible {
+        background: #f4f7ff;
+        border-color: var(--yrda-primary);
+        color: var(--yrda-text);
+    }
+
+    .yrda__guide-avatar {
+        position: relative;
+
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        width: 50px;
+        height: 50px;
+
+        flex: 0 0 50px;
+
+        border-radius: 50%;
+        overflow: hidden;
+
+        background: #eef2ff;
+        color: var(--yrda-primary);
+
+        font-size: 17px;
+        font-weight: 700;
+    }
+
+    .yrda__guide-avatar img {
+        position: absolute;
+        inset: 0;
+
+        width: 100%;
+        height: 100%;
+
+        object-fit: cover;
+        border-radius: inherit;
+    }
+
+    .yrda__guide-content {
+        flex: 1;
+        min-width: 0;
+
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .yrda__guide-name {
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1.4;
+
+        overflow-wrap: anywhere;
+    }
+
+    .yrda__guide-experience {
+        color: var(--yrda-muted);
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .yrda__guide-link {
+        color: var(--yrda-primary);
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .yrda__guide-arrow {
+        flex-shrink: 0;
+        color: var(--yrda-muted);
+        font-size: 15px;
+    }
+
 </style>

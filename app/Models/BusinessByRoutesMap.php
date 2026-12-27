@@ -255,7 +255,10 @@ class BusinessByRoutesMap extends Model
         // ==========================================
         // RESPUESTA COMPLETA
         // ==========================================
-
+        $modelRoutes=new RoutesMap();
+        $getTouristGuidesByRoute=$modelRoutes->getTouristGuidesByRoute([
+            'routes_map_id' => $routesMapId
+        ]);
         return [
             'routes_map_id' => $route->id,
             'name' => $route->name,
@@ -273,7 +276,9 @@ class BusinessByRoutesMap extends Model
             'routes_drawing_data' => $routesDrawingData,
 
             // Actividades de aventura.
-            'adventure_type_data' => $adventureTypeData
+            'adventure_type_data' => $adventureTypeData,
+
+            "tourist_guides"=>$getTouristGuidesByRoute
         ];
     }
 

@@ -3,10 +3,7 @@
         <a class="{{ $activeHome }}  menu__a"
            href="{{ route('urlBase')}}">{{ __('frontend.menu.home') }}</a>
     </li>
-    <li class="li-{{ $activeOurAllies }} ">
-        <a class="{{ $activeOurAllies }}  menu__a"
-           href="{{ route('shopBusiness', app()->getLocale()) }}/">{{ __('frontend.menu.shop-page') }}</a>
-    </li>
+
     @if ($dataManagerPage['shopConfig']['allow'])
 
         <li class="li-{{ $activeShop }}">

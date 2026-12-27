@@ -3,14 +3,14 @@
 
 <script id="yapita-events-categories-js" data-module="home" data-component="events-categories">
     var yapitaEventCategoryOptions = [
-        { value: 1, label: 'Música', icon: 'bi bi-music-note-beamed' },
-        { value: 2, label: 'Cultura', icon: 'bi bi-bank' },
-        { value: 3, label: 'Gastronomía', icon: 'bi bi-cup-hot' },
-        { value: 4, label: 'Deportes', icon: 'bi bi-trophy' },
-        { value: 5, label: 'Ferias', icon: 'bi bi-shop' },
-        { value: 6, label: 'Arte', icon: 'bi bi-palette' },
-        { value: 7, label: 'Naturaleza', icon: 'bi bi-tree' },
-        { value: 8, label: 'Talleres', icon: 'bi bi-book' }
+        {value: 1, label: 'Música', icon: 'bi bi-music-note-beamed'},
+        {value: 2, label: 'Cultura', icon: 'bi bi-bank'},
+        {value: 3, label: 'Gastronomía', icon: 'bi bi-cup-hot'},
+        {value: 4, label: 'Deportes', icon: 'bi bi-trophy'},
+        {value: 5, label: 'Ferias', icon: 'bi bi-shop'},
+        {value: 6, label: 'Arte', icon: 'bi bi-palette'},
+        {value: 7, label: 'Naturaleza', icon: 'bi bi-tree'},
+        {value: 8, label: 'Talleres', icon: 'bi bi-book'}
     ];
 </script>
 
@@ -527,8 +527,8 @@
                             defaultValue: null,
                             allowEmpty: true,
                             options: [
-                                { value: 'FREE', label: 'Gratis', icon: 'bi bi-gift' },
-                                { value: 'PAID', label: 'De pago', icon: 'bi bi-wallet2' }
+                                {value: 'FREE', label: 'Gratis', icon: 'bi bi-gift'},
+                                {value: 'PAID', label: 'De pago', icon: 'bi bi-wallet2'}
                             ]
                         },
                         {
@@ -540,9 +540,9 @@
                             defaultValue: 'today',
                             allowEmpty: false,
                             options: [
-                                { value: 'today', label: 'Hoy', icon: 'bi bi-calendar-check' },
-                                { value: 'range', label: 'Elegir fechas', icon: 'bi bi-calendar-range' },
-                                { value: 'all', label: 'Todas', icon: 'bi bi-calendar3' }
+                                {value: 'today', label: 'Hoy', icon: 'bi bi-calendar-check'},
+                                {value: 'range', label: 'Elegir fechas', icon: 'bi bi-calendar-range'},
+                                {value: 'all', label: 'Todas', icon: 'bi bi-calendar3'}
                             ]
                         },
                         {
@@ -550,14 +550,14 @@
                             type: 'date',
                             label: 'Desde',
                             defaultValue: '',
-                            showWhen: { key: 'date', value: 'range' }
+                            showWhen: {key: 'date', value: 'range'}
                         },
                         {
                             key: 'dateTo',
                             type: 'date',
                             label: 'Hasta',
                             defaultValue: '',
-                            showWhen: { key: 'date', value: 'range' }
+                            showWhen: {key: 'date', value: 'range'}
                         },
                         {
                             key: 'categoryIds',
@@ -1843,13 +1843,11 @@
             this.sync();
 
             this.controller.emit(
-
                 'filtersApply',
 
                 {
                     source: 'apply'
                 }
-
             );
 
             if (mode === 'shopping') {
@@ -1927,19 +1925,15 @@
             $(this.selectors.trigger)
 
                 .toggleClass(
-
                     'is-active',
 
                     hasFilters
-
                 )
 
                 .attr(
-
                     'aria-label',
 
                     'Abrir filtros. ' + count + ' activos'
-
                 );
 
             // ==========================================
@@ -1955,19 +1949,15 @@
             $('#yapita-explore-aside-filters-trigger')
 
                 .toggleClass(
-
                     'yapita-explore-aside__filters-trigger--active',
 
                     hasFilters
-
                 )
 
                 .attr(
-
                     'aria-label',
 
                     'Abrir filtros. ' + count + ' activos'
-
                 );
 
         },
@@ -2052,7 +2042,6 @@
                 // ==========================================
 
                 .on(
-
                     'click.yapitaAside',
 
                     self.selectors.filtersTrigger,
@@ -2068,7 +2057,6 @@
                         $('#yapita-filters-trigger').trigger('click');
 
                     }
-
                 )
                 .on(
                     'click.yapitaAside',
@@ -2139,11 +2127,9 @@
 
             this.view = view || 'mode';
             $(this.selectors.filtersTrigger).prop(
-
                 'hidden',
 
                 this.view !== 'mode'
-
             );
 
             YapitaFilters.sync();
@@ -2327,6 +2313,7 @@
     };
 
 </script>
+
 <script
     id="yapita-explore-js"
     data-module="home"
@@ -2581,13 +2568,11 @@
             // ==========================================
 
             state.filters = $.extend(
-
                 {},
 
                 state.filters,
 
                 filters
-
             );
 
             // ==========================================
@@ -2635,7 +2620,6 @@
                 // ======================================
 
                 $.each(
-
                     self.state.modes,
 
                     function (modeKey, modeState) {
@@ -2663,17 +2647,14 @@
                         }
 
                     }
-
                 );
 
             });
 
             console.log(
-
                 '[Yapita Explore] Saved Filters:',
 
                 this.state.modes
-
             );
 
             return true;
@@ -2923,6 +2904,7 @@
     });
 
 </script>
+
 <script
     id="yapita-explore-integration-js"
     data-module="home"
@@ -2952,13 +2934,10 @@
         // ======================================
 
         legacyModes: {
-
             shopping: 'shop',
-
             events: 'events',
-
-            routes: 'routes'
-
+            routes: 'routes',
+            earn: 'earn'
         },
 
         // ======================================
@@ -3072,7 +3051,6 @@
             // ==========================================
 
             Object.entries(discoveries).forEach(
-
                 function ([mode, discovery]) {
 
                     // INICIALIZAR COMPONENTE
@@ -3118,7 +3096,6 @@
                     });
 
                 }
-
             );
 
         },
@@ -3759,6 +3736,7 @@
     });
 
 </script>
+
 <script
     id="yapita-shop-filters-js"
     data-module="home"
@@ -3988,6 +3966,7 @@
     };
 
 </script>
+
 <script
     id="yapita-shop-filters-config-js"
     data-module="shop"
@@ -4150,6 +4129,7 @@
     };
 
 </script>
+
 <script
     id="yapita-paginated-discovery-js"
     data-module="home"
@@ -4377,13 +4357,11 @@
                         longitude: context.longitude,
 
                         radiusKm: Number(
-
                             filters.radiusKm ??
 
                             filters.radius ??
 
                             YapitaExplore.getRadiusKm(config.mode)
-
                         )
 
                     };
@@ -4597,7 +4575,6 @@
                         if (self.state.error) {
 
                             $(document).trigger(
-
                                 'yapita:' + config.mode + ':error',
 
                                 [{
@@ -4609,7 +4586,6 @@
                                     message: self.state.error
 
                                 }]
-
                             );
 
                         }
@@ -5833,6 +5809,7 @@
     };
 
 </script>
+
 <script
     id="yapita-routes-discovery-js"
     data-module="home"
@@ -5883,6 +5860,7 @@
 
         });
 </script>
+
 <script id="yapita-events-discovery-js" data-module="home" data-component="events-discovery">
     var YapitaEventsDiscovery =
         YapitaPaginatedDiscovery.create({

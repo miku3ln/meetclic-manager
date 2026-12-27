@@ -500,6 +500,7 @@
     };
 
 </script>
+
 <script id="routes-list-manager">
 
     const YapitaRoutesListManager = {

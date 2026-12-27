@@ -1,5 +1,5 @@
 
-<script>
+<script id="routes-request">
     // ==========================================
     // YAPITA - ROUTES REQUEST MANAGER
     // ==========================================

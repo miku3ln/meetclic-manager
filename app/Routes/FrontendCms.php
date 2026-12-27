@@ -32,7 +32,7 @@ class FrontendCms
             Route::get('/logout', 'DashboardController@logout')->name('logout');
 
 
-            Route::get('/', 'Frontend\FrontendController@index')->name('homeIndexFrontend');
+            Route::get('/', 'Frontend\FrontendCityBookController@shopBusinessV2')->name('homeIndexFrontend');//MAIN HOME CMS-TEMPLATE-home
             Route::get('/web', 'Frontend\FrontendController@index')->name('homeIndexFrontendWeb');//CMS-TEMPLATE-home
             Route::get('/aboutUs', 'Frontend\FrontendController@aboutUs')->name('aboutUs');
             Route::get('/contactUs', 'Frontend\FrontendController@contactUs')->name('contactUs');

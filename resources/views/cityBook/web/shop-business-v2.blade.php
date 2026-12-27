@@ -31,6 +31,8 @@
             display: none;
         }
     </style>
+    @include('cityBook.web.shop-business-v2.asides.yapita-explore-aside.assets.js-yapita-explore-aside')<!----DETAILS-TASKS-BUSINESS--->
+
 @endsection
 
 @section('data-content')
@@ -106,6 +108,8 @@
     @include('cityBook.web.shop-business.partials.business-response-data')
     @include('cityBook.web.partials.shop-business.routes.details.assets.js-index')<!----DETAILS ROUTE--->
     @include('partials.custom.map-business.maskana-map-location-controller')<!----MAP--->
+
+    @include('cityBook.web.shop-business-v2.asides.yapita-explore-aside.assets.js-yapita-explore-aside')<!----DETAILS-TASKS-BUSINESS--->
 
     <script>
         $(document).ready(async function () {
@@ -428,6 +432,7 @@
 
 @push('asides')
     @include('cityBook.web.shop-business.partials.filters.business-filter-aside')
+    @include('cityBook.web.shop-business-v2.asides.yapita-explore-aside.yapita-explore-aside')<!----DETAILS-TASKS-BUSINESS--->
 
     @include('cityBook.web.shop-business.partials.filters.business-filter')
     @include('cityBook.web.shop-business.partials.aside.yapita-routes-panel')

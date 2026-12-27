@@ -1,4 +1,4 @@
-<script>
+<script id="route-detail-aside">
     const YapitaRouteDetailAside = {
 
         config: null,

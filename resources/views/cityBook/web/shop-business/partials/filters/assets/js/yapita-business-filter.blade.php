@@ -3754,6 +3754,7 @@
             }
         }
     }
+
     function configureMapSearchDiscovery(options = {}) {
         if (typeof options.getRadiusKm === 'function') {
 
@@ -3797,7 +3798,6 @@
         getRadiusKm: () => {
 
             const radius = Number(
-
                 yapitaBusinessFilter
                     ?.getFilters()
                     ?.extra
@@ -3806,7 +3806,6 @@
                 ?? businessFilters.radiusKm
 
                 ?? radiusKmInit
-
             );
 
             return Number.isFinite(radius) && radius > 0
@@ -3914,8 +3913,6 @@
     // DOCUMENT READY
     // =========================================================
     $(document).ready(function () {
-
-
 
 
         YapitaMapEvents.on(

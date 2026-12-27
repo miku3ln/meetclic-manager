@@ -1010,19 +1010,33 @@ var routesComponent = Vue.component('routes-component', {
                     setTimeout("document.getElementById('progress_bar').className='';", 1000);
                     var nodesCurrent = $.parseHTML(event.target.result);
                     var params = {haystack: nodesCurrent, type: "fileReader"};
-                    var resultKML = getKMLUpload(params);
-                    var resultKMLString = resultKML.kmlString;
+                    var resultKML = YapitaKmlUtil.getKMLUpload({
+
+                        haystack: event.target.result,
+
+                        type: "fileReader",
+
+                        options: {
+                            requirePolyline: true,
+                            allowRemoteImages: true,
+                            allowRemoteIcons: false
+                        }
+
+                    });
                     var resultKMLLayers = resultKML.object;
+
                     if (false) {
                         $("#kmlString").val(resultKMLString);
                         _this._setMapFromKML();
                     } else {
-                        /* _this._deleteAll();*/
-                        var rowCurrent = resultKML.optionsKml;
                         _this.setStructureLayers({
-                            haystack: resultKMLLayers,
-                            routeInformation: rowCurrent,
+
+                            haystack: resultKML.object,
+
+                            routeInformation: resultKML.optionsKml,
+
                             typeGetData: false
+
                         });
                     }
                 } else if (event.type === "loadend") {

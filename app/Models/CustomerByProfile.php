@@ -553,7 +553,6 @@ class CustomerByProfile extends ModelManager
                 }
                 $modelManager = new \App\Models\InformationSocialNetwork();
                 $entity_id = $data->customer_id;
-                $entity_id = $data->customer_id;
 
                 $resultCurrentData = $modelManager->getInformation([
                     'filters' => [

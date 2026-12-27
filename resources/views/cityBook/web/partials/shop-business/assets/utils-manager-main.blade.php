@@ -45,7 +45,7 @@
         '¡Muchas gracias!'
     ];
 </script>
-<script>
+<script id="map-config">
     const YapitaMapConfig = {
 
         // ==========================================

@@ -114,13 +114,7 @@ class BusinessAppController extends Controller
     }
     public function getRouteManagerById(Request $request)
     {
-        $validated = $request->validate([
-            'routes_map_id' => [
-                'required',
-                'integer',
-                'min:1'
-            ]
-        ]);
+
         $model = new BusinessByRoutesMap();
 
         $params = $request->all();

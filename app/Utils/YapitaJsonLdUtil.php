@@ -656,7 +656,7 @@ class YapitaJsonLdUtil
         $type = $address
             ? YapitaBusinessSchemaTypeUtil::resolve(
                 isset($data['business_subcategories_id'])
-                    ? (int) $data['business_subcategories_id']
+                    ? (int)$data['business_subcategories_id']
                     : null,
                 $data['business_type'] ?? null
             )
@@ -992,5 +992,10 @@ class YapitaJsonLdUtil
         ];
 
         return $schema;
+    }
+
+    public function getDataManagerHome()
+    {
+
     }
 }

@@ -629,7 +629,7 @@ END as entity_name
 
         // ✅ Filtros
         $filters = $params['filters'] ?? [];
-        $allowLocation = isset($filters["check"]) && ($filters["check"] == "true");
+        $allowLocation =true;
 
         if ($allowLocation) {
             $this->applyDistanceFilter($baseQuery, $filters);

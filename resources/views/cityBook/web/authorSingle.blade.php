@@ -6,9 +6,13 @@ $allowContact = false;
 if (count($dataManagerPage['authorSingleData']['data']['InformationSocialNetwork']) > 0) {
     $allowContact = true;
 }
-if ($dataManagerPage['authorSingleData']['data']['InformationAddress']!=null){
+if ($dataManagerPage['authorSingleData']['data']['InformationAddress'] != null) {
     $allowContact = true;
 }
+$tourismData = $tourismData
+    ?? ($dataManagerPage['authorSingleData']["tourismData"] ?? []);
+$isTouristGuide = !empty($tourismData['is_tourist_guide']) && data_get($tourismData, 'profile.status') === 'ACTIVE';
+
 
 ?>
 @section('additional-styles')
@@ -159,7 +163,13 @@ if ($dataManagerPage['authorSingleData']['data']['InformationAddress']!=null){
         }
     </style>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet"/>
+    @if($isTouristGuide)
 
+        @include(
+            'cityBook.web.author-single.assets.css-profile'
+        )
+
+    @endif
 @endsection
 @section('additional-scripts')
     <script type="text/javascript" src="{{URL::asset($resourcePathServer.'plugins/instagram/instagram.js')}}"></script>
@@ -363,6 +373,17 @@ if ($dataManagerPage['authorSingleData']['data']['InformationAddress']!=null){
             <!--section -->
             <section class="gray-bg" id="sec1">
                 <div class="container">
+                    <div class="row">
+                        @if($isTouristGuide)
+
+                            @include(
+                                'cityBook.web.author-single.profile',
+                                [
+                                    'tourismData' => $tourismData
+                                ]
+                            )
+                        @endif
+                    </div>
                     <div class="row">
                         <div class="col-md-8">
                             @if($dataManagerPage['authorSingleData']['successProfile'])
@@ -635,7 +656,7 @@ if ($dataManagerPage['authorSingleData']['data']['InformationAddress']!=null){
                                     </div>
                                 </div>
                             @endif
-                            <!-- list-main-wrap end-->
+
                         </div>
                         <!--box-widget-wrap -->
                         <div class="col-md-4">
@@ -751,7 +772,7 @@ if ($dataManagerPage['authorSingleData']['data']['InformationAddress']!=null){
             <!--section -->
         @endif
         <!--section -->
-            <div class="instagram"></div>
+        <div class="instagram"></div>
         @if(!Auth::check())
             @include('layouts.partials.cityBook.join')
         @endif

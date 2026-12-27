@@ -23,7 +23,8 @@
         markers: new Map(),
 
         businesses: new Map(),
-
+        selectedBusinessKey: null,
+        selectionSequence: 0,
         selectors: {
 
             aside: '#yapita-explore-aside',
@@ -67,8 +68,8 @@
 
                 publicAsset: @json(asset('public')),
 
-                selector: this.selectors.root
-
+              //  selector: this.selectors.root
+                selector: '.yapita-earn-results'
             });
 
             $(this.selectors.body)
@@ -115,10 +116,120 @@
 
                 );
 
+
+
+// ==========================================
+// CONTROL DEL ASIDE DE TAREAS AGRUPADAS
+// ==========================================
+
+            $('#yapita-earn-business-aside')
+
+                .off('.yapitaEarnBusiness')
+
+                .on(
+                    'hide.bs.offcanvas.yapitaEarnBusiness',
+                    function () {
+
+                        self.selectedBusinessKey = null;
+
+                    }
+                )
+
+                .on(
+                    'hidden.bs.offcanvas.yapitaEarnBusiness',
+                    function () {
+
+                        if (self.selectedBusinessKey === null) {
+
+                            $('#yapita-earn-business-info').empty();
+
+                            $('#yapita-earn-business-list').empty();
+
+                        }
+
+                    }
+                );
+
+// ==========================================
+// CERRAR DETALLE AL VOLVER AL ASIDE GENERAL
+// ==========================================
+
+            $('#yapita-explore-aside')
+
+                .off('.yapitaEarnBusiness')
+
+                .on(
+                    'show.bs.offcanvas.yapitaEarnBusiness',
+                    function () {
+
+                        self.closeBusinessDetails();
+
+                    }
+                );
+
+
             return this;
 
         },
 
+        closeBusinessDetails: function () {
+
+            this.selectionSequence++;
+
+            this.selectedBusinessKey = null;
+
+            $('#yapita-explore-aside')
+                .off('.yapitaEarnBusinessOpen');
+
+            $('#yapita-earn-business-aside')
+                .off('.yapitaEarnBusinessOpen');
+            this.selectedBusinessKey = null;
+
+            $('#yapita-explore-aside')
+                .off('.yapitaEarnBusinessOpen');
+
+            var element = document.getElementById(
+                'yapita-earn-business-aside'
+            );
+
+            if (!element) {
+
+                return;
+
+            }
+
+            var instance = bootstrap.Offcanvas.getInstance(
+                element
+            );
+
+            if (!instance) {
+
+                return;
+
+            }
+
+            var $aside = $(element);
+
+            $aside.off('shown.bs.offcanvas.yapitaEarnClose');
+
+            if ($aside.hasClass('showing')) {
+
+                $aside.one(
+                    'shown.bs.offcanvas.yapitaEarnClose',
+                    function () {
+
+                        instance.hide();
+
+                    }
+                );
+
+            } else {
+
+                instance.hide();
+
+            }
+
+        },
         // ==========================================
         // VALIDATE ACTIVE MODE
         // ==========================================
@@ -184,27 +295,19 @@
 
         getId: function (row) {
 
-            var taskId = row.id;
-
-            var businessId = row.business_id;
-
-            if (
-
-                taskId == null ||
-
-                businessId == null
-
-            ) {
+            if (!row || row.id == null) {
 
                 return null;
 
             }
 
-            return String(businessId)
+            var taskId = String(row.id).trim();
 
-                + ':'
+            return taskId !== ''
 
-                + String(taskId);
+                ? taskId
+
+                : null;
 
         },
 
@@ -626,48 +729,62 @@
         // ==========================================
 
         processResponse: function (
-
             rows,
-
             requestedPage,
-
             result
-
         ) {
 
             var self = this;
 
             var added = 0;
 
-            // ======================================
-            // APPEND NEW TASKS
-            // ======================================
+            var duplicated = 0;
+
+            // ==========================================
+            // PROCESS UNIQUE TASKS
+            // ==========================================
 
             rows.forEach(function (row) {
 
-                var id = self.getId(row);
+                var taskId = self.getId(row);
 
-                if (!id || self.rows.has(id)) {
+                if (!taskId) {
 
                     return;
 
                 }
 
-                self.rows.set(id, row);
+                // VALIDATE GLOBAL TASK
+
+                if (self.rows.has(taskId)) {
+
+                    duplicated++;
+
+                    return;
+
+                }
+
+                // STORE COMPLETE TASK
+
+                self.rows.set(taskId, row);
 
                 added++;
 
-                // Agregar o actualizar el marker
-                // de la empresa correspondiente.
+                // ADD OR UPDATE BUSINESS MARKER
 
-                self.addMarker(id, row);
+                self.addMarker(taskId, row);
 
             });
 
-            this.state.current = requestedPage;
+            // ==========================================
+            // CURRENT PAGE
+            // ==========================================
 
-            // Si posteriormente la API devuelve total,
-            // también será compatible.
+            this.state.current = Number(requestedPage);
+
+            // ==========================================
+            // TOTAL BACKEND RECORDS
+            // ==========================================
 
             if (
 
@@ -681,6 +798,30 @@
 
             }
 
+            // ==========================================
+            // ROW COUNT
+            // ==========================================
+
+            var rowCount = Number(
+
+                result.rowCount ??
+
+                this.context?.config?.pagination?.rowCount ??
+
+                10
+
+            );
+
+            if (!Number.isInteger(rowCount) || rowCount <= 0) {
+
+                rowCount = 10;
+
+            }
+
+            // ==========================================
+            // PAGINATION VALIDATION
+            // ==========================================
+
             var explicitHasMore =
 
                 typeof result.hasMore === 'boolean'
@@ -689,39 +830,69 @@
 
                     : null;
 
-            this.state.hasMore = (
-
-                rows.length > 0 &&
-
-                added > 0 &&
-
-                explicitHasMore !== false
-
-            );
-
-            if (
-
-                this.state.total !== null &&
-
-                this.rows.size >= this.state.total
-
-            ) {
+            if (rows.length === 0) {
 
                 this.state.hasMore = false;
 
+            } else if (explicitHasMore !== null) {
+
+                this.state.hasMore = explicitHasMore;
+
+            } else if (this.state.total !== null) {
+
+                this.state.hasMore =
+
+                    this.state.current * rowCount
+
+                    < this.state.total;
+
+            } else {
+
+                this.state.hasMore = rows.length >= rowCount;
+
             }
+
+            // ==========================================
+            // NEXT PAGE
+            // ==========================================
 
             this.state.nextPage =
 
                 this.state.hasMore
 
-                    ? requestedPage + 1
+                    ? this.state.current + 1
 
                     : null;
 
-            // ======================================
+            // ==========================================
+            // DEBUG
+            // ==========================================
+
+            console.debug('[Yapita Earn] Pagination', {
+
+                current: this.state.current,
+
+                received: rows.length,
+
+                added: added,
+
+                duplicated: duplicated,
+
+                totalTasks: this.rows.size,
+
+                totalBusinesses: this.businesses.size,
+
+                totalMarkers: this.markers.size,
+
+                hasMore: this.state.hasMore,
+
+                nextPage: this.state.nextPage
+
+            });
+
+            // ==========================================
             // PUBLIC EVENT
-            // ======================================
+            // ==========================================
 
             $(document).trigger(
 
@@ -731,11 +902,13 @@
 
                     mode: 'earn',
 
-                    current: requestedPage,
+                    current: this.state.current,
 
                     returned: rows.length,
 
                     added: added,
+
+                    duplicated: duplicated,
 
                     loaded: this.rows.size,
 
@@ -837,175 +1010,710 @@
             });
 
         },
-
-        // ==========================================
-        // ADD BUSINESS MARKER
-        // ==========================================
-
-        addMarker: function (taskId, row) {
+        renderBusinessDetails: function () {
 
             var self = this;
 
-            var businessId = String(row.business_id);
-
-            var group = this.businesses.get(businessId);
+            var group = this.businesses.get(
+                this.selectedBusinessKey
+            );
 
             if (!group) {
 
-                group = {
-
-                    id: businessId,
-
-                    name: row.business_name,
-
-                    tasks: new Set()
-
-                };
-
-                this.businesses.set(
-
-                    businessId,
-
-                    group
-
-                );
-
-            }
-
-            group.tasks.add(taskId);
-
-            // Si la empresa ya tiene un marker,
-            // solamente actualizar su cantidad.
-
-            if (this.markers.has(businessId)) {
-
-                var existingMarker =
-
-                    this.markers.get(businessId);
-
-                existingMarker.setIcon(
-
-                    this.getIcon(group.tasks.size)
-
-                );
-
                 return;
 
             }
 
-            var position = this.getPosition(row);
+            // ==========================================
+            // INFORMACIÓN
+            // ==========================================
 
-            if (!position || !this.layer) {
+            var business = group.business;
 
-                return;
+            var $info = $('#yapita-earn-business-info');
+
+            var $list = $('#yapita-earn-business-list');
+
+            var $body = $('#yapita-earn-business-body');
+
+            var scrollTop = $body.scrollTop();
+
+            $info.empty();
+
+            $list.empty();
+
+            // ==========================================
+            // HEADER DE LA EMPRESA
+            // ==========================================
+
+            var $heading = $('<div>', {
+
+                class: 'yapita-earn-business__heading'
+
+            }).appendTo($info);
+
+            $('<div>', {
+
+                class: 'yapita-earn-business__icon'
+
+            }).append(
+
+                $('<i>', {
+
+                    class: 'bi bi-shop',
+
+                    'aria-hidden': 'true'
+
+                })
+
+            ).appendTo($heading);
+
+            var $information = $('<div>').appendTo($heading);
+
+            $('<h3>', {
+
+                class: 'yapita-earn-business__name',
+
+                text: business.name || 'Negocio aliado'
+
+            }).appendTo($information);
+
+            $('<div>', {
+
+                class: 'yapita-earn-business__category',
+
+                text: [
+
+                    business.category,
+
+                    business.city
+
+                ].filter(Boolean).join(' · ')
+
+            }).appendTo($information);
+
+            // ==========================================
+            // DIRECCIÓN
+            // ==========================================
+
+            var address = [
+
+                business.streetOne,
+
+                business.streetTwo
+
+            ].filter(Boolean).join(' y ');
+
+            if (address) {
+
+                $('<div>', {
+
+                    class: 'yapita-earn-business__address'
+
+                }).append(
+
+                    $('<i>', {
+
+                        class: 'bi bi-geo-alt',
+
+                        'aria-hidden': 'true'
+
+                    }),
+
+                    $('<span>', {
+
+                        text: address
+
+                    })
+
+                ).appendTo($info);
 
             }
 
-            var marker = L.marker(position, {
+            // ==========================================
+            // TOTAL DE TAREAS DEL GRUPO
+            // ==========================================
 
-                icon: this.getIcon(group.tasks.size),
+            $('<div>', {
 
-                title: row.business_name || ''
+                class: 'yapita-earn-business__count'
 
-            });
+            }).append(
 
-            marker.on('click', function () {
+                $('<i>', {
 
-                if (!self.isCurrent()) {
+                    class: 'bi bi-coin',
+
+                    'aria-hidden': 'true'
+
+                }),
+
+                $('<span>', {
+
+                    text: group.tasks.size === 1
+
+                        ? '1 misión disponible'
+
+                        : group.tasks.size + ' misiones disponibles'
+
+                })
+
+            ).appendTo($info);
+
+            // ==========================================
+            // MOSTRAR SOLO LAS TAREAS AGRUPADAS
+            // ==========================================
+
+            group.tasks.forEach(function (taskId) {
+
+                var row = self.rows.get(taskId);
+
+                if (!row) {
 
                     return;
 
                 }
 
-                self.selectBusiness(businessId);
+                var $card = $(YapitaTaskCard.render(row));
+
+                // ======================================
+                // EVITAR IDS HTML DUPLICADOS
+                // ======================================
+
+                $card.find('[id]')
+                    .addBack('[id]')
+                    .each(function () {
+
+                        this.id = 'earn-detail-' + this.id;
+
+                    });
+
+                $card.find('[aria-controls], [data-yapita-details]')
+                    .each(function () {
+
+                        var $element = $(this);
+
+                        ['aria-controls', 'data-yapita-details']
+                            .forEach(function (attribute) {
+
+                                var value = $element.attr(attribute);
+
+                                if (value) {
+
+                                    $element.attr(
+                                        attribute,
+                                        'earn-detail-' + value
+                                    );
+
+                                }
+
+                            });
+
+                    });
+
+                $list.append($card);
 
             });
 
-            marker.addTo(this.layer);
-
-            this.markers.set(businessId, marker);
+            $body.scrollTop(scrollTop);
 
         },
+        // ==========================================
+        // ADD BUSINESS MARKER
+        // ==========================================
+
+            addMarker: function (taskId, row) {
+
+                var self = this;
+
+                // ==========================================
+                // VALIDATE IDENTIFIERS
+                // ==========================================
+
+                if (!row || row.business_id == null || taskId == null) {
+
+                    return;
+
+                }
+
+                var businessId = String(row.business_id).trim();
+
+                taskId = String(taskId).trim();
+
+                if (!businessId || !taskId) {
+
+                    return;
+
+                }
+
+                // ==========================================
+                // GET BUSINESS GROUP
+                // ==========================================
+
+                var group = this.businesses.get(businessId);
+
+                // ==========================================
+                // CREATE BUSINESS GROUP
+                // ==========================================
+
+                if (!group) {
+
+                    group = {
+
+                        key: businessId,
+
+                        id: businessId,
+
+                        businessId: businessId,
+
+                        name: row.business_name,
+
+                        business: {
+
+                            id: businessId,
+
+                            name: row.business_name,
+
+                            category: row.business_subcategories_name,
+
+                            streetOne: row.business_street_one,
+
+                            streetTwo: row.business_street_two,
+
+                            city: row.cities_name,
+
+                            province: row.provinces_name
+
+                        },
+
+                        tasks: new Set()
+
+                    };
+
+                    this.businesses.set(businessId, group);
+
+                }
+
+                // ==========================================
+                // VALIDATE DUPLICATED TASK
+                // ==========================================
+
+                if (group.tasks.has(taskId)) {
+
+                    return;
+
+                }
+
+                // ==========================================
+                // ADD UNIQUE TASK
+                // ==========================================
+
+                group.tasks.add(taskId);
+
+                // ==========================================
+                // UPDATE EXISTING BUSINESS MARKER
+                // ==========================================
+
+                if (this.markers.has(businessId)) {
+
+                    var existingMarker = this.markers.get(
+                        businessId
+                    );
+
+                    existingMarker.setIcon(
+
+                        this.getIcon(group.tasks.size)
+
+                    );
+
+                    return;
+
+                }
+
+                // ==========================================
+                // VALIDATE GEOGRAPHICAL POSITION
+                // ==========================================
+
+                var position = this.getPosition(row);
+
+                if (!position || !this.layer) {
+
+                    return;
+
+                }
+
+                // ==========================================
+                // CREATE BUSINESS MARKER
+                // ==========================================
+
+                var marker = L.marker(position, {
+
+                    icon: this.getIcon(group.tasks.size),
+
+                    title: row.business_name || ''
+
+                });
+
+                // ==========================================
+                // SELECT BUSINESS
+                // ==========================================
+
+                marker.on('click', function () {
+
+                    if (!self.isCurrent()) {
+
+                        return;
+
+                    }
+
+                    self.selectBusiness(businessId);
+
+                });
+
+                // ==========================================
+                // STORE MARKER
+                // ==========================================
+
+                marker.addTo(this.layer);
+
+                this.markers.set(businessId, marker);
+
+            },
 
         // ==========================================
         // SELECT BUSINESS ON MAP
         // ==========================================
-
         selectBusiness: function (businessId) {
 
-            var group = this.businesses.get(
-
-                String(businessId)
-
-            );
-
-            if (!group) {
+            if (!this.isCurrent()) {
 
                 return;
 
             }
 
-            YapitaAside.open('mode');
+            var self = this;
 
-            this.render();
+            businessId = String(businessId);
 
-            var firstTaskId =
+            // ==========================================
+            // GET BUSINESS AND MARKER
+            // ==========================================
 
-                group.tasks.values().next().value;
+            var group = this.businesses.get(businessId);
 
-            var $card = this.cards.get(firstTaskId);
+            var marker = this.markers.get(businessId);
 
-            var $body = $(this.selectors.body);
+            if (!group || !marker) {
 
-            this.$list
-
-                ?.find('.yapita-task')
-
-                .removeClass('yapita-task--selected');
-
-            group.tasks.forEach(id => {
-
-                this.cards.get(id)
-
-                    ?.addClass('yapita-task--selected');
-
-            });
-
-            if ($card?.length) {
-
-                var body = $body[0];
-
-                var card = $card[0];
-
-                $body.scrollTop(
-
-                    body.scrollTop +
-
-                    card.getBoundingClientRect().top -
-
-                    body.getBoundingClientRect().top -
-
-                    10
-
-                );
+                return;
 
             }
 
-            $(document).trigger(
+            // ==========================================
+            // VALIDATE SELECTION
+            // ==========================================
 
-                'yapita:earn:business:selected',
+            var context = this.context;
 
-                [{
+            var selectionId = ++this.selectionSequence;
 
-                    businessId: businessId,
+            var map = context.map;
 
-                    tasks: Array.from(group.tasks)
+            var position = marker.getLatLng();
 
-                }]
+            var zoom = Math.min(
+
+                Math.max(map.getZoom(), 17),
+
+                map.getMaxZoom()
+
+            );
+
+            // ==========================================
+            // VALIDATE CURRENT SELECTION
+            // ==========================================
+
+            var isSelectionCurrent = function () {
+
+                return (
+
+                    self.isCurrent() &&
+
+                    self.context === context &&
+
+                    self.selectionSequence === selectionId
+
+                );
+
+            };
+
+            // ==========================================
+            // GET DETAIL ASIDE
+            // ==========================================
+
+            var element = document.getElementById(
+                'yapita-earn-business-aside'
+            );
+
+            if (!element) {
+
+                console.warn(
+                    '[Yapita Earn] Aside de detalle no encontrado.'
+                );
+
+                return;
+
+            }
+
+            var instance = bootstrap.Offcanvas.getOrCreateInstance(
+                element,
+                {
+                    backdrop: false,
+                    scroll: true
+                }
+            );
+
+            // ==========================================
+            // OPEN BUSINESS DETAILS
+            // ==========================================
+
+            var openDetails = function () {
+
+                if (!isSelectionCurrent()) {
+
+                    return;
+
+                }
+
+                // Verificar que el mapa terminó de
+                // desplazarse hacia el marker seleccionado.
+
+                if (
+
+                    map.getCenter().distanceTo(position) > 2 ||
+
+                    Math.abs(map.getZoom() - zoom) > 0.01
+
+                ) {
+
+                    return;
+
+                }
+
+                self.selectedBusinessKey = businessId;
+
+                // Renderizar solamente las tareas de
+                // la empresa seleccionada.
+
+                self.renderBusinessDetails();
+
+                $('#yapita-earn-business-body').scrollTop(0);
+
+                instance.show();
+
+                // ======================================
+                // PUBLIC EVENT
+                // ======================================
+
+                $(document).trigger(
+
+                    'yapita:earn:business:selected',
+
+                    [{
+
+                        businessId: businessId,
+
+                        business: group.business,
+
+                        total: group.tasks.size,
+
+                        latitude: position.lat,
+
+                        longitude: position.lng,
+
+                        tasks: Array.from(group.tasks),
+
+                        rows: Array.from(group.tasks)
+
+                            .map(function (taskId) {
+
+                                return self.rows.get(taskId);
+
+                            })
+
+                            .filter(Boolean)
+
+                    }]
+
+                );
+
+            };
+
+            // ==========================================
+            // CENTER MAP
+            // ==========================================
+
+            var focusMarker = function () {
+
+                if (!isSelectionCurrent()) {
+
+                    return;
+
+                }
+
+                // Detener animaciones anteriores.
+
+                map.stop();
+
+                // Limpiar una búsqueda geográfica pendiente.
+                // No ejecutar una nueva búsqueda.
+
+                clearPendingMapSearch();
+
+                // ======================================
+                // MAP ALREADY CENTERED
+                // ======================================
+
+                if (
+
+                    map.getCenter().distanceTo(position) <= 2 &&
+
+                    Math.abs(map.getZoom() - zoom) <= 0.01
+
+                ) {
+
+                    openDetails();
+
+                    return;
+
+                }
+
+                // ======================================
+                // WAIT FOR MAP ANIMATION
+                // ======================================
+
+                map.once('moveend', function () {
+
+                    openDetails();
+
+                });
+
+                // ======================================
+                // FLY TO BUSINESS
+                // ======================================
+
+                map.flyTo(
+
+                    position,
+
+                    zoom,
+
+                    {
+
+                        animate: true,
+
+                        duration: 0.6
+
+                    }
+
+                );
+
+            };
+
+            // ==========================================
+            // WAIT FOR ASIDE TO CLOSE
+            // ==========================================
+
+            var closeAside = function ($aside, close, callback) {
+
+                $aside.off('.yapitaEarnBusinessOpen');
+
+                if ($aside.hasClass('hiding')) {
+
+                    $aside.one(
+                        'hidden.bs.offcanvas.yapitaEarnBusinessOpen',
+                        callback
+                    );
+
+                } else if ($aside.hasClass('showing')) {
+
+                    $aside.one(
+                        'shown.bs.offcanvas.yapitaEarnBusinessOpen',
+                        function () {
+
+                            $aside.one(
+                                'hidden.bs.offcanvas.yapitaEarnBusinessOpen',
+                                callback
+                            );
+
+                            close();
+
+                        }
+                    );
+
+                } else if ($aside.hasClass('show')) {
+
+                    $aside.one(
+                        'hidden.bs.offcanvas.yapitaEarnBusinessOpen',
+                        callback
+                    );
+
+                    close();
+
+                } else {
+
+                    callback();
+
+                }
+
+            };
+
+            // ==========================================
+            // CLOSE PREVIOUS DETAIL
+            // ==========================================
+
+            closeAside(
+
+                $(element),
+
+                function () {
+
+                    instance.hide();
+
+                },
+
+                function () {
+
+                    if (!isSelectionCurrent()) {
+
+                        return;
+
+                    }
+
+                    // ==================================
+                    // CLOSE GENERAL ASIDE
+                    // ==================================
+
+                    closeAside(
+
+                        $('#yapita-explore-aside'),
+
+                        function () {
+
+                            YapitaAside.close();
+
+                        },
+
+                        focusMarker
+
+                    );
+
+                }
 
             );
 
         },
+
 
         // ==========================================
         // CREATE ASIDE CONTENT
@@ -1078,7 +1786,17 @@
         // ==========================================
 
         render: function () {
+            // ==========================================
+            // RENDER SELECTED BUSINESS
+            // ==========================================
 
+            if (this.selectedBusinessKey !== null) {
+
+                this.renderBusinessDetails();
+
+                return;
+
+            }
             if (!this.isAsideActive()) {
 
                 return;
@@ -1245,6 +1963,11 @@
 
         checkMore: function () {
 
+            if (this.selectedBusinessKey !== null) {
+
+                return;
+
+            }
             if (
 
                 !this.isCurrent() ||
@@ -1301,7 +2024,7 @@
 
         clear: function () {
 
-            // Invalidar contexto antes de abortar AJAX.
+            this.closeBusinessDetails();
 
             this.context = null;
 

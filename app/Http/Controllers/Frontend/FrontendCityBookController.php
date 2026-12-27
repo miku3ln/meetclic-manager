@@ -8,6 +8,7 @@ use App\Models\Events\EventBusinessPrize;
 use App\Models\Events\MapZoneEvent;
 use App\Models\FrontendCityBookManager;
 use App;
+use App\Models\Tourism\TouristGuide;
 use App\Services\BusinessAppService;
 use App\Utils\Tracking\TrackingReportUtil;
 use Auth;
@@ -896,7 +897,10 @@ class FrontendCityBookController extends FrontendBaseController
             'paramsRequest' => $paramsRequest
 
         ]);
-
+        $tourismData = TouristGuide::getDataByUserId(
+            $id
+        );
+        $paramsSend ["dataManagerPage"] ['authorSingleData']["tourismData"] = $tourismData;
         return view($renderView, $paramsSend);
     }
 
@@ -1306,7 +1310,7 @@ class FrontendCityBookController extends FrontendBaseController
         return view($renderView, $paramsSend);
     }
 
-    public function shopBusiness($language = 'es')
+    public function shopBusiness($language = 'es')//MAIN HOME CMS-TEMPLATE-home
     {
         $nameProcess = 'shopBusiness';
         $renderView = self::LAYOUT_MAIN . '.web.shop-business';
@@ -1452,7 +1456,7 @@ class FrontendCityBookController extends FrontendBaseController
 
                         'icon' => 'bi bi-coin',
 
-                        'url' => route('urlBase'),
+                        'url' => route('shopBusiness', app()->getLocale()),
 
                         'highlight' => true
 

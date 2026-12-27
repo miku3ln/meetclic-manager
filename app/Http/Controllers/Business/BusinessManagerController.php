@@ -51,7 +51,6 @@ class BusinessManagerController extends BusinessBaseController
     public function managerBusiness($id = null, $typeManager = null)//BUSINESS-MANAGER-PROCESS-ROOT
     {
 
-
         $managerDefaultData = [
 
         ];

@@ -129,7 +129,29 @@
                 <p data-role="route-description"></p>
 
             </div>
+            <!-- ==========================================
+                 TOURIST GUIDES
+            =========================================== -->
 
+            <section class="yrda__section yrda__guides"
+                     data-role="guides-section"
+                     hidden>
+
+                <h4>
+                    <i class="bi bi-people"></i>
+                    Guías recomendados
+                </h4>
+
+                <p class="yrda__help">
+                    Conoce a los guías que pueden orientarte
+                    sobre este recorrido.
+                </p>
+
+                <div class="yrda__guides-list"
+                     data-role="guides">
+                </div>
+
+            </section>
             <!-- STATISTICS -->
 
             <div class="yrda__stats">

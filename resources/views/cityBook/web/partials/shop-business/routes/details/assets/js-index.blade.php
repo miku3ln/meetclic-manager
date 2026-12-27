@@ -87,7 +87,223 @@
         // ==========================================
         // INITIALIZATION
         // ==========================================
+// ==========================================
+// RENDER TOURIST GUIDES
+// ==========================================
 
+        renderGuides(guides = []) {
+
+            const $container = this.find('guides');
+
+            $container.empty();
+
+            this.show('guides-section', false);
+
+            const rows = Array.isArray(guides)
+                ? guides
+                : [];
+
+            const registered = new Set();
+
+            // ======================================
+            // SAFE URL
+            // ======================================
+
+            const getSafeUrl = (value, sameOrigin = false) => {
+
+                if (!value) {
+                    return '';
+                }
+
+                try {
+
+                    const url = new URL(
+                        String(value),
+                        window.location.href
+                    );
+
+                    if (!['http:', 'https:'].includes(url.protocol)) {
+                        return '';
+                    }
+
+                    if (
+                        sameOrigin &&
+                        url.origin !== window.location.origin
+                    ) {
+                        return '';
+                    }
+
+                    return url.href;
+
+                } catch (error) {
+
+                    return '';
+                }
+            };
+
+            // ======================================
+            // RENDER CARDS
+            // ======================================
+
+            rows.forEach(guide => {
+
+                const userId = Number(guide.user_id);
+
+                if (
+                    !Number.isSafeInteger(userId) ||
+                    userId <= 0 ||
+                    registered.has(userId)
+                ) {
+                    return;
+                }
+
+                const profileUrl = getSafeUrl(
+                    guide.profile_url,
+                    true
+                );
+
+                if (!profileUrl) {
+                    return;
+                }
+
+                registered.add(userId);
+
+                const name = String(
+                    guide.full_name || 'Guía de la ruta'
+                ).trim();
+
+                const avatar = getSafeUrl(
+                    guide.avatar_url
+                );
+
+                const experience = Number(
+                    guide.years_experience
+                ) || 0;
+
+                // ==================================
+                // GUIDE CARD
+                // ==================================
+
+                const $card = $('<a>', {
+
+                    class: 'yrda__guide-card',
+
+                    href: profileUrl,
+
+                    target: '_blank',
+
+                    rel: 'noopener noreferrer',
+
+                    'aria-label':
+                        `Ver perfil de ${name} en una pestaña nueva`
+
+                });
+
+                // ==================================
+                // AVATAR
+                // ==================================
+
+                const initials = name
+                    .split(/\s+/)
+                    .filter(Boolean)
+                    .slice(0, 2)
+                    .map(value => value.charAt(0).toUpperCase())
+                    .join('');
+
+                const $avatar = $('<div>', {
+
+                    class: 'yrda__guide-avatar',
+
+                    text: initials || 'G'
+
+                }).appendTo($card);
+
+                if (avatar) {
+
+                    $('<img>', {
+
+                        alt: '',
+
+                        loading: 'lazy',
+
+                        decoding: 'async',
+
+                        referrerpolicy: 'no-referrer'
+
+                    })
+
+                        .one('error.yrdaGuideAvatar', function () {
+
+                            $(this).remove();
+
+                        })
+
+                        .attr('src', avatar)
+
+                        .appendTo($avatar);
+                }
+
+                // ==================================
+                // INFORMATION
+                // ==================================
+
+                const $content = $('<div>', {
+
+                    class: 'yrda__guide-content'
+
+                }).appendTo($card);
+
+                $('<strong>', {
+
+                    class: 'yrda__guide-name',
+
+                    text: name
+
+                }).appendTo($content);
+
+                if (experience > 0) {
+
+                    $('<small>', {
+
+                        class: 'yrda__guide-experience',
+
+                        text: experience === 1
+                            ? '1 año de experiencia'
+                            : `${experience} años de experiencia`
+
+                    }).appendTo($content);
+                }
+
+                $('<span>', {
+
+                    class: 'yrda__guide-link',
+
+                    text: 'Ver perfil'
+
+                }).appendTo($content);
+
+                $('<i>', {
+
+                    class: 'yrda__guide-arrow bi bi-box-arrow-up-right',
+
+                    'aria-hidden': 'true'
+
+                }).appendTo($card);
+
+                $card.appendTo($container);
+            });
+
+            // ======================================
+            // SECTION VISIBILITY
+            // ======================================
+
+            this.show(
+                'guides-section',
+                registered.size > 0
+            );
+
+            return this;
+        },
         init(options = {}) {
 
             this.destroy();
@@ -853,7 +1069,13 @@
             this.renderActivities(
                 this.route.adventure_type_data
             );
+// ======================================
+// GUIDE INFORMATION
+// ======================================
 
+            this.renderGuides(
+                this.route.tourist_guides || []
+            );
             // ======================================
             // SUMMARY
             // ======================================

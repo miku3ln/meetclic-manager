@@ -1,4 +1,4 @@
-<script>
+<script id="map-location-controller">
 
     class MaskanaMapLocationController {
 

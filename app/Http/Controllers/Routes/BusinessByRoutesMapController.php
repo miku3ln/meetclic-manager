@@ -109,6 +109,48 @@ class BusinessByRoutesMapController extends MyBaseController
                 $modelMultimedia->deleteResource(array("path" => $auxResource));
             }
 
+            $kml_structure = $attributesPost["kml_structure"];
+
+            $kml_structure_data = json_decode(
+
+                $kml_structure,
+
+                true,
+
+                512,
+
+                JSON_THROW_ON_ERROR
+
+            );
+
+            $routes_drawing_data =
+                $kml_structure_data["routes_drawing_data"] ?? [];
+
+            if (!is_array($routes_drawing_data)) {
+
+                throw new Exception(
+                    "La información de las capas no es válida."
+                );
+
+            }
+
+// ==========================================
+// OBTENER INFORMACIÓN GEOGRÁFICA DE LA RUTA
+// ==========================================
+
+            $routeLocation = $this->resolveRouteMapLocation(
+
+                $routes_drawing_data,
+
+                $options_map
+
+            );
+
+            $latitude = $routeLocation["latitude"];
+
+            $longitude = $routeLocation["longitude"];
+
+            $options_map = $routeLocation["options_map"];
             // ==========================
             // 4. Guardar RoutesMap
             // ==========================
@@ -119,6 +161,9 @@ class BusinessByRoutesMapController extends MyBaseController
                 "status" => $status,
                 "options_map" => $options_map,
                 "src" => $srcRouteMap,
+                "longitude"=>$longitude,
+                "latitude"=>$latitude,
+
             );
 
             $modelRM->fill($attributesSetRM);
@@ -211,6 +256,435 @@ class BusinessByRoutesMapController extends MyBaseController
         }
     }
 
+    private function resolveRouteMapLocation(
+        array $routesDrawingData,
+              $optionsMap
+    ): array {
+
+        // ==========================================
+        // 1. COORDENADAS PREDETERMINADAS
+        // ==========================================
+
+        $defaultLatitude = 0.230781;
+        $defaultLongitude = -78.262138;
+
+        // ==========================================
+        // 2. DECODIFICAR OPTIONS MAP
+        // ==========================================
+
+        if (is_string($optionsMap)) {
+
+            if (trim($optionsMap) !== '') {
+
+                $optionsMap = json_decode(
+                    $optionsMap,
+                    true,
+                    512,
+                    JSON_THROW_ON_ERROR
+                );
+
+            } else {
+
+                $optionsMap = [];
+
+            }
+
+        } elseif ($optionsMap === null) {
+
+            $optionsMap = [];
+
+        }
+
+        if (!is_array($optionsMap)) {
+
+            throw new \Exception(
+                "La estructura options_map no es válida."
+            );
+
+        }
+
+        if (!empty($optionsMap) && array_is_list($optionsMap)) {
+
+            throw new \Exception(
+                "options_map debe ser un objeto JSON."
+            );
+
+        }
+
+        // ==========================================
+        // 3. VALIDAR COORDENADAS
+        // ==========================================
+
+        $normalizePoint = function ($point) {
+
+            if (!is_array($point)) {
+                return null;
+            }
+
+            $lat = $point["lat"]
+                ?? $point["latitude"]
+                ?? null;
+
+            $lng = $point["lng"]
+                ?? $point["longitude"]
+                ?? null;
+
+            if (!is_numeric($lat) || !is_numeric($lng)) {
+
+                return null;
+
+            }
+
+            $lat = (float) $lat;
+
+            $lng = (float) $lng;
+
+            if (
+
+                !is_finite($lat) ||
+
+                !is_finite($lng) ||
+
+                abs($lat) > 90 ||
+
+                abs($lng) > 180
+
+            ) {
+
+                return null;
+
+            }
+
+            return [
+
+                "lat" => $lat,
+
+                "lng" => $lng
+
+            ];
+
+        };
+
+        // ==========================================
+        // 4. OBTENER COORDENADAS RECURSIVAMENTE
+        // ==========================================
+
+        $collectPoints = function (
+            $data,
+            &$points
+        ) use (
+            &$collectPoints,
+            $normalizePoint
+        ) {
+
+            if (!is_array($data)) {
+                return;
+            }
+
+            $point = $normalizePoint($data);
+
+            if ($point !== null) {
+
+                $points[] = $point;
+
+                return;
+
+            }
+
+            foreach ($data as $item) {
+
+                if (is_array($item)) {
+
+                    $collectPoints(
+                        $item,
+                        $points
+                    );
+
+                }
+
+            }
+
+        };
+
+        // ==========================================
+        // 5. SEPARAR POLYLINES DE OTRAS CAPAS
+        // ==========================================
+
+        $polylinePoints = [];
+
+        $otherPoints = [];
+
+        foreach ($routesDrawingData as $layer) {
+
+            if (!is_array($layer)) {
+                continue;
+            }
+
+            $type = $layer["type"] ?? "";
+
+            switch ($type) {
+
+                // ======================================
+                // POLYLINE
+                // ======================================
+
+                case "polyline":
+
+                    $collectPoints(
+
+                        $layer["path"] ?? [],
+
+                        $polylinePoints
+
+                    );
+
+                    break;
+
+                // ======================================
+                // MARKER
+                // ======================================
+
+                case "marker":
+
+                    $collectPoints(
+
+                        $layer["position"] ?? [],
+
+                        $otherPoints
+
+                    );
+
+                    break;
+
+                // ======================================
+                // POLYGON
+                // ======================================
+
+                case "polygon":
+
+                    $collectPoints(
+
+                        $layer["paths"] ?? [],
+
+                        $otherPoints
+
+                    );
+
+                    break;
+
+                // ======================================
+                // CIRCLE
+                // ======================================
+
+                case "circle":
+
+                    $collectPoints(
+
+                        $layer["center"] ?? [],
+
+                        $otherPoints
+
+                    );
+
+                    break;
+
+                // ======================================
+                // RECTANGLE
+                // ======================================
+
+                case "rectangle":
+
+                    $bounds = $layer["bounds"] ?? [];
+
+                    if (
+
+                        isset($bounds["north"]) &&
+
+                        isset($bounds["east"]) &&
+
+                        isset($bounds["south"]) &&
+
+                        isset($bounds["west"])
+
+                    ) {
+
+                        $collectPoints([
+
+                            "lat" => $bounds["north"],
+
+                            "lng" => $bounds["east"]
+
+                        ], $otherPoints);
+
+                        $collectPoints([
+
+                            "lat" => $bounds["south"],
+
+                            "lng" => $bounds["west"]
+
+                        ], $otherPoints);
+
+                    } else {
+
+                        $collectPoints(
+
+                            $bounds,
+
+                            $otherPoints
+
+                        );
+
+                    }
+
+                    break;
+
+            }
+
+        }
+
+        // ==========================================
+        // 6. DETERMINAR COORDENADAS A UTILIZAR
+        // ==========================================
+
+        $points = [];
+
+        $locationSource = "default";
+
+        if (!empty($polylinePoints)) {
+
+            $points = $polylinePoints;
+
+            $locationSource = "polyline";
+
+        } elseif (!empty($otherPoints)) {
+
+            $points = $otherPoints;
+
+            $locationSource = "geometry";
+
+        }
+
+        // ==========================================
+        // 7. CALCULAR CENTRO GEOGRÁFICO
+        // ==========================================
+
+        if (!empty($points)) {
+
+            $latitudes = array_column(
+                $points,
+                "lat"
+            );
+
+            $longitudes = array_column(
+                $points,
+                "lng"
+            );
+
+            $latitude = (
+
+                    min($latitudes) +
+
+                    max($latitudes)
+
+                ) / 2;
+
+            $longitude = (
+
+                    min($longitudes) +
+
+                    max($longitudes)
+
+                ) / 2;
+
+        } else {
+
+            // ======================================
+            // 8. OBTENER DESDE OPTIONS MAP
+            // ======================================
+
+            $existingPoint =
+
+                $normalizePoint($optionsMap)
+
+                ?? $normalizePoint(
+                $optionsMap["center"] ?? []
+            );
+
+            if ($existingPoint !== null) {
+
+                $latitude = $existingPoint["lat"];
+
+                $longitude = $existingPoint["lng"];
+
+                $locationSource =
+
+                    ($optionsMap["location_source"] ?? null) === "default"
+
+                        ? "default"
+
+                        : "options_map";
+
+            } else {
+
+                // ==================================
+                // 9. VALORES PREDETERMINADOS
+                // ==================================
+
+                $latitude = $defaultLatitude;
+
+                $longitude = $defaultLongitude;
+
+                $locationSource = "default";
+
+            }
+
+        }
+
+        // ==========================================
+        // 10. NORMALIZAR PRECISIÓN
+        // ==========================================
+
+        $latitude = round($latitude, 7);
+
+        $longitude = round($longitude, 7);
+
+        // ==========================================
+        // 11. ACTUALIZAR OPTIONS MAP
+        // ==========================================
+
+        $optionsMap["latitude"] = $latitude;
+
+        $optionsMap["longitude"] = $longitude;
+
+        $optionsMap["location_source"] = $locationSource;
+
+        // ==========================================
+        // 12. RETORNAR INFORMACIÓN
+        // ==========================================
+
+        return [
+
+            "latitude" => $latitude,
+
+            "longitude" => $longitude,
+
+            "location_source" => $locationSource,
+
+            "options_map" => json_encode(
+
+                $optionsMap,
+
+                JSON_UNESCAPED_UNICODE |
+
+                JSON_UNESCAPED_SLASHES |
+
+                JSON_THROW_ON_ERROR
+
+            )
+
+        ];
+
+    }
     /**
      * Determina si es create o update de RoutesMap / BusinessByRoutesMap
      */

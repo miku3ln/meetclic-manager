@@ -80,9 +80,7 @@ class FrontendController extends FrontendBaseController
                 'Descubre empresas aliadas, participa en actividades, ' .
                 'gana Yapitas y accede a recompensas. ' .
                 'Una plataforma creada por MeetClic para apoyar a las PYMES.',
-
             'language' => $language,
-
             'organization' => [
                 'name' => 'MeetClic',
                 'description' =>
@@ -97,16 +95,12 @@ class FrontendController extends FrontendBaseController
                     'email' => 'kalexmiguelalba@gmail.com',
                 ],
             ],
-
-            // Solo tareas visibles con URL individual pública real.
             'tasks' => [],
         ];
-
         $jsonLd = YapitaJsonLdUtil::build(
             YapitaJsonLdUtil::HOME,
             $data
         );
-
         $paramsSend['jsonLd'] = $jsonLd;
         return view($renderView, $paramsSend);
 

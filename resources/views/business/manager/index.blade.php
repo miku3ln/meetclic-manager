@@ -891,6 +891,9 @@ $resourcePathServer = env('APP_IS_SERVER') ? "public/" : '';
 
     </script>
     <script src="https://cdn.jsdelivr.net/npm/kjua@0.10.0/dist/kjua.min.js"></script>
+    <script
+            src="{{ URL::asset($resourcePathServer.'js/plugins/kml-custom/yapita-kml-util.js') }}"></script>
+
     <script>
         /**
          * Devuelve el índice (key) del item con más similitud y el item.
