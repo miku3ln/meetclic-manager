@@ -9,11 +9,7 @@
             crossorigin=""
     />
     <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet"/>
-    <!-- Bootstrap Icons -->
-    <link
-            rel="stylesheet"
-            href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css"
-    >
+
     @include('cityBook.web.shop-business-v2.partials.assets.css.index')
 
     @include('partials.custom.map-business.assets.css.map-loading-business')<!----MAP--->
@@ -72,7 +68,7 @@
                   aria-hidden="true">
             </span>
 
-            <span>Buscando...</span>
+            <span>    {{(__('maskana-filter-select-searching'))}}</span>
 
         </div>
 
@@ -280,7 +276,7 @@
 
                 <i class="bi bi-search"></i>
 
-                <span>Buscar en esta zona</span>
+                <span> {{(__('frontend.yapita.map.search.apply'))}}</span>
 
             </button>
 

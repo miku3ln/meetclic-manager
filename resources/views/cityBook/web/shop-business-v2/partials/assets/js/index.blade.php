@@ -1,19 +1,5 @@
 @include('cityBook.web.shop-business-v2.partials.assets.js.util-manager')<!----MAP--->
 @include('cityBook.web.shop-business-v2.partials.assets.js.earn-yapita')
-
-<script id="yapita-events-categories-js" data-module="home" data-component="events-categories">
-    var yapitaEventCategoryOptions = [
-        {value: 1, label: 'Música', icon: 'bi bi-music-note-beamed'},
-        {value: 2, label: 'Cultura', icon: 'bi bi-bank'},
-        {value: 3, label: 'Gastronomía', icon: 'bi bi-cup-hot'},
-        {value: 4, label: 'Deportes', icon: 'bi bi-trophy'},
-        {value: 5, label: 'Ferias', icon: 'bi bi-shop'},
-        {value: 6, label: 'Arte', icon: 'bi bi-palette'},
-        {value: 7, label: 'Naturaleza', icon: 'bi bi-tree'},
-        {value: 8, label: 'Talleres', icon: 'bi bi-book'}
-    ];
-</script>
-
 <script
     id="yapita-explore-config-js"
     data-module="home"
@@ -32,10 +18,10 @@
 
             type: 'range',
 
-            label: 'Radio de búsqueda',
+            label: @json(__('maskana-filter-radius-label')),
 
             description:
-                'Distancia desde el centro de búsqueda.',
+            @json(__('maskana-filter-radius-description')),
 
             icon: 'bi bi-geo-alt',
 
@@ -135,16 +121,16 @@
 
                     enabled: true,
 
-                    title: 'Compra',
+                    title: @json(__('frontend.yapita.filters.discovery.shop')),
 
-                    asideTitle: 'Explora y compra',
+                    asideTitle: @json(__('frontend.yapita.discovery.shop.aside_title')),
 
-                    filtersTitle: 'Filtros de negocios',
+                    filtersTitle: @json(__('frontend.yapita.discovery.shop.filters_title')),
 
                     icon: 'bi-bag',
 
                     placeholder:
-                        'Buscar negocios, productos o servicios',
+                    @json(__('frontend.yapita.discovery.shop.placeholder')),
 
                     // ======================================
                     // COLORS
@@ -192,7 +178,7 @@
 
                             key: 'business',
 
-                            title: 'Negocios',
+                            title: @json(__('frontend.menu.home.how-it-works.business.title')),
 
                             icon: 'bi-shop',
 
@@ -208,7 +194,7 @@
 
                             key: 'products',
 
-                            title: 'Productos',
+                            title: @json(__('frontend.yapita.filters.types.products')),
 
                             icon: 'bi-box-seam',
 
@@ -224,7 +210,7 @@
 
                             key: 'services',
 
-                            title: 'Servicios',
+                            title: @json(__('frontend.yapita.filters.types.services')),
 
                             icon: 'bi-tools',
 
@@ -240,7 +226,7 @@
 
                             key: 'promotions',
 
-                            title: 'Promociones',
+                            title: @json(__('maskana-business-tab-promotions')),
 
                             icon: 'bi-percent',
 
@@ -277,7 +263,7 @@
 
                             layout: 'grid',
 
-                            label: '¿Qué buscas?',
+                            label: @json(__('maskana-filter-type-label')),
 
                             icon: 'bi bi-shop',
 
@@ -289,7 +275,7 @@
 
                                     value: 'PRODUCTS',
 
-                                    label: 'Productos',
+                                    label: @json(__('frontend.yapita.filters.types.products')),
 
                                     icon: 'bi bi-cart3'
 
@@ -299,7 +285,7 @@
 
                                     value: 'SERVICES',
 
-                                    label: 'Servicios',
+                                    label: @json(__('frontend.yapita.filters.types.services')),
 
                                     icon: 'bi bi-wrench-adjustable'
 
@@ -309,7 +295,7 @@
 
                                     value: 'BOTH',
 
-                                    label: 'Productos y servicios',
+                                    label: @json(__('frontend.yapita.filters.types.both')),
 
                                     icon: 'bi bi-layers'
 
@@ -331,7 +317,7 @@
 
                             layout: 'carousel',
 
-                            label: 'Categorías',
+                            label: @json(__('filters.categories.title')),
 
                             icon: 'bi bi-grid',
 
@@ -355,7 +341,7 @@
 
                             layout: 'carousel',
 
-                            label: 'Subcategorías',
+                            label: @json(__('maskana-filter-subcategory-label')),
 
                             icon: 'bi bi-tags',
 
@@ -381,10 +367,10 @@
 
                             type: 'switch',
 
-                            label: 'Con promociones',
+                            label: @json(__('maskana-filter-promotions-label')),
 
                             description:
-                                'Promociones vigentes',
+                            @json(__('maskana-filter-promotions-description')),
 
                             icon: 'bi bi-percent',
 
@@ -410,16 +396,16 @@
                         current: 1,
                         rowCount: 10
                     },
-                    title: 'Qué hacer',
+                    title:@json(__('gamification.what_to_do')),
 
-                    asideTitle: 'Descubre qué hacer',
+                    asideTitle: @json(__('frontend.yapita.discovery.events.aside_title')),
 
-                    filtersTitle: 'Filtros de actividades',
+                    filtersTitle: @json(__('frontend.yapita.discovery.events.filters_title')),
 
                     icon: 'bi-calendar-event',
 
                     placeholder:
-                        'Buscar eventos y actividades',
+                    @json(__('frontend.yapita.discovery.events.placeholder')),
 
                     // ======================================
                     // COLORS
@@ -467,7 +453,7 @@
 
                             key: 'events',
 
-                            title: 'Eventos',
+                            title: @json(__('frontend.yapita.events.actions.events')),
 
                             icon: 'bi-calendar-event',
 
@@ -483,7 +469,7 @@
 
                             key: 'activities',
 
-                            title: 'Actividades',
+                            title: @json(__('frontend.yapita.events.actions.activities')),
 
                             icon: 'bi-activity',
 
@@ -499,7 +485,7 @@
 
                             key: 'experiences',
 
-                            title: 'Experiencias',
+                            title: @json(__('frontend.business-details.menu-top.seven.option-three')),
 
                             icon: 'bi-stars',
 
@@ -522,40 +508,40 @@
                             key: 'priceType',
                             type: 'cards',
                             layout: 'grid',
-                            label: '¿Cuánto deseas gastar?',
+                            label: @json(__('frontend.yapita.events.filters.price')),
                             icon: 'bi bi-ticket-perforated',
                             defaultValue: null,
                             allowEmpty: true,
                             options: [
-                                {value: 'FREE', label: 'Gratis', icon: 'bi bi-gift'},
-                                {value: 'PAID', label: 'De pago', icon: 'bi bi-wallet2'}
+                                {value: 'FREE', label: @json(__('frontend.yapita.common.free')), icon: 'bi bi-gift'},
+                                {value: 'PAID', label: @json(__('frontend.yapita.common.paid')), icon: 'bi bi-wallet2'}
                             ]
                         },
                         {
                             key: 'date',
                             type: 'cards',
                             layout: 'grid',
-                            label: '¿Cuándo deseas ir?',
+                            label: @json(__('frontend.yapita.events.filters.date')),
                             icon: 'bi bi-calendar-event',
                             defaultValue: 'today',
                             allowEmpty: false,
                             options: [
-                                {value: 'today', label: 'Hoy', icon: 'bi bi-calendar-check'},
-                                {value: 'range', label: 'Elegir fechas', icon: 'bi bi-calendar-range'},
-                                {value: 'all', label: 'Todas', icon: 'bi bi-calendar3'}
+                                {value: 'today', label: @json(__('frontend.yapita.common.today')), icon: 'bi bi-calendar-check'},
+                                {value: 'range', label: @json(__('frontend.yapita.events.filters.choose_dates')), icon: 'bi bi-calendar-range'},
+                                {value: 'all', label: @json(__('frontend.yapita.common.all')), icon: 'bi bi-calendar3'}
                             ]
                         },
                         {
                             key: 'dateFrom',
                             type: 'date',
-                            label: 'Desde',
+                            label: @json(__('frontend.yapita.common.from')),
                             defaultValue: '',
                             showWhen: {key: 'date', value: 'range'}
                         },
                         {
                             key: 'dateTo',
                             type: 'date',
-                            label: 'Hasta',
+                            label: @json(__('frontend.yapita.events.filters.end_date')),
                             defaultValue: '',
                             showWhen: {key: 'date', value: 'range'}
                         },
@@ -563,7 +549,7 @@
                             key: 'categoryIds',
                             type: 'cards-multiple',
                             layout: 'carousel',
-                            label: '¿Qué te interesa?',
+                            label: @json(__('frontend.yapita.events.filters.interests')),
                             icon: 'bi bi-grid',
                             defaultValue: [],
                             showCount: true,
@@ -597,16 +583,16 @@
 
                     },
 
-                    title: 'Dónde ir',
+                    title: @json(__('frontend.yapita.filters.discovery.routes')),
 
-                    asideTitle: 'Descubre dónde ir',
+                    asideTitle: @json(__('frontend.yapita.discovery.routes.aside_title')),
 
-                    filtersTitle: 'Filtros de lugares y rutas',
+                    filtersTitle: @json(__('frontend.yapita.discovery.routes.filters_title')),
 
                     icon: 'bi-signpost-split',
 
                     placeholder:
-                        'Buscar lugares y rutas turísticas',
+                    @json(__('frontend.yapita.discovery.routes.placeholder')),
 
                     // ======================================
                     // COLORS
@@ -652,7 +638,7 @@
 
                             key: 'routes',
 
-                            title: 'Rutas turísticas',
+                            title: @json(__('frontend.yapita.routes.actions.routes')),
 
                             icon: 'bi-map',
 
@@ -668,7 +654,7 @@
 
                             key: 'culture',
 
-                            title: 'Lugares culturales',
+                            title: @json(__('frontend.yapita.routes.actions.culture')),
 
                             icon: 'bi-bank',
 
@@ -684,7 +670,7 @@
 
                             key: 'nature',
 
-                            title: 'Naturaleza',
+                            title: @json(__('frontend.yapita.events.category.nature')),
 
                             icon: 'bi-tree',
 
@@ -715,7 +701,7 @@
 
                             type: 'select',
 
-                            label: 'Tipo de ruta',
+                            label: @json(__('frontend.yapita.routes.filters.type')),
 
                             icon: 'bi bi-signpost-split',
 
@@ -735,7 +721,7 @@
 
                             type: 'select',
 
-                            label: 'Tipo de aventura',
+                            label: @json(__('frontend.yapita.routes.filters.adventure_type')),
 
                             icon: 'bi bi-compass',
 
@@ -759,22 +745,22 @@
 
                     comingSoon: false,
 
-                    navLabel: 'Gana',
+                    navLabel: @json(__('frontend.menu.home.how-it-works.customers.three.title')),
 
                     navOrder: 4,
 
-                    title: 'Gana Yapitas',
+                    title: @json(__('frontend.business-details.menu-top.six.option-two')),
 
-                    asideTitle: 'Juega, aprende y gana Yapitas',
+                    asideTitle: @json(__('play_learn_and_earn_yapitas')),
 
-                    filtersTitle: 'Filtros para ganar Yapitas',
+                    filtersTitle: @json(__('frontend.yapita.discovery.earn.filters_title')),
 
                     icon: 'bi-coin',
 
                     endpointSelector:
                         '#action-manager-business-gamification-home',
 
-                    placeholder: 'Buscar negocios, juegos o misiones',
+                    placeholder: @json(__('frontend.yapita.discovery.earn.placeholder')),
 
                     pagination: {
 
@@ -821,9 +807,9 @@
 
                             type: 'switch',
 
-                            label: 'Mostrar tareas cerca de mí',
+                            label: @json(__('filters.toggleNearMe')),
 
-                            description: 'Buscar dentro del área del mapa',
+                            description: @json(__('frontend.yapita.discovery.earn.nearby_description')),
 
                             icon: 'bi bi-geo-alt',
 
@@ -837,7 +823,7 @@
 
                             layout: 'carousel',
 
-                            label: 'Categorías',
+                            label: @json(__('filters.categories.title')),
 
                             icon: 'bi bi-grid',
 
@@ -855,7 +841,7 @@
 
                             layout: 'carousel',
 
-                            label: 'Subcategorías',
+                            label: @json(__('maskana-filter-subcategory-label')),
 
                             icon: 'bi bi-tags',
 
@@ -989,7 +975,7 @@
                         $(this)
                             .closest('.yapita-explore-aside__field-group')
                             .find('[data-role="diameter"]')
-                            .text('Diámetro: ' + (Number($(this).val()) * 2) + ' ' + unit);
+                            .text(YapitaExploreI18n.format(@json(__('frontend.yapita.filters.diameter')), {value: Number($(this).val()) * 2, unit: unit}));
 
                     }
                 )
@@ -1563,7 +1549,7 @@
 
                         value: '',
 
-                        text: 'Todos'
+                        text: @json(__('shop.filters.field-0'))
 
                     }).appendTo($input);
 
@@ -1730,10 +1716,7 @@
 
                         'data-role': 'diameter',
 
-                        text: 'Diámetro: '
-                            + (Number(value) * 2)
-                            + ' '
-                            + (field.unit || '')
+                        text: YapitaExploreI18n.format(@json(__('frontend.yapita.filters.diameter')), {value: Number(value) * 2, unit: field.unit || ''})
 
                     })
                 );
@@ -1830,7 +1813,7 @@
                     .find('[data-yapita-filter="dateTo"]')[0];
                 if (!values.dateFrom || !values.dateTo || values.dateTo < values.dateFrom) {
                     if (end) {
-                        end.setCustomValidity('La fecha Hasta debe ser igual o posterior a Desde.');
+                        end.setCustomValidity(@json(__('frontend.yapita.filters.date_range_invalid')));
                         end.reportValidity();
                     }
                     return;
@@ -1933,7 +1916,7 @@
                 .attr(
                     'aria-label',
 
-                    'Abrir filtros. ' + count + ' activos'
+                    YapitaExploreI18n.format(@json(__('frontend.yapita.filters.open_with_count')), {count: count})
                 );
 
             // ==========================================
@@ -1957,7 +1940,7 @@
                 .attr(
                     'aria-label',
 
-                    'Abrir filtros. ' + count + ' activos'
+                    YapitaExploreI18n.format(@json(__('frontend.yapita.filters.open_with_count')), {count: count})
                 );
 
         },
@@ -2895,13 +2878,6 @@
     // INICIALIZADOR PRINCIPAL
     // ==========================================
 
-    $(function () {
-
-        YapitaExplore.init(
-            window.YapitaExploreConfig
-        );
-
-    });
 
 </script>
 
@@ -3729,11 +3705,7 @@
     // INICIALIZACIÓN
     // ==========================================
 
-    $(function () {
 
-        YapitaExploreIntegration.init();
-
-    });
 
 </script>
 
@@ -3999,26 +3971,26 @@
 
         texts: {
 
-            title: 'Filtros de compra',
+            title: @json(__('frontend.yapita.filters.shop.title')),
 
             description:
-                'Encuentra lo que necesitas cerca de ti.',
+            @json(__('frontend.yapita.filters.shop.description')),
 
-            businessTypes: '¿Qué buscas?',
+            businessTypes: @json(__('maskana-filter-type-label')),
 
-            categories: 'Categorías',
+            categories: @json(__('filters.categories.title')),
 
-            subcategories: 'Subcategorías',
+            subcategories: @json(__('maskana-filter-subcategory-label')),
 
-            emptyCategories: 'No hay categorías disponibles.',
+            emptyCategories: @json(__('frontend.yapita.filters.shop.empty_categories')),
 
-            emptySubcategories: 'No hay subcategorías disponibles.',
+            emptySubcategories: @json(__('frontend.yapita.filters.shop.empty_subcategories')),
 
-            clear: 'Limpiar',
+            clear: @json(__('maskana-filter-clear')),
 
-            apply: 'Ver resultados',
+            apply: @json(__('maskana-filter-apply')),
 
-            close: 'Cerrar'
+            close: @json(__('frontend.yapita.map.search.close'))
 
         },
 
@@ -4068,19 +4040,19 @@
 
             {
                 value: 'PRODUCTS',
-                title: 'Productos',
+                title: @json(__('frontend.yapita.filters.types.products')),
                 icon: 'bi bi-cart3'
             },
 
             {
                 value: 'SERVICES',
-                title: 'Servicios',
+                title: @json(__('frontend.yapita.filters.types.services')),
                 icon: 'bi bi-wrench-adjustable'
             },
 
             {
                 value: 'BOTH',
-                title: 'Productos y servicios',
+                title: @json(__('frontend.yapita.filters.types.both')),
                 icon: 'bi bi-layers'
             }
 
@@ -4102,8 +4074,8 @@
                 key: 'onlyPromotions',
                 type: 'switch',
                 enabled: true,
-                title: 'Con promociones',
-                description: 'Promociones vigentes',
+                title: @json(__('maskana-filter-promotions-label')),
+                description: @json(__('maskana-filter-promotions-description')),
                 icon: 'bi bi-percent'
             },
 
@@ -4111,15 +4083,15 @@
                 key: 'radiusKm',
                 type: 'range',
                 enabled: true,
-                title: 'Radio de búsqueda',
+                title: @json(__('maskana-filter-radius-label')),
                 description:
-                    'Distancia desde el centro de búsqueda.',
+                @json(__('maskana-filter-radius-description')),
                 icon: 'bi bi-geo-alt',
                 min: 1,
                 max: 20,
                 step: 1,
                 unit: 'km',
-                prefix: 'Hasta',
+                prefix: @json(__('maskana-filter-distance-prefix')),
                 marks: [1, 5, 10, 15, 20],
                 showDiameter: true
             }
@@ -4136,6 +4108,10 @@
     data-component="paginated-discovery"
 >
     var YapitaPaginatedDiscovery = {
+// ==========================================
+// ROUTE TOURISM METADATA
+// ==========================================
+
 
         create: function (config) {
 
@@ -4377,7 +4353,314 @@
                     );
 
                 },
+                createRouteMetadata: function (row) {
 
+                    const tourism = row.tourism_data;
+
+                    const $container = $('<span>', {
+                        class: 'yapita-route-card'
+                    });
+
+                    // ==========================================
+                    // VALIDATE TOURISM DATA
+                    // ==========================================
+
+                    if (
+                        row.has_tourism_data === false ||
+                        !tourism ||
+                        typeof tourism !== 'object' ||
+                        Array.isArray(tourism)
+                    ) {
+
+                        $('<span>', {
+                            class: 'yapita-route-card__empty',
+                            text: @json(__('frontend.yapita.routes.tourism.empty'))
+                        }).appendTo($container);
+
+                        return $container;
+                    }
+
+                    // ==========================================
+                    // LABELS
+                    // ==========================================
+
+                    const labels = {
+
+                        transport_type: {
+                            UNKNOWN: @json(__('frontend.yapita.common.unknown')),
+                            WALKING: @json(__('frontend.yapita.routes.transport.walking')),
+                            VEHICLE: @json(__('frontend.yapita.routes.transport.vehicle')),
+                            BICYCLE: @json(__('frontend.yapita.routes.transport.bicycle')),
+                            HORSE: @json(__('frontend.yapita.routes.transport.horse')),
+                            MOTORCYCLE: @json(__('frontend.yapita.routes.transport.motorcycle')),
+                            MIXED: @json(__('frontend.yapita.routes.transport.mixed')),
+                            OTHER: @json(__('frontend.yapita.routes.transport.other'))
+                        },
+
+                        route_shape: {
+                            UNKNOWN: @json(__('frontend.yapita.common.unknown')),
+                            LINEAR: @json(__('frontend.yapita.routes.shape.linear')),
+                            CIRCULAR: @json(__('frontend.yapita.routes.shape.circular')),
+                            OUT_AND_BACK: @json(__('frontend.yapita.routes.shape.out_and_back'))
+                        },
+
+                        difficulty: {
+                            UNKNOWN: @json(__('frontend.yapita.common.unknown')),
+                            EASY: @json(__('frontend.yapita.routes.difficulty.easy')),
+                            MODERATE: @json(__('frontend.yapita.routes.difficulty.moderate')),
+                            HARD: @json(__('frontend.yapita.routes.difficulty.hard')),
+                            EXPERT: @json(__('frontend.yapita.routes.difficulty.expert'))
+                        },
+
+                        physical_demand: {
+                            UNKNOWN: @json(__('frontend.yapita.common.unknown')),
+                            LOW: @json(__('frontend.yapita.routes.demand.low')),
+                            MODERATE: @json(__('frontend.yapita.routes.demand.moderate')),
+                            HIGH: @json(__('frontend.yapita.routes.demand.high')),
+                            VERY_HIGH: @json(__('frontend.yapita.routes.demand.very_high'))
+                        },
+
+                        guide_requirement: {
+                            UNKNOWN: @json(__('frontend.yapita.common.unknown')),
+                            NOT_REQUIRED: @json(__('frontend.yapita.routes.guide.not_required')),
+                            OPTIONAL: @json(__('frontend.yapita.routes.guide.optional')),
+                            RECOMMENDED: @json(__('frontend.yapita.routes.guide.recommended')),
+                            REQUIRED: @json(__('frontend.yapita.routes.guide.required'))
+                        },
+
+                        access_status: {
+                            UNKNOWN: @json(__('frontend.yapita.common.unknown')),
+                            OPEN: @json(__('frontend.yapita.routes.access.open')),
+                            RESTRICTED: @json(__('frontend.yapita.routes.access.restricted')),
+                            CLOSED: @json(__('frontend.yapita.routes.access.closed'))
+                        },
+
+                        reservation_required: {
+                            UNKNOWN: @json(__('frontend.yapita.common.unknown')),
+                            YES: @json(__('frontend.yapita.routes.reservation.yes')),
+                            NO: @json(__('frontend.yapita.routes.reservation.no'))
+                        },
+
+                        review_status: {
+                            UNKNOWN: @json(__('frontend.yapita.common.unknown')),
+                            PENDING: @json(__('frontend.yapita.routes.review.pending')),
+                            REVIEWED: @json(__('frontend.yapita.routes.review.reviewed')),
+                            REJECTED: @json(__('frontend.yapita.routes.review.rejected'))
+                        }
+                    };
+
+                    // ==========================================
+                    // HELPERS
+                    // ==========================================
+
+                    const normalize = function (value) {
+
+                        return String(value ?? 'UNKNOWN')
+                            .trim()
+                            .toUpperCase();
+                    };
+
+                    const getLabel = function (field) {
+
+                        const value = normalize(tourism[field]);
+
+                        return labels[field]?.[value]
+                            ?? @json(__('frontend.yapita.common.unknown'));
+                    };
+
+                    const formatNumber = function (value, unit) {
+
+                        if (
+                            value === null ||
+                            value === undefined ||
+                            value === '' ||
+                            !Number.isFinite(Number(value))
+                        ) {
+                            return '—';
+                        }
+
+                        return new Intl.NumberFormat(YapitaExploreI18n.locale, {
+                            maximumFractionDigits: 2
+                        }).format(Number(value)) + ' ' + unit;
+
+                    };
+
+                    // ==========================================
+                    // TECHNICAL STATISTICS
+                    // ==========================================
+
+                    const statistics = [
+
+                        {
+                            icon: 'bi-signpost-split',
+                            label: @json(__('filters.distance.title')),
+                            value: formatNumber(
+                                tourism.distance_km,
+                                'km'
+                            )
+                        },
+
+                        {
+                            icon: 'bi-triangle',
+                            label: @json(__('frontend.yapita.routes.tourism.max_elevation')),
+                            value: formatNumber(
+                                tourism.max_elevation_m,
+                                'm'
+                            )
+                        },
+
+                        {
+                            icon: 'bi-graph-up-arrow',
+                            label: @json(__('frontend.yapita.routes.tourism.ascent')),
+                            value: formatNumber(
+                                tourism.elevation_gain_m,
+                                'm'
+                            )
+                        }
+
+                    ];
+
+                    const $statistics = $('<span>', {
+                        class: 'yapita-route-card__statistics'
+                    }).appendTo($container);
+
+                    statistics.forEach(function (item) {
+
+                        const $stat = $('<span>', {
+                            class: 'yapita-route-card__statistic'
+                        }).appendTo($statistics);
+
+                        $('<i>', {
+                            class: 'bi ' + item.icon,
+                            'aria-hidden': 'true'
+                        }).appendTo($stat);
+
+                        $('<strong>', {
+                            class: 'yapita-route-card__statistic-value',
+                            text: item.value
+                        }).appendTo($stat);
+
+                        $('<span>', {
+                            class: 'yapita-route-card__statistic-label',
+                            text: item.label
+                        }).appendTo($stat);
+
+                    });
+
+                    // ==========================================
+                    // TOURISM INFORMATION
+                    // ==========================================
+
+                    $('<span>', {
+                        class: 'yapita-route-card__heading',
+                        text: @json(__('frontend.yapita.routes.tourism.before_adventure'))
+                    }).appendTo($container);
+
+                    const information = [
+
+                        {
+                            icon: 'bi-compass',
+                            label: @json(__('frontend.yapita.routes.tourism.activity')),
+                            value: getLabel('transport_type')
+                        },
+
+                        {
+                            icon: 'bi-signpost-split',
+                            label: @json(__('frontend.yapita.routes.tourism.route_shape')),
+                            value: getLabel('route_shape')
+                        },
+
+                        {
+                            icon: 'bi-speedometer2',
+                            label: @json(__('frontend.yapita.routes.tourism.difficulty')),
+                            value: getLabel('difficulty')
+                        },
+
+                        {
+                            icon: 'bi-people',
+                            label: @json(__('frontend.yapita.routes.tourism.guide_requirement')),
+                            value: getLabel('guide_requirement'),
+                            status: normalize(tourism.guide_requirement)
+                        },
+
+                        {
+                            icon: 'bi-shield-check',
+                            label: @json(__('state')),
+                            value: getLabel('review_status')
+                        }
+
+                    ];
+
+                    // Mostrar restricciones de acceso cuando existan.
+
+                    if (
+                        ['RESTRICTED', 'CLOSED'].includes(
+                            normalize(tourism.access_status)
+                        )
+                    ) {
+
+                        information.push({
+                            icon: 'bi-exclamation-triangle',
+                            label: @json(__('frontend.yapita.routes.tourism.access')),
+                            value: getLabel('access_status'),
+                            status: normalize(tourism.access_status)
+                        });
+
+                    }
+
+                    if (
+                        normalize(tourism.reservation_required) === 'YES'
+                    ) {
+
+                        information.push({
+                            icon: 'bi-calendar-check',
+                            label: @json(__('frontend.yapita.routes.tourism.reservation')),
+                            value: @json(__('frontend.yapita.routes.reservation.yes')),
+                            status: 'REQUIRED'
+                        });
+
+                    }
+
+                    const $information = $('<span>', {
+                        class: 'yapita-route-card__information'
+                    }).appendTo($container);
+
+                    information.forEach(function (item) {
+
+                        const $item = $('<span>', {
+                            class: 'yapita-route-card__information-item'
+                        }).appendTo($information);
+
+                        $('<i>', {
+                            class: 'bi ' + item.icon,
+                            'aria-hidden': 'true'
+                        }).appendTo($item);
+
+                        $('<span>', {
+                            class: 'yapita-route-card__label',
+                            text: item.label
+                        }).appendTo($item);
+
+                        const $value = $('<span>', {
+                            class: 'yapita-route-card__value',
+                            text: item.value
+                        }).appendTo($item);
+
+                        if (item.status) {
+
+                            $value.addClass(
+                                'yapita-route-card__badge ' +
+                                'yapita-route-card__badge--' +
+                                item.status.toLowerCase()
+                            );
+
+                        }
+
+                    });
+
+                    return $container;
+
+                },
                 // ==============================
                 // CARGAR SIGUIENTE PÁGINA
                 // ==============================
@@ -4411,7 +4694,7 @@
                     if (!url) {
 
                         this.state.error =
-                            'Endpoint no configurado.';
+                        @json(__('frontend.yapita.results.endpoint_missing'));
 
                         this.render();
 
@@ -4505,7 +4788,7 @@
                         ) {
 
                             self.state.error =
-                                'Respuesta inválida del servidor.';
+                            @json(__('frontend.yapita.results.invalid_response'));
 
                             return;
 
@@ -4536,7 +4819,7 @@
                         }
 
                         self.state.error =
-                            'No fue posible cargar los resultados.';
+                        @json(__('frontend.yapita.results.load_failed'));
 
                     });
 
@@ -4620,7 +4903,7 @@
                     if (current !== requestedPage) {
 
                         this.state.error =
-                            'La página recibida no corresponde.';
+                        @json(__('frontend.yapita.results.page_mismatch'));
 
                         return;
 
@@ -4905,7 +5188,7 @@
                     if (isFree) {
 
                         return {
-                            label: 'Gratis',
+                            label: @json(__('frontend.yapita.common.free')),
                             type: 'free',
                             icon: 'bi-ticket-perforated'
                         };
@@ -4924,7 +5207,7 @@
                             try {
 
                                 return new Intl.NumberFormat(
-                                    'es-EC',
+                                    YapitaExploreI18n.locale,
                                     {
                                         style: 'currency',
                                         currency: currency,
@@ -4940,7 +5223,7 @@
 
                         };
 
-                        let label = 'De pago';
+                        let label = @json(__('frontend.yapita.common.paid'));
 
                         if (Number.isFinite(min) && min > 0) {
 
@@ -4963,7 +5246,7 @@
                     }
 
                     return {
-                        label: 'Precio por confirmar',
+                        label: @json(__('frontend.yapita.events.price.unknown')),
                         type: 'unknown',
                         icon: 'bi-info-circle'
                     };
@@ -5027,14 +5310,12 @@
 
                             addInfo(
                                 'bi-calendar-event',
-                                'Desde: ' + start.date
-                                + ' · ' + start.time
+                                YapitaExploreI18n.format(@json(__('frontend.yapita.events.date.start')), {date: start.date, time: start.time})
                             );
 
                             addInfo(
                                 'bi-calendar-check',
-                                'Hasta: ' + end.date
-                                + ' · ' + end.time
+                                YapitaExploreI18n.format(@json(__('frontend.yapita.events.date.end')), {date: end.date, time: end.time})
                             );
 
                         }
@@ -5048,14 +5329,14 @@
 
                         addInfo(
                             'bi-clock',
-                            'Desde las ' + start.time
+                            YapitaExploreI18n.format(@json(__('frontend.yapita.events.date.start_time')), {time: start.time})
                         );
 
                     } else {
 
                         addInfo(
                             'bi-calendar-event',
-                            'Fecha por confirmar'
+                            @json(__('frontend.yapita.events.date.unknown'))
                         );
 
                     }
@@ -5097,7 +5378,7 @@
                         : 'America/Guayaquil';
 
                     const dateLabel = new Intl.DateTimeFormat(
-                        'es-EC',
+                        YapitaExploreI18n.locale,
                         {
                             day: 'numeric',
                             month: 'short',
@@ -5107,7 +5388,7 @@
                     ).format(date);
 
                     const timeLabel = new Intl.DateTimeFormat(
-                        'es-EC',
+                        YapitaExploreI18n.locale,
                         {
                             hour: '2-digit',
                             minute: '2-digit',
@@ -5256,7 +5537,7 @@
 
                         class: 'yapita-discovery-card__title',
 
-                        text: row.name || 'Sin nombre'
+                        text: row.name || @json(__('shop-business-catalog-no-name'))
 
                     }).appendTo($content);
 
@@ -5275,7 +5556,13 @@
                     // DESCRIPCIÓN
 
                     if (row.description) {
+                        if (config.mode === 'routes') {
 
+                            $content.append(
+                                this.createRouteMetadata(row)
+                            );
+
+                        }
                         $('<p>', {
 
                             class: 'yapita-discovery-card__description',
@@ -5283,6 +5570,10 @@
                             text: row.description
 
                         }).appendTo($content);
+// ==========================================
+// ROUTE TOURISM INFORMATION
+// ==========================================
+
 
                     }
 
@@ -5307,8 +5598,8 @@
                     $('<span>', {
 
                         text: this.markers.has(id)
-                            ? 'Ver en el mapa'
-                            : 'Ubicación no disponible'
+                            ? @json(__('maskana-business-address-map'))
+                            : @json(__('shop-business-aside-no-location'))
 
                     }).appendTo($footer);
 
@@ -5423,17 +5714,10 @@
                         .find('[data-role="total"]')
 
                         .text(
-                            this.state.total + ' ' +
-
-                            (
-                                this.state.total === 1
-
-                                    ? config.singular
-
-                                    : config.plural
-                            ) +
-
-                            ' en esta zona'
+                            YapitaExploreI18n.format(
+                                this.state.total === 1 ? config.singular : config.plural,
+                                {count: this.state.total}
+                            )
                         );
 
                     // ==========================
@@ -5497,7 +5781,7 @@
 
                         $('<span>', {
 
-                            text: 'Cargando resultados...'
+                            text: @json(__('frontend.yapita.results.loading'))
 
                         }).appendTo($status);
 
@@ -5520,42 +5804,30 @@
                             'data-yapita-discovery-mode':
                             config.mode,
 
-                            text: 'Reintentar'
+                            text: @json(__('frontend.yapita.results.retry'))
 
                         }).appendTo($status);
 
                     } else if (!this.context) {
 
-                        $status.text('Preparando búsqueda...');
+                        $status.text(@json(__('frontend.yapita.results.preparing')));
 
                     } else if (!this.rows.size) {
 
                         $status.text(
-                            'No encontramos resultados en esta zona.'
+                            @json(__('frontend.yapita.results.empty'))
                         );
 
                     } else if (!this.state.hasMore) {
 
                         $status.text(
-                            'Has visto ' +
-
-                            this.rows.size +
-
-                            ' de ' +
-
-                            this.state.total
+                            YapitaExploreI18n.format(@json(__('frontend.yapita.results.viewed')), {loaded: this.rows.size, total: this.state.total})
                         );
 
                     } else {
 
                         $status.text(
-                            this.rows.size +
-
-                            ' de ' +
-
-                            this.state.total +
-
-                            ' resultados'
+                            YapitaExploreI18n.format(@json(__('frontend.yapita.results.progress')), {loaded: this.rows.size, total: this.state.total})
                         );
 
                     }
@@ -5824,9 +6096,9 @@
 
             icon: 'bi-signpost-split',
 
-            singular: 'ruta encontrada',
+            singular: @json(__('frontend.yapita.routes.results.one')),
 
-            plural: 'rutas encontradas',
+            plural: @json(__('frontend.yapita.routes.results.many')),
 
             // ==================================
             // IDENTIFICADOR DEL REGISTRO
@@ -5869,9 +6141,9 @@
 
             icon: 'bi-calendar-event-fill',
 
-            singular: 'actividad encontrada',
+            singular: @json(__('frontend.yapita.events.results.one')),
 
-            plural: 'actividades encontradas',
+            plural: @json(__('frontend.yapita.events.results.many')),
 
             getId: function (row) {
 
@@ -5908,3 +6180,12 @@
         });
 </script>
 
+<script>
+    $(function () {
+
+        YapitaExploreIntegration.init();
+        YapitaExplore.init(
+            window.YapitaExploreConfig
+        );
+    });
+</script>

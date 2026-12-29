@@ -1150,11 +1150,14 @@
 
                 $('<span>', {
 
-                    text: group.tasks.size === 1
-
-                        ? '1 misión disponible'
-
-                        : group.tasks.size + ' misiones disponibles'
+                    text: YapitaEarnI18n.format(
+                        group.tasks.size === 1
+                            ? @json(__('frontend.yapita.earn.results.available_one'))
+                            : @json(__('frontend.yapita.earn.results.available_many')),
+                        {
+                            count: group.tasks.size
+                        }
+                    )
 
                 })
 
@@ -1887,7 +1890,7 @@
 
                 $('<span>', {
 
-                    text: 'Cargando más misiones...'
+                    text:  @json(__('frontend.yapita.earn.results.loading'))
 
                 }).appendTo($status);
 
@@ -1911,7 +1914,7 @@
 
                     'data-yapita-earn-retry': '',
 
-                    text: 'Reintentar'
+                    text:@json(__('frontend.yapita.results.retry'))
 
                 }).appendTo($status);
 
@@ -1921,7 +1924,7 @@
 
             if (!this.context) {
 
-                $status.text('Preparando misiones...');
+                $status.text(@json(__('frontend.yapita.earn.results.preparing')));
 
                 return;
 
@@ -1931,9 +1934,7 @@
 
                 $status.text(
 
-                    'No encontramos misiones. ' +
-
-                    'Intenta cambiando los filtros.'
+                    @json(__('frontend.yapita.earn.results.empty'))
 
                 );
 
@@ -1942,15 +1943,13 @@
             }
 
             if (!this.state.hasMore) {
-
                 $status.text(
-
-                    'Has descubierto ' +
-
-                    this.rows.size +
-
-                    ' misiones.'
-
+                    YapitaEarnI18n.format(
+                        @json(__('frontend.yapita.earn.results.finished')),
+                        {
+                            count: this.rows.size
+                        }
+                    )
                 );
 
             }

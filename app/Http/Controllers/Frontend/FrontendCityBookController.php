@@ -126,13 +126,42 @@ class FrontendCityBookController extends FrontendBaseController
 
             return view($renderView, $paramsSend);
 
-        } else {
+        }
+        return view($renderView, $paramsSend);
+    }
+    public function accountV2($language = 'es')
+    {
 
+        $renderView = self::LAYOUT_MAIN . '.web.account-v2';
+        $languageManager = $this->modelInitLanguage->managerLanguagePage($language);
+        $language = $languageManager['language'];
+        $paramsRequest = [];
+        $paramsRequest['language'] = $language;
+        $modelPage = $this->modelInit;
+        $paramsSend = $modelPage->getParamsPage([
+            'page' => 'account',
+            'paramsRequest' => $paramsRequest
+
+        ]);
+        $params = [
+            'filters' => [
+                'search_value' => [
+                    'term' => ''
+                ],
+                'category_id' => 'all'
+            ]
+        ];
+        $data = $this->serviceUser->getCategoriesBusiness($params);
+        $yapitaMenu = $this->getMenuYapita($paramsSend);
+        $paramsSend["categories"] = $data;
+        $paramsSend["yapitaMenu"] = $yapitaMenu;
+        if ($paramsSend['dataManagerPage']['menuAccountManagementUser']['success']) {
+
+            return view($renderView, $paramsSend);
 
         }
         return view($renderView, $paramsSend);
     }
-
     public function orders($language = 'es')
     {
 
@@ -1373,8 +1402,702 @@ class FrontendCityBookController extends FrontendBaseController
 
         return view($renderView, $paramsSend);
     }
-
     private function getMenuYapita($params)
+    {
+        $userGamification = $params["userGamification"];
+
+        // Mantener el locale de las rutas y resolver el idioma mostrado.
+        $localeCode = strtolower(str_replace('_', '-', app()->getLocale()));
+        $localeCode = explode('-', $localeCode)[0];
+
+        $languageCode = [
+            'es' => 'es',
+            'en' => 'en',
+            'ki' => 'ki',
+            'qu' => 'ki',
+            'kichwa' => 'ki'
+        ][$localeCode] ?? 'es';
+
+        // ==========================================
+        // CONFIGURACIÓN GENERAL
+        // ==========================================
+
+        $yapitaMenuBase = [
+
+            'enabled' => true,
+
+            'keepNavigationVisible' => true,
+
+            'labels' => [
+
+                'menu' => __('frontend.yapita.menu.labels.menu'),
+                'welcome' => __('frontend.yapita.menu.labels.welcome'),
+                'login' => __('frontend.yapita.menu.labels.login'),
+                'register' => __('frontend.web.customer.login.footer.registerTwo'),
+                'hello' => __('frontend.yapita.menu.labels.hello'),
+                'profile' => __('frontend.yapita.menu.labels.profile'),
+                'points' => __('shop-business-catalog-points'),
+                'wallet' => __('frontend.yapita.menu.labels.wallet'),
+                'manage' => __('frontend.yapita.menu.labels.manage'),
+                'management' => __('frontend.yapita.menu.labels.management'),
+                'shortcuts' => __('frontend.yapita.menu.labels.shortcuts'),
+                'exploration' => __('frontend.yapita.menu.labels.exploration'),
+                'close' => __('frontend.yapita.map.search.close'),
+                'back' => __('frontend.buttons.return'),
+                'return' => __('frontend.yapita.menu.labels.return'),
+                'logout' => __('frontend.yapita.menu.labels.logout')
+
+            ],
+
+            'icons' => [
+
+                'menu' => 'bi bi-list',
+                'close' => 'bi bi-x-lg',
+                'back' => 'bi bi-arrow-left',
+                'login' => 'bi bi-person',
+                'avatar' => 'bi bi-person-circle',
+                'wallet' => 'bi bi-coin',
+                'manage' => 'bi bi-gear',
+                'return' => 'bi bi-map',
+                'logout' => 'bi bi-box-arrow-right',
+                'expand' => 'bi bi-chevron-down',
+                'next' => 'bi bi-chevron-right'
+
+            ]
+
+        ];
+
+
+        // ==========================================
+        // MENÚ PÚBLICO
+        // Disponible con o sin autenticación
+        // ==========================================
+
+        $yapitaMenuPublic = [
+
+            // ======================================
+            // COMUNIDAD
+            // ======================================
+
+            [
+
+                'key' => 'community',
+
+                'label' => __('maskana-business-community-title'),
+
+                'icon' => 'bi bi-people',
+
+                'children' => [
+
+                    [
+
+                        'key' => 'earn',
+
+                        'label' => __('frontend.menu.home'),
+
+                        'icon' => 'bi bi-coin',
+
+                        'url' => route('shopBusiness', app()->getLocale()),
+
+                        'highlight' => true
+
+                    ],
+
+                    [
+
+                        'key' => 'how-it-works',
+
+                        'label' => __('frontend.menu.gamification.activities'),
+
+                        'icon' => 'bi bi-info-circle',
+
+                        'url' => route('howItWorks', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'about-us',
+
+                        'label' => __('frontend.menu.about-us'),
+
+                        'icon' => 'bi bi-people',
+
+                        'url' => route('aboutUsBee', app()->getLocale())
+
+                    ],
+
+                    // ==============================
+                    // SUBMENÚ CULTURA
+                    // ==============================
+
+                    [
+
+                        'key' => 'culture',
+
+                        'label' => __('frontend.menu.project'),
+
+                        'icon' => 'bi bi-book',
+
+                        'expanded' => false,
+
+                        'children' => [
+
+                            [
+
+                                'key' => 'kichwa',
+
+                                'label' => __('frontend.menu.project.one'),
+
+                                'icon' => 'bi bi-translate',
+
+                                'url' => route('ricksichishun', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'events',
+
+                                'label' => __('frontend.menu.experiencesEvents'),
+
+                                'icon' => 'bi bi-calendar-event',
+
+                                'url' => route('events-manager', app()->getLocale())
+
+                            ]
+
+                        ]
+
+                    ]
+
+                ]
+
+            ],
+
+            // ======================================
+            // AYUDA
+            // ======================================
+
+            [
+
+                'key' => 'help',
+
+                'label' => __('frontend.yapita.menu.public.help'),
+
+                'icon' => 'bi bi-headset',
+
+                'children' => [
+
+                    [
+
+                        'key' => 'contact',
+
+                        'label' => __('frontend.menu.contact-us'),
+
+                        'icon' => 'bi bi-headset',
+
+                        'url' => route('contactUsBee', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'language',
+
+                        'label' => __('frontend.yapita.menu.public.language'),
+
+                        'icon' => 'bi bi-globe',
+
+                        'action' => 'language',
+
+                        'description' => __('frontend.yapita.menu.languages.' . $languageCode)
+
+                    ]
+
+                ]
+
+            ]
+
+        ];
+
+
+        // ==========================================
+        // CONFIGURACIÓN SIN AUTENTICACIÓN
+        // ==========================================
+
+        $yapitaMenuGuest = array_merge(
+
+            $yapitaMenuBase,
+
+            [
+
+                'auth' => [
+
+                    'login' => [
+
+                        'url' => route("homePage") . "/" . app()->getLocale() . "/login"
+
+                    ],
+
+                    'register' => [
+
+                        'url' => null
+
+                    ]
+
+                ],
+
+                'public' => $yapitaMenuPublic,
+
+                'shortcuts' => [],
+
+                'management' => []
+
+            ]
+
+        );
+
+
+        // ==========================================
+        // CONFIGURACIÓN CON AUTENTICACIÓN
+        // ==========================================
+
+        $yapitaMenuAuth = array_merge(
+
+            $yapitaMenuBase,
+
+            [
+
+                // ==================================
+                // DATOS DEL USUARIO
+                // ==================================
+
+                'user' => [
+
+                    'name' => $userGamification["user"]["name"] ?? "",//TODO DATA USER
+
+                    'avatar' => ($userGamification["user"]["avatar"]) ?? "",//TODO DATA USER
+
+                    'balance' => ($userGamification["points"]["bee"]) ?? 0,//TODO DATA USER
+
+                ],
+
+                // ==================================
+                // ACCIONES DE CUENTA
+                // ==================================
+
+                'auth' => [
+
+                    'profile' => [
+
+                        'url' => route('myProfile', app()->getLocale())
+
+                    ],
+
+                    'wallet' => [
+
+                        'url' => route('profileAccount', app()->getLocale())
+
+                    ],
+
+                    'logout' => [
+
+                        'url' => route("homePage") . "/" . app()->getLocale() . "/logout"
+
+                    ]
+
+                ],
+
+                // ==================================
+                // MENÚ PÚBLICO
+                // ==================================
+
+                'public' => $yapitaMenuPublic,
+
+                // ==================================
+                // ACCESOS DIRECTOS
+                // ==================================
+
+                'shortcuts' => [
+
+                    [
+
+                        'key' => 'profile',
+
+                        'label' => __('frontend.account.menu.profile'),
+
+                        'icon' => 'bi bi-person',
+
+                        'url' => route('myProfile', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'business',
+
+                        'label' => __('frontend.account.menu.my-business'),
+
+                        'icon' => 'bi bi-shop',
+
+                        'url' => route('business', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'partners',
+
+                        'label' => __('frontend.account.menu.my-bees'),
+
+                        'icon' => 'bi bi-buildings',
+
+                        'url' => route('bee', app()->getLocale())
+
+                    ],
+
+                    [
+
+                        'key' => 'suggestions',
+
+                        'label' => __('frontend.account.menu.reviews'),
+
+                        'icon' => 'bi bi-chat-dots',
+
+                        'url' => route('reviewsTo', app()->getLocale())
+
+                    ]
+
+                ],
+
+                // ==================================
+                // GESTIÓN DE PROCESOS
+                // ==================================
+
+                'management' => [
+
+                    // ==============================
+                    // 1. MI CUENTA
+                    // ==============================
+
+                    [
+
+                        'key' => 'account',
+
+                        'label' => __('frontend.yapita.menu.management.account'),
+
+                        'icon' => 'bi bi-person-gear',
+
+                        'expanded' => true,
+
+                        'children' => [
+
+                            [
+
+                                'key' => 'dashboard',
+
+                                'label' => __('frontend.account.menu.dashboard'),
+
+                                'icon' => 'bi bi-speedometer2',
+
+                                'url' => route('profileAccount', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'profile',
+
+                                'label' => __('frontend.account.menu.profile'),
+
+                                'icon' => 'bi bi-person',
+
+                                'url' => route('myProfile', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'password',
+
+                                'label' => __('frontend.account.menu.change-password'),
+
+                                'icon' => 'bi bi-lock',
+
+                                'url' => route('password', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'mailbox',
+
+                                'label' => __('frontend.account.menu.suggestions-mailbox'),
+
+                                'icon' => 'bi bi-envelope',
+
+                                'url' => route('suggestionsMailBox', app()->getLocale())
+
+                            ]
+
+                        ]
+
+                    ],
+
+                    // ==============================
+                    // 2. MI ACTIVIDAD
+                    // ==============================
+
+                    [
+
+                        'key' => 'activity',
+
+                        'label' => __('frontend.yapita.menu.management.activity'),
+
+                        'icon' => 'bi bi-activity',
+
+                        'expanded' => true,
+
+                        'children' => [
+
+                            [
+
+                                'key' => 'orders',
+
+                                'label' => __('frontend.account.menu.records.one'),
+
+                                'icon' => 'bi bi-cart-check',
+
+                                'url' => route('orders', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'friends',
+
+                                'label' => __('frontend.account.menu.my-bees'),
+
+                                'icon' => 'bi bi-people',
+
+                                'url' => route('bee', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'suggestions',
+
+                                'label' => __('frontend.account.menu.reviews'),
+
+                                'icon' => 'bi bi-chat-dots',
+
+                                'url' => route('reviewsTo', app()->getLocale())
+
+                            ]
+
+                        ]
+
+                    ],
+
+                    // ==============================
+                    // 3. NEGOCIOS Y TRABAJO
+                    // ==============================
+
+                    [
+
+                        'key' => 'business-management',
+
+                        'label' => __('frontend.yapita.menu.management.business_management'),
+
+                        'icon' => 'bi bi-briefcase',
+
+                        'expanded' => true,
+
+                        'children' => [
+
+                            [
+
+                                'key' => 'business',
+
+                                'label' => __('frontend.account.menu.my-business'),
+
+                                'icon' => 'bi bi-shop',
+
+                                'url' => route('business', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'employment',
+
+                                'label' => __('frontend.account.menu.my-businessEmployer'),
+
+                                'icon' => 'bi bi-briefcase',
+
+                                'url' => route('businessEmployer', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'partners',
+
+                                'label' => __('frontend.account.menu.my-queens'),
+
+                                'icon' => 'bi bi-buildings',
+
+                                'url' => route('listingsQueen', app()->getLocale())
+
+                            ],
+
+                            [
+
+                                'key' => 'points-sales',
+
+                                'label' => __('frontend.account.menu.records.two'),
+
+                                'icon' => 'bi bi-geo-alt',
+
+                                'url' => route('pointsSales', app()->getLocale())
+
+                            ]
+
+                        ]
+
+                    ],
+
+                    // ==============================
+                    // 4. HERRAMIENTAS ESPECIALES
+                    // ==============================
+
+                    [
+
+                        'key' => 'special-tools',
+
+                        'label' => __('frontend.yapita.menu.management.special_tools'),
+
+                        'icon' => 'bi bi-layers',
+
+                        'expanded' => false,
+
+                        'children' => [
+
+                            // ======================
+                            // GESTIÓN MARÍTIMA
+                            // ======================
+
+                            [
+
+                                'key' => 'maritime-management',
+
+                                'label' => __('frontend.yapita.menu.management.maritime_management'),
+
+                                'icon' => 'bi bi-water',
+
+                                'expanded' => false,
+
+                                'children' => [
+
+                                    [
+
+                                        'key' => 'boarding',
+
+                                        'label' => __('frontend.account.menu.records.three'),
+
+                                        'icon' => 'bi bi-water',
+
+                                        'url' => route('boardingEmbarkation', app()->getLocale())
+
+                                    ],
+
+                                    [
+
+                                        'key' => 'boarding-management',
+
+                                        'label' => __('frontend.account.menu.records.four'),
+
+                                        'icon' => 'bi bi-gear',
+
+                                        'url' => route('boardingEmbarkationManagement', app()->getLocale())
+
+                                    ]
+
+                                ]
+
+                            ],
+
+                            // ======================
+                            // GESTIÓN CULTURAL
+                            // ======================
+
+                            [
+
+                                'key' => 'culture-management',
+
+                                'label' => __('frontend.yapita.menu.management.culture_management'),
+
+                                'icon' => 'bi bi-book',
+
+                                'expanded' => false,
+
+                                'children' => [
+
+                                    [
+
+                                        'key' => 'dictionary-management',
+
+                                        'label' => __('frontend.account.menu.records.five'),
+
+                                        'icon' => 'bi bi-translate',
+
+                                        'url' => route('dictionary-words-management', app()->getLocale())
+
+                                    ],
+
+                                    [
+
+                                        'key' => 'rondin-management',
+
+                                        'label' => __('frontend.account.menu.records.six'),
+
+                                        'icon' => 'bi bi-music-note-beamed',
+
+                                        'url' => route('rondin-management', app()->getLocale())
+
+                                    ]
+
+                                ]
+
+                            ]
+
+                        ]
+
+                    ]
+
+                ]
+
+            ]
+
+        );
+
+
+        // ==========================================
+        // CONFIGURACIÓN A ENVIAR AL COMPONENTE
+        // ==========================================
+
+        return Auth::check()
+
+            ? $yapitaMenuAuth
+
+            : $yapitaMenuGuest;
+
+
+    }
+
+    private function getMenuYapita2($params)
     {
         $userGamification = $params["userGamification"];
         // ==========================================
@@ -1459,18 +2182,6 @@ class FrontendCityBookController extends FrontendBaseController
                         'url' => route('shopBusiness', app()->getLocale()),
 
                         'highlight' => true
-
-                    ],
-
-                    [
-
-                        'key' => 'shop',
-
-                        'label' => __('frontend.menu.shop-page'),
-
-                        'icon' => 'bi bi-shop',
-
-                        'url' => route('shopBusiness', app()->getLocale())
 
                     ],
 

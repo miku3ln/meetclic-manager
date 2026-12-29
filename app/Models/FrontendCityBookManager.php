@@ -54,7 +54,7 @@ class FrontendCityBookManager extends ModelManager
         $dataManagerPage = $resultPageData['dataManagerPage'];
 
         $dataBusiness = $resultPageData['dataBusiness'];
-
+$typeHeader=null;
         $dataFooter = array();
         $dataMenu = array();
         $dataSocialNetworksHtml = '';
@@ -529,6 +529,7 @@ El idioma desempeña un papel esencial en la cultura de un pueblo, ya que actúa
             $dataManagerPage['categories'] = $dataCategoriesResult;
 
         } else if ($page == 'myProfile') { //ACCOUNT CMS-TEMPLATE-MY-PROFILE-PROCESS
+            $typeHeader="header-custom";
             $modelPTI = new \App\Models\PeopleTypeIdentification();
             $modelPN = new \App\Models\PeopleNationality();
             $modelPP = new \App\Models\PeopleProfession();
@@ -1736,7 +1737,7 @@ El idioma desempeña un papel esencial en la cultura de un pueblo, ya que actúa
         $result['publicAsset'] = $publicAsset;
         $resourcePathServer = asset($this->resourcePathServer);
         $result['rootAssets'] = $resourcePathServer;
-
+        $result["typeHeader"]="header-custom";
 
         return $result;
     }

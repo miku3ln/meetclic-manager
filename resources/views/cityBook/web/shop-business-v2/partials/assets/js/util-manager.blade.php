@@ -1,3 +1,46 @@
+<script id="yapita-events-categories-js" data-module="home" data-component="events-categories">
+    var yapitaEventCategoryOptions = [
+        {value: 1, label: @json(__('frontend.yapita.events.category.music')), icon: 'bi bi-music-note-beamed'},
+        {value: 2, label: @json(__('frontend.menu.project')), icon: 'bi bi-bank'},
+        {value: 3, label: @json(__('frontend.yapita.events.category.food')), icon: 'bi bi-cup-hot'},
+        {value: 4, label: @json(__('frontend.yapita.events.category.sports')), icon: 'bi bi-trophy'},
+        {value: 5, label: @json(__('frontend.yapita.events.category.fairs')), icon: 'bi bi-shop'},
+        {value: 6, label: @json(__('frontend.yapita.events.category.art')), icon: 'bi bi-palette'},
+        {value: 7, label: @json(__('frontend.yapita.events.category.nature')), icon: 'bi bi-tree'},
+        {value: 8, label: @json(__('frontend.yapita.events.category.workshops')), icon: 'bi bi-book'}
+    ];
+</script>
+<script id="yapita-explore-i18n-js" data-module="home" data-component="i18n">
+    window.YapitaExploreI18n = (function () {
+        const language = String(@json(app()->getLocale()) || 'es')
+    .toLowerCase().replace(/_/g, '-').split('-')[0];
+        const locales = {
+            es: 'es-EC',
+            en: 'en-US',
+            ki: 'qu-EC',
+            qu: 'qu-EC',
+            kichwa: 'qu-EC'
+        };
+
+        const preferred = locales[language] || 'es-EC';
+        const supported = Intl.DateTimeFormat.supportedLocalesOf([preferred]).length
+            && Intl.NumberFormat.supportedLocalesOf([preferred]).length;
+        return {
+            language: language,
+            locale: supported ? preferred : 'es-EC',
+            format: function (template, values = {}) {
+                return String(template ?? '').replace(
+                    /:([a-zA-Z_][a-zA-Z0-9_]*)/g,
+                    function (match, key) {
+                        return Object.prototype.hasOwnProperty.call(values, key)
+                            ? String(values[key] ?? '')
+                            : match;
+                    }
+                );
+            }
+        };
+    })();
+</script>
 <script id="data-manager-util">
     var yapitaShopCategoryOptions = $categories
 

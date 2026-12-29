@@ -70,7 +70,7 @@
 
         businessMarker: {
 
-            size: 56,
+            size: 42,
 
             fallbackIcon: '🏪',
 
@@ -575,7 +575,7 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
     crossorigin=""
 ></script>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
 
 <script src="{{ URL::asset($resourcePathServer.'libs/blockui/blockui.min.js') }}"></script>
 <script src="{{ URL::asset($resourcePathServer.'libs/toast/jquery.toast.min.js') }}"

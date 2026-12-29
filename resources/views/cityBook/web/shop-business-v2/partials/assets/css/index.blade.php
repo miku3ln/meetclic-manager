@@ -558,31 +558,39 @@
        ASIDE DINÁMICO
     ========================================== */
 
+    /* ==========================================
+     ASIDE DINÁMICO
+  ========================================== */
+
     .yapita-explore-aside.offcanvas-bottom {
 
-        --bs-offcanvas-height:
-            min(
-                55dvh,
+        --yapita-aside-height: 72dvh;
+
+        --bs-offcanvas-height: min(
+
+            var(--yapita-aside-height),
+
+            max(
+                0px,
                 calc(
-                    var(--yapita-screen-height)
-                    - var(--yapita-explore-dock-space)
-                    - var(--yapita-safe-top)
-                    - var(--yapita-safe-bottom)
+                    var(--yapita-screen-height, 100dvh)
+                    - var(--yapita-explore-dock-space, 160px)
+                    - var(--yapita-safe-top, 0px)
+                    - var(--yapita-safe-bottom, 0px)
                     - 24px
                 )
-            );
+            )
+        );
 
         bottom: calc(
-            var(--yapita-safe-bottom)
-            + var(--yapita-explore-dock-space)
+            var(--yapita-safe-bottom, 0px)
+            + var(--yapita-explore-dock-space, 160px)
         );
 
         left: 12px;
-
         right: 12px;
 
         width: auto;
-
         max-width: 560px;
 
         margin-inline: auto;
@@ -4018,4 +4026,376 @@
 
     }
 
+</style>
+<style id="tourism-information">
+    /* ==========================================
+   YAPITA ROUTE CARD
+   ========================================== */
+
+    .yapita-route-card {
+        display: block;
+        width: 100%;
+        margin-top: 15px;
+        margin-bottom: 15px;
+        color: #252525;
+    }
+
+    /* TECHNICAL STATISTICS */
+
+    .yapita-route-card__statistics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 12px 0 16px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .yapita-route-card__statistic {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: center;
+        gap: 5px;
+        min-width: 0;
+    }
+
+    .yapita-route-card__statistic i {
+        font-size: 20px;
+        line-height: 1;
+        color: #262626;
+    }
+
+    .yapita-route-card__statistic-value {
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.4;
+    }
+
+    .yapita-route-card__statistic-label {
+        font-size: 11px;
+        color: #666;
+        line-height: 1.4;
+    }
+
+    /* TOURISM INFORMATION */
+
+    .yapita-route-card__heading {
+        display: block;
+        margin-top: 16px;
+        margin-bottom: 12px;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: left;
+    }
+
+    .yapita-route-card__information {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .yapita-route-card__information-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        text-align: left;
+    }
+
+    .yapita-route-card__information-item i {
+        font-size: 16px;
+        width: 20px;
+        flex-shrink: 0;
+    }
+
+    .yapita-route-card__label {
+        flex: 1;
+        color: #373737;
+    }
+
+    .yapita-route-card__value {
+        font-weight: 500;
+        text-align: right;
+        max-width: 55%;
+        overflow-wrap: anywhere;
+    }
+
+    /* BADGES */
+
+    .yapita-route-card__badge {
+        display: inline-block;
+        padding: 4px 9px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .yapita-route-card__badge--unknown {
+        background: #fff0e3;
+        color: #a45420;
+    }
+
+    .yapita-route-card__badge--not_required,
+    .yapita-route-card__badge--optional {
+        background: #e8f6ee;
+        color: #237a48;
+    }
+
+    .yapita-route-card__badge--recommended {
+        background: #fff3d6;
+        color: #986500;
+    }
+
+    .yapita-route-card__badge--required,
+    .yapita-route-card__badge--closed,
+    .yapita-route-card__badge--restricted {
+        background: #fde8e8;
+        color: #b42318;
+    }
+
+    /* EMPTY TOURISM INFORMATION */
+
+    .yapita-route-card__empty {
+        display: block;
+        padding: 10px 12px;
+        background: #f5f5f5;
+        border-radius: 8px;
+        color: #737373;
+        font-size: 12px;
+        text-align: left;
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 575.98px) {
+
+        .yapita-route-card__statistic-value {
+            font-size: 14px;
+        }
+
+        .yapita-route-card__statistic-label {
+            font-size: 10px;
+        }
+
+        .yapita-route-card__information-item {
+            font-size: 12px;
+        }
+
+    }
+</style>
+<style
+    id="yapita-discovery-layout-css"
+    data-module="home"
+    data-component="discovery-layout"
+>
+
+    /* ==========================================
+       COMMON SCROLL CONTAINER
+    ========================================== */
+
+    #yapita-explore-aside-body {
+
+        flex: 1 1 auto;
+
+        min-height: 0;
+
+        overflow-y: auto;
+
+        overflow-x: hidden;
+
+        overscroll-behavior-y: contain;
+
+        -webkit-overflow-scrolling: touch;
+
+    }
+
+    /* ==========================================
+       COMMON RESULTS CONTAINER
+    ========================================== */
+
+    .yapita-discovery-results,
+    .yapita-earn-results {
+
+        display: flex;
+
+        flex-direction: column;
+
+        flex: 0 0 auto;
+
+        width: 100%;
+
+        min-width: 0;
+
+        overflow: visible;
+
+    }
+
+    /* ==========================================
+       STICKY RESULTS COUNT
+    ========================================== */
+
+    .yapita-discovery-results__count,
+    .yapita-earn-results__count {
+
+        position: sticky;
+
+        top: 0;
+
+        z-index: 10;
+
+        flex-shrink: 0;
+
+        width: 100%;
+
+        padding: 12px 14px;
+
+        border-radius: 12px;
+
+        background-color:
+            var(--yapita-mode-soft, #E2EBFC);
+
+        color:
+            var(--yapita-mode-color, #234BCC);
+
+        font-size: 14px;
+
+        font-weight: 700;
+
+        line-height: 1.4;
+
+        box-shadow:
+            0 0 0 8px var(--yapita-color-white, #FFFFFF);
+
+    }
+
+    /* ==========================================
+       RESULTS LIST
+    ========================================== */
+
+    .yapita-discovery-results__list,
+    .yapita-earn-results__list {
+
+        flex: 0 0 auto;
+
+        min-width: 0;
+
+        width: 100%;
+
+    }
+
+    /* ==========================================
+       MOBILE RESPONSIVE
+    ========================================== */
+
+    @media (max-width: 575.98px) {
+
+        .yapita-discovery-results__count,
+        .yapita-earn-results__count {
+
+            padding: 10px 12px;
+
+            font-size: 13px;
+
+        }
+
+    }
+
+</style>
+<style id="marker-manager-buy">
+    /* ==========================================
+   BUSINESS MARKER - SHAPE FIX
+========================================== */
+
+    .business-map-marker-container__scale {
+
+        width: var(--business-marker-base-size, 42px);
+
+        height: var(--business-marker-base-size, 42px);
+
+        aspect-ratio: 1 / 1;
+
+        box-sizing: border-box;
+
+        transform: scale(
+            var(--business-marker-scale, 1)
+        );
+
+        transform-origin: top left;
+
+        overflow: visible;
+
+    }
+
+    /* ==========================================
+       MARKER INTERNAL CONTAINERS
+    ========================================== */
+
+    .business-map-marker-container .business-map-marker,
+    .business-map-marker-container .business-map-marker__bounce-content {
+
+        width: 100%;
+
+        height: 100%;
+
+        aspect-ratio: 1 / 1;
+
+        box-sizing: border-box;
+
+    }
+
+    /* ==========================================
+       CIRCULAR IMAGE
+    ========================================== */
+
+    .business-map-marker-container img.business-map-marker__image,
+    .business-map-marker-container .business-map-marker__fallback {
+
+        width: 100% !important;
+
+        height: 100% !important;
+
+        min-width: 0;
+
+        min-height: 0;
+
+        max-width: 100% !important;
+
+        max-height: 100% !important;
+
+        aspect-ratio: 1 / 1;
+
+        box-sizing: border-box;
+
+        border-radius: 50% !important;
+
+        overflow: hidden;
+
+    }
+
+    /* ==========================================
+       IMAGE FIT
+    ========================================== */
+
+    .business-map-marker-container img.business-map-marker__image {
+
+        display: block;
+
+        object-fit: contain !important;
+
+        object-position: center;
+
+        background-color: #ffffff;
+
+    }
+
+    /* ==========================================
+       FALLBACK VISIBILITY
+    ========================================== */
+
+    .business-map-marker-container [hidden] {
+
+        display: none !important;
+
+    }
 </style>

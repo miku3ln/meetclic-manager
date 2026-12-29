@@ -86,6 +86,8 @@ class FrontendCmsCityBook
             Route::get('/prices', 'Frontend\FrontendCityBookController@prices')->name('prices');
 
             Route::get('/account/', 'Frontend\FrontendCityBookController@account')->name('profileAccount');//GAMIFICATION ROUTE
+            Route::get('/accountV2/', 'Frontend\FrontendCityBookController@accountV2')->name('profileAccountV2');//GAMIFICATION ROUTE
+
             Route::get('/orders/', 'Frontend\FrontendCityBookController@orders')->name('orders');//GAMIFICATION ROUTE
 
             Route::get('/myProfile', 'Frontend\FrontendCityBookController@myProfile')->name('myProfile');//GAMIFICATION ROUTE

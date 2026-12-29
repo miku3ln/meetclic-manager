@@ -1,4 +1,214 @@
-<!DOCTYPE HTML>
+<?php
+$managerHeader = $typeHeader ?? null;
+//CMS-TEMPLATE-MENU
+//MENU ITEMS SEND MISINIT
+$classWrapper = '';
+$activeHome = 'not-active';
+$activeAboutUs = 'not-active';
+$activeServices = 'not-active';
+$activeContactUs = 'not-active';
+$activeShop = 'not-active';
+$activePages = 'not-active';
+$activeDictionary = 'not-active';
+$dictionaryKichwaToCastilian = '';
+$chaskishimi = '';
+$eventsManager = '';
+$eventsManagerParent = '';
+$halloweenOne = '';
+$halloweenTwo = '';
+$halloweenThree = '';
+$halloweenFour = '';
+
+$activeHalloween = 'not-active';
+
+$dictionaryCastilianToKichwa = '';
+
+$activeRewards = 'not-active';
+$activeActivities = 'not-active';
+$activeSearch = 'not-active';
+$activeHive = 'not-active';
+$activeCart = 'not-active';
+$activeCheckout = 'not-active';
+$activeProductDetails = 'not-active';
+$activeShop = 'not-active';
+
+$activeAuthorSingle = 'not-active';
+$activeSearch = 'not-active';
+$activeBusinessDetails = 'not-active';
+$activeHowItWorks = '';
+$activeBackLine = 'not-active';
+
+
+$activePrices = 'not-active';
+$activeProfile = 'not-active';
+
+$activeFAQ = 'not-active';
+
+$activeProducts = 'not-active';
+$activeProductFlowers = 'not-active';
+$activeProductFrozen = 'not-active';
+$activeProductFruits = 'not-active';
+$activeProductBox = 'not-active';
+$activeProductProducts = 'not-active';
+$activeOurAllies = 'not-active';
+
+
+if ($nameRoute == 'homePage' || $nameRoute == "homeIndexFrontend") {
+    $activeHome = 'act-link';
+    $classWrapper = '';
+    if ($dataManagerPage['type'] == 1) {
+        //  $classWrapper = 'no-padding';
+    }
+} if ($nameRoute == 'shopBusiness') {
+    $activeOurAllies = 'act-link';
+
+} elseif ($nameRoute == 'shop-business') {
+
+    $activeOurAllies = 'act-link';
+
+} elseif ($nameRoute == 'events-manager') {
+
+    $eventsManager = 'act-link';
+    $eventsManagerParent = 'act-link';
+
+} elseif ($nameRoute == 'maskana' && $type == 1) {
+    $activeHalloween = 'act-link';
+
+    $halloweenOne = 'act-link';
+
+} elseif ($nameRoute == 'maskana' && $type == 2) {
+    $activeHalloween = 'act-link';
+
+    $halloweenTwo = 'act-link';
+
+} elseif ($nameRoute == 'maskana' && $type == 3) {
+    $activeHalloween = 'act-link';
+
+    $halloweenThree = 'act-link';
+
+} elseif ($nameRoute == 'maskana' && $type == 4) {
+    $activeHalloween = 'act-link';
+
+    $halloweenFour = 'act-link';
+
+} else if ($nameRoute == 'dictionaryType') {//CMS-TEMPLATE-MENU---KICHWA-CASTILIAN
+    $activeDictionary = 'act-link';
+    if ($paramsRequest['type'] == 1) {
+        $dictionaryKichwaToCastilian = 'act-link';
+    } else {
+        $dictionaryCastilianToKichwa = 'act-link';
+    }
+
+} else if ($nameRoute == 'shopBee') {
+    $activeShop = 'act-link';
+
+} else if ($nameRoute == 'aboutUs' || $nameRoute == "aboutUsBee") {
+    $activeAboutUs = 'act-link';
+    $activePages = 'act-link';
+
+} elseif ($nameRoute == 'howItWorks') {
+
+
+    $activeHowItWorks = 'act-link';
+
+} elseif ($nameRoute == 'homeBackLine') {
+
+    $activePages = 'act-link';
+    $activeBackLine = 'act-link';
+
+} elseif ($nameRoute == 'contactUs' || $nameRoute == "contactUsBee") {
+    $activeContactUs = 'act-link';
+
+
+} elseif ($nameRoute == 'ourServicesBee') {
+    $activeServices = 'act-link';
+    $activePages = 'act-link';
+
+} elseif ($nameRoute == 'pricesBee') {
+    $activePrices = 'act-link';
+    $activeHive = 'act-link';
+
+} elseif ($nameRoute == 'listingsQueen' || $nameRoute == 'reviewsTo' || $nameRoute == 'business' || $nameRoute == 'bee' || $nameRoute == 'password' || $nameRoute == 'suggestionsMailBox' || $nameRoute == 'myProfile' || $nameRoute == 'account' || $nameRoute == 'businessDetails' || $nameRoute == 'search' || $nameRoute == 'authorSingle' || $nameRoute == 'productDetails' || $nameRoute == 'checkout' || $nameRoute == 'cart' || $nameRoute == 'checkoutDetails') {
+
+    $activeHive = 'act-link';
+    if ($nameRoute == 'businessDetails') {
+        $activeBusinessDetails = 'act-link';
+
+    } else if ($nameRoute == 'profileBee') {
+        $activeProfile = 'act-link';
+
+    } else if ($nameRoute == 'search') {
+        $activeSearch = 'act-link';
+
+    } else if ($nameRoute == 'authorSingle') {
+        $activeAuthorSingle = 'act-link';
+
+    } else if ($nameRoute == 'productDetails') {
+        $activeProductDetails = 'act-link';
+
+    } else if ($nameRoute == 'checkout') {
+        $activeCheckout = 'act-link';
+
+    } else if ($nameRoute == 'cart') {
+        $activeCart = 'act-link';
+
+    } else if ($nameRoute == 'checkoutDetails') {
+        $activeCart = 'act-link';
+
+    }
+
+} elseif ($nameRoute == 'rewards') {
+    $activeRewards = 'act-link';
+
+
+} elseif ($nameRoute == 'activities') {
+    $activeActivities = 'act-link';
+    $activeActivities = 'act-link';
+
+} elseif ($nameRoute == 'productProducts' || $nameRoute == 'productFlowers' || $nameRoute == 'productFrozen' || $nameRoute == 'productFruits' || $nameRoute == 'productBox') {
+
+    $activeProducts = 'act-link';
+    if ($nameRoute == 'productFlowers') {
+        $activeProductFlowers = 'act-link';
+
+    } else if ($nameRoute == 'productFrozen') {
+        $activeProductFrozen = 'act-link';
+
+    } else if ($nameRoute == 'productFruits') {
+        $activeProductFruits = 'act-link';
+
+    } else if ($nameRoute == 'productBox') {
+        $activeProductBox = 'act-link';
+
+    } else if ($nameRoute == 'productProducts') {
+        $activeProductProducts = 'act-link';
+
+    }
+
+
+} elseif ($nameRoute == 'FAQ') {
+
+    $activeFAQ = 'act-link';
+
+
+}
+$paramsMenu = [
+    'typeMenu' => 1,
+    'activeHome' => $activeHome,
+    'activeAboutUs' => $activeAboutUs,
+    'activeServices' => $activeServices,
+    'activeContactUs' => $activeContactUs,
+    'activeActivities' => $activeActivities,
+    'activeRewards' => $activeRewards,
+    'activeShop' => $activeShop,
+    'activePages' => $activePages,
+    'activeBackLine' => $activeBackLine,
+    'activeOurAllies' => $activeOurAllies,
+];
+?>
+
+
+    <!DOCTYPE HTML>
 <html
     <?php echo $pageSectionsConfig['contactTop']['language']['view'] ? ' lang="' . $dataManagerPage['languageHeader']['language'] . '"   xml:lang="' . $dataManagerPage['languageHeader']['language'] . '"' : '' ?>>
 <head id="template__web-head">
@@ -1059,8 +1269,6 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:ital,wght@0,1;0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;0,1000;1,1;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900;1,1000&display=swap"
         rel="stylesheet">
-
-
     <style id="devices-styles">
         <?php
      $cssLabelSing='-12%';
@@ -1075,7 +1283,7 @@
             .show-reg-form--login {
                 top: 63px;
                 margin-left: 121px;
-                margin-right: <?php echo $cssLabelSing ?>    !important;
+                margin-right: <?php echo $cssLabelSing ?>       !important;
             }
 
             .nav-button-wrap--menu-mobiles {
@@ -1087,7 +1295,7 @@
 
             .manager-language {
 
-                right: <?php echo $cssLabelTranslator ?>   !important;
+                right: <?php echo $cssLabelTranslator ?>      !important;
             }
 
             .main-menu {
@@ -1201,9 +1409,8 @@
         }
     </style>
 
-
 </head>
-<body>
+<body class="yapita-layout yapita-layout--map">
 <!--loader-->
 
 <?php
@@ -1243,284 +1450,7 @@ if (env('allowAllInOne')) {
          signPdfLocal="{{ route('signPdfLocal', app()->getLocale())}}">
 
     </div>
-    <!-- header-->
-    <header class="main-header dark-header fs-header sticky">
-        @yield('data-header')
-        <div class="header-inner">
-            <div class="logo-holder " id="manager-logo-content">
-                <a href="
-                 {{$urlManagerPage}} ">
-                    @if(false)
-                        <img src="{{ URL::asset($themePath.'images/logo.png')}}" alt="">
-                    @else
-                        @if(env('allowAllInOne'))
-                            @if(env('allowCustomerLogo') && isset($dataManagerPage["logoMain"]) &&  $dataManagerPage["logoMain"]!=null)
-                                {{$dataManagerPage["logoMain"]}}
-                            @else
-                                @if(false)
-                                    <img src="{{ URL::asset($themePath.'images/logo-light.png')}}" alt="">
-                                @else
-                                    <div class="content-name-business ">{{env('userNameFirst')}}<span
-                                            class="content-name-business__second">{{env('userNameSecond')}}</span>
-                                    </div>
-                                @endif
-
-                            @endif
-                        @else
-
-                        @endif
-                    @endif
-                </a>
-            </div>
-            @if(env("allowCustomerSearchTop"))
-                <div class="header-search vis-header-search not-view">
-                    <form role="search" method="get" action="{{route('search',app()->getLocale())}}"
-                          class="list-search-header-form">
-
-                        <div class="header-search-input-item">
-                            <input name="keywords" id="hero_search_loc" type="text"
-                                   placeholder="{{__('frontend.menu.home.filters.keywords')}}" value=""/>
-                        </div>
-                        @if(isset($dataManagerPage['categoriesBusiness']))
-                            <div class="header-search-select-item not-view header-search__categories">
-                                <select name="category" id="category_list"
-                                        data-placeholder="All Categories" class="chosen-select">
-                                    <option val="0">{{__('frontend.menu.home.filters.category')}}</option>
-                                    @foreach ($dataManagerPage['categoriesBusiness'] as $row)
-                                        <option val="{{$row->id}}">{{$row->name}}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        @endif
-                        <button class="header-search-button"
-                                type="submit">{{__('frontend.menu.home.filters.button')}} <i class="fa fa-search"></i>
-                        </button>
-                    </form>
-
-                </div>
-            @endif
-
-            @include('layouts.cityBook.typeHtml.buttonsManager',['type'=>'managerUserTop'])
-            <!--  navigation -->
-
-            <div class="nav-holder main-menu main-manager-current">
-                <nav>
-                    <?php
-
-                    //CMS-TEMPLATE-MENU
-                    //MENU ITEMS SEND MISINIT
-                    $classWrapper = '';
-                    $activeHome = 'not-active';
-                    $activeAboutUs = 'not-active';
-                    $activeServices = 'not-active';
-                    $activeContactUs = 'not-active';
-                    $activeShop = 'not-active';
-                    $activePages = 'not-active';
-                    $activeDictionary = 'not-active';
-                    $dictionaryKichwaToCastilian = '';
-                    $chaskishimi = '';
-                    $eventsManager = '';
-                    $eventsManagerParent = '';
-                    $halloweenOne = '';
-                    $halloweenTwo = '';
-                    $halloweenThree = '';
-                    $halloweenFour = '';
-
-                    $activeHalloween = 'not-active';
-
-                    $dictionaryCastilianToKichwa = '';
-
-                    $activeRewards = 'not-active';
-                    $activeActivities = 'not-active';
-                    $activeSearch = 'not-active';
-                    $activeHive = 'not-active';
-                    $activeCart = 'not-active';
-                    $activeCheckout = 'not-active';
-                    $activeProductDetails = 'not-active';
-                    $activeShop = 'not-active';
-
-                    $activeAuthorSingle = 'not-active';
-                    $activeSearch = 'not-active';
-                    $activeBusinessDetails = 'not-active';
-                    $activeHowItWorks = '';
-                    $activeBackLine = 'not-active';
-
-
-                    $activePrices = 'not-active';
-                    $activeProfile = 'not-active';
-
-                    $activeFAQ = 'not-active';
-
-                    $activeProducts = 'not-active';
-                    $activeProductFlowers = 'not-active';
-                    $activeProductFrozen = 'not-active';
-                    $activeProductFruits = 'not-active';
-                    $activeProductBox = 'not-active';
-                    $activeProductProducts = 'not-active';
-                    $activeOurAllies = 'not-active';
-
-
-                    if ($nameRoute == 'homePage' || $nameRoute == "homeIndexFrontend") {
-                        $activeHome = 'act-link';
-                        $classWrapper = '';
-                        if ($dataManagerPage['type'] == 1) {
-                            //  $classWrapper = 'no-padding';
-                        }
-                    } if ($nameRoute == 'shopBusiness') {
-                        $activeOurAllies = 'act-link';
-
-                    } elseif ($nameRoute == 'shop-business') {
-
-                        $activeOurAllies = 'act-link';
-
-                    } elseif ($nameRoute == 'events-manager') {
-
-                        $eventsManager = 'act-link';
-                        $eventsManagerParent = 'act-link';
-
-                    } elseif ($nameRoute == 'maskana' && $type == 1) {
-                        $activeHalloween = 'act-link';
-
-                        $halloweenOne = 'act-link';
-
-                    } elseif ($nameRoute == 'maskana' && $type == 2) {
-                        $activeHalloween = 'act-link';
-
-                        $halloweenTwo = 'act-link';
-
-                    } elseif ($nameRoute == 'maskana' && $type == 3) {
-                        $activeHalloween = 'act-link';
-
-                        $halloweenThree = 'act-link';
-
-                    } elseif ($nameRoute == 'maskana' && $type == 4) {
-                        $activeHalloween = 'act-link';
-
-                        $halloweenFour = 'act-link';
-
-                    } else if ($nameRoute == 'dictionaryType') {//CMS-TEMPLATE-MENU---KICHWA-CASTILIAN
-                        $activeDictionary = 'act-link';
-                        if ($paramsRequest['type'] == 1) {
-                            $dictionaryKichwaToCastilian = 'act-link';
-                        } else {
-                            $dictionaryCastilianToKichwa = 'act-link';
-                        }
-
-                    } else if ($nameRoute == 'shopBee') {
-                        $activeShop = 'act-link';
-
-                    } else if ($nameRoute == 'aboutUs' || $nameRoute == "aboutUsBee") {
-                        $activeAboutUs = 'act-link';
-                        $activePages = 'act-link';
-
-                    } elseif ($nameRoute == 'howItWorks') {
-
-
-                        $activeHowItWorks = 'act-link';
-
-                    } elseif ($nameRoute == 'homeBackLine') {
-
-                        $activePages = 'act-link';
-                        $activeBackLine = 'act-link';
-
-                    } elseif ($nameRoute == 'contactUs' || $nameRoute == "contactUsBee") {
-                        $activeContactUs = 'act-link';
-
-
-                    } elseif ($nameRoute == 'ourServicesBee') {
-                        $activeServices = 'act-link';
-                        $activePages = 'act-link';
-
-                    } elseif ($nameRoute == 'pricesBee') {
-                        $activePrices = 'act-link';
-                        $activeHive = 'act-link';
-
-                    } elseif ($nameRoute == 'listingsQueen' || $nameRoute == 'reviewsTo' || $nameRoute == 'business' || $nameRoute == 'bee' || $nameRoute == 'password' || $nameRoute == 'suggestionsMailBox' || $nameRoute == 'myProfile' || $nameRoute == 'account' || $nameRoute == 'businessDetails' || $nameRoute == 'search' || $nameRoute == 'authorSingle' || $nameRoute == 'productDetails' || $nameRoute == 'checkout' || $nameRoute == 'cart' || $nameRoute == 'checkoutDetails') {
-
-                        $activeHive = 'act-link';
-                        if ($nameRoute == 'businessDetails') {
-                            $activeBusinessDetails = 'act-link';
-
-                        } else if ($nameRoute == 'profileBee') {
-                            $activeProfile = 'act-link';
-
-                        } else if ($nameRoute == 'search') {
-                            $activeSearch = 'act-link';
-
-                        } else if ($nameRoute == 'authorSingle') {
-                            $activeAuthorSingle = 'act-link';
-
-                        } else if ($nameRoute == 'productDetails') {
-                            $activeProductDetails = 'act-link';
-
-                        } else if ($nameRoute == 'checkout') {
-                            $activeCheckout = 'act-link';
-
-                        } else if ($nameRoute == 'cart') {
-                            $activeCart = 'act-link';
-
-                        } else if ($nameRoute == 'checkoutDetails') {
-                            $activeCart = 'act-link';
-
-                        }
-
-                    } elseif ($nameRoute == 'rewards') {
-                        $activeRewards = 'act-link';
-
-
-                    } elseif ($nameRoute == 'activities') {
-                        $activeActivities = 'act-link';
-                        $activeActivities = 'act-link';
-
-                    } elseif ($nameRoute == 'productProducts' || $nameRoute == 'productFlowers' || $nameRoute == 'productFrozen' || $nameRoute == 'productFruits' || $nameRoute == 'productBox') {
-
-                        $activeProducts = 'act-link';
-                        if ($nameRoute == 'productFlowers') {
-                            $activeProductFlowers = 'act-link';
-
-                        } else if ($nameRoute == 'productFrozen') {
-                            $activeProductFrozen = 'act-link';
-
-                        } else if ($nameRoute == 'productFruits') {
-                            $activeProductFruits = 'act-link';
-
-                        } else if ($nameRoute == 'productBox') {
-                            $activeProductBox = 'act-link';
-
-                        } else if ($nameRoute == 'productProducts') {
-                            $activeProductProducts = 'act-link';
-
-                        }
-
-
-                    } elseif ($nameRoute == 'FAQ') {
-
-                        $activeFAQ = 'act-link';
-
-
-                    }
-                    $paramsMenu = [
-                        'typeMenu' => 1,
-                        'activeHome' => $activeHome,
-                        'activeAboutUs' => $activeAboutUs,
-                        'activeServices' => $activeServices,
-                        'activeContactUs' => $activeContactUs,
-                        'activeActivities' => $activeActivities,
-                        'activeRewards' => $activeRewards,
-                        'activeShop' => $activeShop,
-                        'activePages' => $activePages,
-                        'activeBackLine' => $activeBackLine,
-                        'activeOurAllies' => $activeOurAllies,
-                    ];
-                    ?>
-
-                    @include('layouts.cityBook.typeHtml.menu',$paramsMenu)
-
-                </nav>
-            </div>
-            <!-- navigation  end -->
-        </div>
-    </header>
+    @include('layouts.cityBook.components.header.header-manager')
     <!--  header end -->
     @yield('content-manager')
     <!--  wrapper  -->

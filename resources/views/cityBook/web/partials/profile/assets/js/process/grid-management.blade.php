@@ -1,4 +1,1144 @@
+<script id="bootgrid-config">
+
+    @verbatim
+
+    function initGridConfig() {
+
+        var bootstrapVersion =
+            window.bootstrap?.Dropdown?.VERSION ||
+            $.fn.dropdown?.Constructor?.VERSION ||
+            null;
+
+        var bootstrapMajor = bootstrapVersion
+            ? parseInt(String(bootstrapVersion).split('.')[0], 10)
+            : null;
+
+        var result = {
+
+            bootstrapVersion: bootstrapVersion,
+
+            getCSSCurrentBootGrid: null,
+
+            getTemplatesCurrentBootGrid: {},
+
+            statusMapping: {}
+
+        };
+
+        // ==========================================
+        // BOOTSTRAP 5
+        // ==========================================
+
+        if (bootstrapMajor === 5) {
+
+            result.getCSSCurrentBootGrid = {
+
+                // CUSTOM STYLES
+
+                header: "bootgrid-header",
+
+                table: "xywer-tbl-admin",
+
+                // ICONS
+
+                icon: "icon bi",
+
+                iconRefresh: "bi-arrow-clockwise",
+
+                iconDown: "bi-caret-down-fill",
+
+                iconUp: "bi-caret-up-fill",
+
+                iconColumns: "bi-list-columns",
+
+                iconSearch: "bi-search",
+
+                // DROPDOWN
+
+                dropDownMenu: "dropdown btn-group",
+
+                dropDownMenuItems: "dropdown-menu dropdown-menu-end",
+
+                dropDownItem: "dropdown-item",
+
+                dropDownItemButton: "dropdown-item-button",
+
+                dropDownItemCheckbox:
+                    "dropdown-item-checkbox form-check-input me-2",
+
+                // PAGINATION
+
+                pagination: "pagination",
+
+                paginationButton: "button page-link",
+
+                // ALIGNMENT
+
+                left: "text-start",
+
+                right: "text-end",
+
+                center: "text-center",
+
+                // SEARCH
+
+                search: "search",
+
+                searchField: "search-field form-control",
+
+                // SELECTION
+
+                selected: "table-active",
+
+                selectBox: "select-box form-check-input"
+
+            };
+
+            // ==========================================
+            // HTML TEMPLATES
+            // ==========================================
+
+            result.getTemplatesCurrentBootGrid = {
+
+                actionButton: `
+                    <button
+                        class="btn btn-outline-secondary"
+                        type="button"
+                        title="{{ctx.text}}"
+                        aria-label="{{ctx.text}}"
+                    >
+                        {{ctx.content}}
+                </button>
+`,
+
+                actionDropDown: `
+                    <div class="{{css.dropDownMenu}}">
+
+                        <button
+                            class="btn btn-outline-secondary dropdown-toggle"
+                            type="button"
+                            data-bs-toggle="dropdown"
+                            aria-expanded="false"
+                        >
+                            <span class="{{css.dropDownMenuText}}">
+                                {{ctx.content}}
+                </span>
+            </button>
+
+            <ul class="{{css.dropDownMenuItems}}"></ul>
+
+                    </div>
+                `,
+
+                actionDropDownItem: `
+                    <li>
+
+                        <button
+                            type="button"
+                            data-action="{{ctx.action}}"
+                            class="{{css.dropDownItem}} {{css.dropDownItemButton}}"
+                        >
+                            {{ctx.text}}
+                </button>
+
+            </li>
+`,
+
+                actionDropDownCheckboxItem: `
+                    <li>
+
+                        <label class="{{css.dropDownItem}} d-flex align-items-center">
+
+                            <input
+                                name="{{ctx.name}}"
+                                type="checkbox"
+                                value="1"
+                                class="{{css.dropDownItemCheckbox}}"
+                                {{ctx.checked}}
+                />
+
+{{ctx.label}}
+
+                </label>
+
+            </li>
+`,
+
+                paginationItem: `
+                    <li class="page-item {{ctx.css}}">
+
+                        <a
+                            href="#"
+                            data-page="{{ctx.page}}"
+                            class="{{css.paginationButton}}"
+                        >
+                            {{ctx.text}}
+                </a>
+
+            </li>
+`,
+
+                search: `
+                    <div class="{{css.search}}">
+
+                        <div class="input-group">
+
+                            <span class="input-group-text">
+
+                                <i
+                                    class="{{css.icon}} {{css.iconSearch}}"
+                                    aria-hidden="true"
+                                ></i>
+
+                            </span>
+
+                            <input
+                                type="text"
+                                class="{{css.searchField}}"
+                                placeholder="{{lbl.search}}"
+                                aria-label="{{lbl.search}}"
+                            />
+
+                        </div>
+
+                    </div>
+                `
+
+            };
+
+            // ==========================================
+            // TABLE STATES
+            // ==========================================
+
+            result.statusMapping = {
+
+                0: "table-success",
+
+                1: "table-info",
+
+                2: "table-warning",
+
+                3: "table-danger"
+
+            };
+
+        } else {
+
+            // ==========================================
+            // LEGACY BOOTSTRAP
+            // ==========================================
+
+            result.getCSSCurrentBootGrid =
+                getCSSCurrentBootGrid();
+
+        }
+
+        return result;
+
+    }
+    function getMovementFormatters(column, row, options = {}) {
+
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
+
+        const settings = {
+
+            template: 'DEFAULT',
+
+            locale: 'es-EC',
+
+            routes: typeof $routesManager !== 'undefined'
+                ? $routesManager
+                : {},
+
+            formatDate: typeof formatDateEs === 'function'
+                ? formatDateEs
+                : null,
+
+            showDate: true,
+
+            showEntity: true,
+
+            showMovementType: true,
+
+            showActivityCode: false,
+
+            showExpiration: false,
+
+            ...options,
+
+            labels: {
+
+                earned: 'Recompensa recibida',
+
+                spent: 'Movimiento de salida',
+
+                movement: 'Movimiento',
+
+                points: 'Yapitas',
+
+                trophies: 'Trofeos',
+
+                business: 'Negocio',
+
+                user: 'Usuario',
+
+                by: 'de',
+
+                expires: 'Vence',
+
+                ...(options.labels || {})
+
+            }
+
+        };
+
+        // ==========================================
+        // UTILITIES
+        // ==========================================
+
+        const text = value => String(value ?? '').trim();
+
+        const escapeHtml = value => String(value ?? '').replace(
+
+            /[&<>"']/g,
+
+            char => ({
+
+                '&': '&amp;',
+
+                '<': '&lt;',
+
+                '>': '&gt;',
+
+                '"': '&quot;',
+
+                "'": '&#39;'
+
+            })[char]
+
+        );
+
+        const positiveId = value => {
+
+            return /^\d+$/.test(text(value))
+                && Number(value) > 0;
+
+        };
+
+        function safeIcon(value, fallback) {
+
+            const icon = text(value);
+
+            return /^[a-zA-Z0-9_ -]+$/.test(icon)
+
+                ? icon
+
+                : fallback;
+
+        }
+
+        // ==========================================
+        // DATE FORMAT
+        // ==========================================
+
+        function getDate(value) {
+
+            if (!value) {
+
+                return '';
+
+            }
+
+            if (typeof settings.formatDate === 'function') {
+
+                return text(settings.formatDate(value));
+
+            }
+
+            const date = new Date(
+                String(value).replace(' ', 'T')
+            );
+
+            if (Number.isNaN(date.getTime())) {
+
+                return '';
+
+            }
+
+            return date.toLocaleString(settings.locale, {
+
+                day: '2-digit',
+
+                month: 'short',
+
+                year: 'numeric',
+
+                hour: '2-digit',
+
+                minute: '2-digit'
+
+            });
+
+        }
+
+        // ==========================================
+        // ENTITY URL
+        // ==========================================
+
+        function buildUrl(base, id) {
+
+            if (!base || !positiveId(id)) {
+
+                return '';
+
+            }
+
+            try {
+
+                const url = new URL(
+                    String(base),
+                    window.location.href
+                );
+
+                if (!['http:', 'https:'].includes(url.protocol)) {
+
+                    return '';
+
+                }
+
+                url.pathname = url.pathname.replace(/\/+$/, '')
+                    + '/'
+                    + encodeURIComponent(String(id));
+
+                return url.href;
+
+            } catch (error) {
+
+                return '';
+
+            }
+
+        }
+
+        // ==========================================
+        // ENTITY INFORMATION
+        // ==========================================
+
+        function getEntity(row) {
+
+            // BUSINESS
+
+            if (positiveId(row.business_id)) {
+
+                return {
+
+                    kind: 'business',
+
+                    name: text(row.business_name)
+                        || settings.labels.business,
+
+                    url: buildUrl(
+
+                        settings.routes?.businessDetails,
+
+                        row.business_id
+
+                    ),
+
+                    icon: 'bi bi-shop'
+
+                };
+
+            }
+
+            // USER
+
+            if (positiveId(row.user_id)) {
+
+                return {
+
+                    kind: 'user',
+
+                    name: text(row.user_name)
+                        || settings.labels.user,
+
+                    url: buildUrl(
+
+                        settings.routes?.authorSingle,
+
+                        row.user_id
+
+                    ),
+
+                    icon: 'bi bi-person-circle'
+
+                };
+
+            }
+
+            return null;
+
+        }
+
+        // ==========================================
+        // DESCRIPTION INFORMATION
+        // ==========================================
+
+        function getDescription(value) {
+
+            const original = text(value);
+
+            const match = original.match(
+
+                /^(.*?)\s*\|\s*[+-]?\s*\d+(?:[.,]\d+)?\s+(?:YAPITAS|TROFEOS|POINTS|TROPHIES)\s*\|\s*([A-Z][A-Z0-9_]+)\s*$/is
+
+            );
+
+            return {
+
+                original: original,
+
+                title: (match ? match[1] : original)
+                    .replace(/^🎯\s*/, '')
+                    .trim(),
+
+                activityCode: match ? match[2] : ''
+
+            };
+
+        }
+
+        // ==========================================
+        // NORMALIZE MOVEMENT DATA
+        // ==========================================
+
+        function getViewData(row = {}) {
+
+            // ======================================
+            // DIRECTION
+            // ======================================
+
+            const actualDirection = text(
+                row.direction
+            ).toUpperCase();
+
+            const defaultDirection = text(
+                row.direction_default
+            ).toUpperCase();
+
+            const direction = ['IN', 'OUT'].includes(actualDirection)
+
+                ? actualDirection
+
+                : ['IN', 'OUT'].includes(defaultDirection)
+
+                    ? defaultDirection
+
+                    : 'UNKNOWN';
+
+            // ======================================
+            // AMOUNT
+            // ======================================
+
+            const amountValue = (
+
+                row.amount === null ||
+
+                row.amount === undefined ||
+
+                text(row.amount) === ''
+
+            ) ? NaN : Number(row.amount);
+
+            const hasAmount = Number.isFinite(amountValue);
+
+            const absoluteAmount = hasAmount
+
+                ? Math.abs(amountValue)
+
+                : 0;
+
+            const formattedAmount = hasAmount
+
+                ? new Intl.NumberFormat(settings.locale, {
+
+                    maximumFractionDigits: 6
+
+                }).format(absoluteAmount)
+
+                : '—';
+
+            const sign = !hasAmount || absoluteAmount === 0
+
+                ? ''
+
+                : direction === 'IN'
+
+                    ? '+'
+
+                    : direction === 'OUT'
+
+                        ? '−'
+
+                        : '';
+
+            // ======================================
+            // MONEY TYPE
+            // ======================================
+
+            const moneyType = text(row.type_money);
+
+            const isPoints = moneyType !== ''
+                && Number(moneyType) === 0;
+
+            const isTrophy = /^\d+$/.test(moneyType)
+                && Number(moneyType) !== 0;
+
+            // ======================================
+            // MOVEMENT STATES
+            // ======================================
+
+            const states = {
+
+                IN: {
+
+                    state: 'in',
+
+                    label: settings.labels.earned,
+
+                    badge: 'badge-points--success',
+
+                    icon: 'bi bi-plus-circle'
+
+                },
+
+                OUT: {
+
+                    state: 'out',
+
+                    label: settings.labels.spent,
+
+                    badge: 'badge-points--danger',
+
+                    icon: 'bi bi-dash-circle'
+
+                },
+
+                UNKNOWN: {
+
+                    state: 'neutral',
+
+                    label: settings.labels.movement,
+
+                    badge: '',
+
+                    icon: 'bi bi-arrow-left-right'
+
+                }
+
+            };
+
+            const stateData = states[direction];
+
+            // ======================================
+            // ACTIVITY ICONS
+            // ======================================
+
+            const activityIcons = {
+
+                TASK_REWARD: 'bi bi-trophy',
+
+                TASK_QR: 'bi bi-qr-code-scan'
+
+            };
+
+            const activityCode = text(
+                row.movement_type_code
+            );
+
+            const cardIcon = Object.prototype.hasOwnProperty.call(
+
+                activityIcons,
+
+                activityCode
+
+            )
+
+                ? activityIcons[activityCode]
+
+                : stateData.icon;
+
+            // ======================================
+            // NORMALIZED DATA
+            // ======================================
+
+            return {
+
+                id: row.id,
+
+                direction: direction,
+
+                state: stateData.state,
+
+                stateLabel: stateData.label,
+
+                badgeClass: stateData.badge,
+
+                amount: sign + formattedAmount,
+
+                currency: isPoints
+
+                    ? settings.labels.points
+
+                    : isTrophy
+
+                        ? settings.labels.trophies
+
+                        : '',
+
+                moneyIcon: isPoints
+
+                    ? 'fa fa-star-o'
+
+                    : isTrophy
+
+                        ? 'fa fa-trophy'
+
+                        : 'fa fa-circle-o',
+
+                cardMoneyIcon: isPoints
+
+                    ? 'bi bi-star-fill'
+
+                    : isTrophy
+
+                        ? 'bi bi-trophy-fill'
+
+                        : 'bi bi-circle',
+
+                icon: safeIcon(
+
+                    row.icon_class,
+
+                    'fa fa-exchange'
+
+                ),
+
+                cardIcon: cardIcon,
+
+                movementType: text(
+
+                    row.movement_type_title
+
+                ),
+
+                date: settings.showDate
+
+                    ? getDate(row.created_at)
+
+                    : '',
+
+                expiration: settings.showExpiration
+
+                    ? getDate(row.expire_at)
+
+                    : '',
+
+                description: getDescription(
+
+                    row.description
+
+                ),
+
+                entity: settings.showEntity
+
+                    ? getEntity(row)
+
+                    : null
+
+            };
+
+        }
+
+        // ==========================================
+        // RENDER ENTITY
+        // ==========================================
+
+        function renderEntity(entity, className = '') {
+
+            if (!entity) {
+
+                return '';
+
+            }
+
+            if (!entity.url) {
+
+                return `
+
+                <span class="${escapeHtml(className)}">
+
+                    ${escapeHtml(entity.name)}
+
+                </span>
+
+            `;
+
+            }
+
+            return `
+
+            <a
+                class="${escapeHtml(className)}"
+                href="${escapeHtml(entity.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+
+                ${escapeHtml(entity.name)}
+
+            </a>
+
+        `;
+
+        }
+
+        // ==========================================
+        // TEMPLATE 01: DEFAULT
+        // ==========================================
+
+        function renderDefault(data) {
+
+            return `
+
+            <div class="dashboard-list">
+
+                <div class="dashboard-message">
+
+                    <span class="new-dashboard-item ${data.badgeClass}">
+
+                        <i
+                            class="${escapeHtml(data.icon)}"
+                            aria-hidden="true">
+                        </i>
+
+                    </span>
+
+                    <div class="dashboard-message-text">
+
+                        <p>
+
+                            <!-- AMOUNT -->
+
+                            <span class="badge badge--size-large ${data.badgeClass}">
+
+                                ${escapeHtml(data.amount)}
+
+                                <span class="dashboard-list__content-type-money">
+
+                                    <i
+                                        class="${data.moneyIcon}"
+                                        aria-hidden="true">
+                                    </i>
+
+                                </span>
+
+                            </span>
+
+                            <!-- DESCRIPTION -->
+
+                            <span class="dashboard-list__content-description-task">
+
+                                ${data.date ? `
+
+                                    <span class="badge__view-points badge__view-points--info">
+
+                                        ${escapeHtml(data.date)}
+
+                                    </span>
+
+                                    <br>
+
+                                ` : ''}
+
+                                <span class="dashboard-list__content-task-type">
+
+                                    <i
+                                        class="${escapeHtml(data.icon)}"
+                                        aria-hidden="true">
+                                    </i>
+
+                                </span>
+
+                                ${escapeHtml(data.description.original)}
+
+                                ${data.entity ? `
+
+                                    ${escapeHtml(settings.labels.by)}
+
+                                    ${renderEntity(data.entity)}
+
+                                ` : ''}
+
+                            </span>
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        `;
+
+        }
+
+        // ==========================================
+        // TEMPLATE 02: REWARD CARD
+        // ==========================================
+
+        function renderRewardCard(data) {
+
+            const description = data.description.title
+                || data.movementType
+                || data.stateLabel;
+
+            const showType = settings.showMovementType
+
+                && data.movementType
+
+                && data.movementType !== description;
+
+            return `
+
+            <article class="movement-card movement-card--${data.state}">
+
+                <!-- ==========================
+                     ACTIVITY ICON
+                =========================== -->
+
+                <span
+                    class="movement-card__icon"
+                    aria-hidden="true"
+                >
+
+                    <i class="${escapeHtml(data.cardIcon)}"></i>
+
+                </span>
+
+                <!-- ==========================
+                     INFORMATION
+                =========================== -->
+
+                <div class="movement-card__body">
+
+                    <!-- HEADER -->
+
+                    <div class="movement-card__header">
+
+                        <span class="movement-card__state">
+
+                            ${escapeHtml(data.stateLabel)}
+
+                        </span>
+
+                        ${data.date ? `
+
+                            <span class="movement-card__date">
+
+                                ${escapeHtml(data.date)}
+
+                            </span>
+
+                        ` : ''}
+
+                    </div>
+
+                    <!-- DESCRIPTION -->
+
+                    <div class="movement-card__title">
+
+                        ${escapeHtml(description)}
+
+                    </div>
+
+                    <!-- METADATA -->
+
+                    <div class="movement-card__meta">
+
+                        <!-- ENTITY -->
+
+                        ${data.entity ? `
+
+                            <span class="movement-card__source">
+
+                                <i
+                                    class="${escapeHtml(data.entity.icon)}"
+                                    aria-hidden="true">
+                                </i>
+
+                                ${renderEntity(
+
+                data.entity,
+
+                'movement-card__entity'
+
+            )}
+
+                            </span>
+
+                        ` : ''}
+
+                        <!-- MOVEMENT TYPE -->
+
+                        ${showType ? `
+
+                            <span class="movement-card__type">
+
+                                ${escapeHtml(data.movementType)}
+
+                            </span>
+
+                        ` : ''}
+
+                    </div>
+
+                    <!-- EXPIRATION -->
+
+                    ${data.expiration ? `
+
+                        <div class="movement-card__expiration">
+
+                            ${escapeHtml(settings.labels.expires)}:
+
+                            ${escapeHtml(data.expiration)}
+
+                        </div>
+
+                    ` : ''}
+
+                    <!-- ACTIVITY CODE -->
+
+                    ${settings.showActivityCode
+            && data.description.activityCode ? `
+
+                        <code class="movement-card__code">
+
+                            ${escapeHtml(data.description.activityCode)}
+
+                        </code>
+
+                    ` : ''}
+
+                </div>
+
+                <!-- ==========================
+                     REWARD AMOUNT
+                =========================== -->
+
+                <div class="movement-card__reward">
+
+                    <span class="movement-card__amount">
+
+                        <i
+                            class="${escapeHtml(data.cardMoneyIcon)}"
+                            aria-hidden="true">
+                        </i>
+
+                        ${escapeHtml(data.amount)}
+
+                    </span>
+
+                    ${data.currency ? `
+
+                        <span class="movement-card__currency">
+
+                            ${escapeHtml(data.currency)}
+
+                        </span>
+
+                    ` : ''}
+
+                </div>
+
+            </article>
+
+        `;
+
+        }
+
+        // ==========================================
+        // RENDER CURRENT TEMPLATE
+        // ==========================================
+
+        const data = getViewData(row || {});
+
+        switch (String(settings.template).toUpperCase()) {
+
+            case 'REWARD_CARD':
+
+                return renderRewardCard(data);
+
+            case 'DEFAULT':
+
+            default:
+
+                return renderDefault(data);
+
+        }
+
+    }
+    function getViewInformation(column,row){
+        const rawDate = row.created_at;
+        const formatted = formatDateEs(rawDate);
+        var classInputOutput = row.direction_default == "IN" ? "badge-points--success" : "badge-points--danger";
+        var textUpDown = row.direction_default == "IN" ? "+" : "-";
+        var informationDate = [
+            '<span class="badge__view-points badge__view-points--info">',
+            formatted,
+            '</span> <br>'
+        ];
+        var classInputOutputIconView = row.icon_class;
+        var typeEntity = [
+
+            row.business_id ? '                 <a target="_blank" href="' + ($routesManager.businessDetails + "/" + row.id) + '" > by ' + row.business_name + '</a>' : '                 <a target="_blank" href="' + ($routesManager.authorSingle + "/" + row.user_id) + '" > by ' + row.user_name + '</a>'
+        ];
+        var descriptionInformation = [
+            '<div class="dashboard-list">',
+            '   <div class="dashboard-message"><span class="new-dashboard-item ' + classInputOutput + '"><i class="' + classInputOutputIconView + '"></i></span>',
+            '     <div class="dashboard-message-text">',
+            '         <p>',
+            '          <span class="badge badge--size-large ' + classInputOutput + '">' + textUpDown + row.amount +
+
+            '              <span class="dashboard-list__content-type-money">  <i class="fa' + (row.type_money == 0 ? " fa-star-o" : " fa-trophy") + ' "></i></span> ',
+            '         </span> ',
+            '        <span  class="dashboard-list__content-description-task">',
+            informationDate.join(""),
+            '                <span class="dashboard-list__content-task-type"> <i class="' + row.icon_class + '"></i></span> ',
+            row.description,
+            typeEntity.join(""),
+            '        </span>',
+
+            '         </p>',
+            '     </div>',
+            '    </div>',
+            '</div>',
+        ];
+
+        var result = [
+            descriptionInformation.join(""),
+        ];
+        return result.join("");
+    }
+    @endverbatim
+
+</script>
 <script id="grid-management">
+
+
     function formatDateEs(dateTime) {
         if (!dateTime) return '';
 
@@ -218,6 +1358,7 @@
 
                 var paramsFilters = {};
                 let gridInit = $(gridName);
+                var configurationManager = initGridConfig();
                 gridInit.bootgrid({
                     ajaxSettings: {
                         method: "POST"
@@ -231,49 +1372,18 @@
                     },
                     url: urlCurrent,
                     labels: $labelsGridConfigDefault,
-                    css: getCSSCurrentBootGrid(),
+                    css: configurationManager.getCSSCurrentBootGrid,
+                    templates: configurationManager.getTemplatesCurrentBootGrid,
+                    statusMapping: configurationManager.statusMapping,
                     formatters: {
                         'description': function (column, row) {
-                            const rawDate = row.created_at;
-                            const formatted = formatDateEs(rawDate);
-                            var classInputOutput = row.direction_default == "IN" ? "badge-points--success" : "badge-points--danger";
-                            var textUpDown = row.direction_default == "IN" ? "+" : "-";
-                            var informationDate = [
-                                '<span class="badge__view-points badge__view-points--info">',
-                                formatted,
-                                '</span> <br>'
-                            ];
-                            var classInputOutputIconView = row.icon_class;
-                            var typeEntity = [
 
-                                row.business_id ? '                 <a target="_blank" href="' + ($routesManager.businessDetails + "/" + row.id) + '" > by ' + row.business_name + '</a>' : '                 <a target="_blank" href="' + ($routesManager.authorSingle + "/" + row.user_id) + '" > by ' + row.user_name + '</a>'
-                            ];
-                            var descriptionInformation = [
-                                '<div class="dashboard-list">',
-                                '   <div class="dashboard-message"><span class="new-dashboard-item ' + classInputOutput + '"><i class="' + classInputOutputIconView + '"></i></span>',
-                                '     <div class="dashboard-message-text">',
-                                '         <p>',
-                                '          <span class="badge badge--size-large ' + classInputOutput + '">' + textUpDown + row.amount +
+                            return getMovementFormatters(column, row, {
 
-                                '              <span class="dashboard-list__content-type-money">  <i class="fa' + (row.type_money == 0 ? " fa-star-o" : " fa-trophy") + ' "></i></span> ',
-                                '         </span> ',
-                                '        <span  class="dashboard-list__content-description-task">',
-                                informationDate.join(""),
-                                '                <span class="dashboard-list__content-task-type"> <i class="' + row.icon_class + '"></i></span> ',
-                                row.description,
-                                typeEntity.join(""),
-                                '        </span>',
+                                template: 'REWARD_CARD',
 
-                                '         </p>',
-                                '     </div>',
-                                '    </div>',
-                                '</div>',
-                            ];
 
-                            var result = [
-                                descriptionInformation.join(""),
-                            ];
-                            return result.join("");
+                            });
                         }
 
                     }

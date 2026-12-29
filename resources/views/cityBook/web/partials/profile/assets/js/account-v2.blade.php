@@ -1,0 +1,39 @@
+<script  type="text/javascript">
+    var $routesManager={
+        "businessDetails":"{{route('businessDetails', app()->getLocale())}}",
+        "authorSingle":"{{route('authorSingle', app()->getLocale())}}",
+
+    }
+
+
+</script>
+<?php
+$pathCurrent="frontend/account";
+?>
+@include('partials.mangerVueJS')
+<script>
+
+</script>
+
+@include('partials.plugins.resourcesJs',['bootgrid'=>true])
+<script type="text/javascript">var pathDevelopers = '{{asset($resourcePathServer.'wulpy/developers')}}/';</script>
+<script type="text/javascript">var $resourcesCustom = '{{asset($resourcePathServer.'images')}}/';</script>
+<script type="text/javascript">
+    var $configPartial = <?php echo json_encode($configPartial) ?>;
+    var $allowAllInOne = '<?php echo env('allowAllInOne') ? '1' : '0' ?>';
+</script>
+
+@include('cityBook.web.partials.profile.assets.js.templates.templateVueAccount')
+@include('partials.plugins.resourcesJs',['blockUi'=>true])
+
+@include('partials.plugins.resourcesJs',['toast'=>true])
+<script src="{{ asset($resourcePathServer.'js/developers/UtilCustom.js')}}" type='text/javascript'></script>
+<script src="{{ asset($resourcePathServer.'js/Utils.js')}}" type='text/javascript'></script>
+@include('partials.plugins.resourcesJs',['select2'=>true])
+<script src="{{ asset($resourcePathServer.'js/vue/directives/main.js')}}" type='text/javascript'></script>
+<script src="{{ asset($resourcePathServer.'js/vue/components/main.js')}}" type='text/javascript'></script>
+
+
+@include('cityBook.web.partials.profile.assets.js.process.grid-management',["type"=>1])
+
+<script src="{{ asset($resourcePathServer.'js/'.$pathCurrent.'/App.js') }}" type="text/javascript"></script>
