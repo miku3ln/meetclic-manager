@@ -54,12 +54,11 @@
 
         /* TIPOGRAFÍA */
 
-        --yapita-font-family:
-            'Poppins',
-            -apple-system,
-            BlinkMacSystemFont,
-            'Segoe UI',
-            sans-serif;
+        --yapita-font-family: 'Poppins',
+        -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        sans-serif;
 
         --yapita-font-xs: 11px;
         --yapita-font-sm: 12px;
@@ -92,31 +91,23 @@
 
         /* SOMBRAS */
 
-        --yapita-shadow-sm:
-            0 2px 8px rgba(23, 37, 84, .08);
+        --yapita-shadow-sm: 0 2px 8px rgba(23, 37, 84, .08);
 
-        --yapita-shadow-md:
-            0 4px 12px rgba(23, 37, 84, .12);
+        --yapita-shadow-md: 0 4px 12px rgba(23, 37, 84, .12);
 
-        --yapita-shadow-floating:
-            0 4px 16px rgba(23, 37, 84, .16);
+        --yapita-shadow-floating: 0 4px 16px rgba(23, 37, 84, .16);
 
-        --yapita-shadow-dropdown:
-            0 8px 28px rgba(23, 37, 84, .18);
+        --yapita-shadow-dropdown: 0 8px 28px rgba(23, 37, 84, .18);
 
         /* ZONAS SEGURAS DEL DISPOSITIVO */
 
-        --yapita-safe-top:
-            env(safe-area-inset-top, 0px);
+        --yapita-safe-top: env(safe-area-inset-top, 0px);
 
-        --yapita-safe-right:
-            env(safe-area-inset-right, 0px);
+        --yapita-safe-right: env(safe-area-inset-right, 0px);
 
-        --yapita-safe-bottom:
-            env(safe-area-inset-bottom, 0px);
+        --yapita-safe-bottom: env(safe-area-inset-bottom, 0px);
 
-        --yapita-safe-left:
-            env(safe-area-inset-left, 0px);
+        --yapita-safe-left: env(safe-area-inset-left, 0px);
 
         /* DIMENSIONES */
 
@@ -432,16 +423,12 @@
         padding: 5px;
 
 
-
-
-
         text-decoration: none;
 
         pointer-events: auto;
 
-        transition:
-            transform var(--yapita-transition),
-            box-shadow var(--yapita-transition);
+        transition: transform var(--yapita-transition),
+        box-shadow var(--yapita-transition);
 
     }
 
@@ -551,14 +538,12 @@
 
         cursor: pointer;
 
-        transition:
-            background-color var(--yapita-transition),
-            transform var(--yapita-transition);
+        transition: background-color var(--yapita-transition),
+        transform var(--yapita-transition);
 
     }
 
     .yapita-account__trigger:hover,
-
     .yapita-account__trigger.show {
 
         background-color: var(--yapita-color-primary-soft);
@@ -788,8 +773,7 @@
 
         cursor: pointer;
 
-        transition:
-            background-color var(--yapita-transition);
+        transition: background-color var(--yapita-transition);
 
     }
 
@@ -898,16 +882,13 @@
 
         text-decoration: none;
 
-        transition:
-            background-color var(--yapita-transition),
-            color var(--yapita-transition);
+        transition: background-color var(--yapita-transition),
+        color var(--yapita-transition);
 
     }
 
     .yapita-account__option:hover,
-
     .yapita-account__option:focus,
-
     .yapita-account__option:active {
 
         background-color: var(--yapita-color-primary-soft);
@@ -967,7 +948,6 @@
     }
 
     .yapita-account__option--danger,
-
     .yapita-account__option--danger
     .yapita-account__option-icon {
 
@@ -976,9 +956,7 @@
     }
 
     .yapita-account__option--danger:hover,
-
     .yapita-account__option--danger:focus,
-
     .yapita-account__option--danger:active {
 
         background-color: #FFF0F1;
@@ -993,9 +971,7 @@
     ========================================== */
 
     .yapita-account__trigger:focus-visible,
-
     .yapita-account__wallet:focus-visible,
-
     .yapita-account__option:focus-visible {
 
         outline: 2px solid var(--yapita-color-primary);
@@ -1010,6 +986,7 @@
     ========================================== */
 
     @media (max-width: 575.98px) {
+
 
         .yapita-account__trigger {
 
@@ -1091,8 +1068,7 @@
     html,
     body.yapita-layout {
 
-        background-color:
-            var(--yapita-background-color, #FFFFFF);
+        background-color: var(--yapita-background-color, #FFFFFF);
 
     }
 
@@ -1111,8 +1087,7 @@
             env(safe-area-inset-top, 0px)
         );
 
-        background-color:
-            var(--yapita-status-bar-color, #2640f9);
+        background-color: var(--yapita-status-bar-color, #2640f9);
 
         z-index: 1000;
 
@@ -1635,10 +1610,9 @@
 
         user-select: none;
 
-        transition:
-            background-color var(--yapita-transition),
-            box-shadow var(--yapita-transition),
-            transform var(--yapita-transition);
+        transition: background-color var(--yapita-transition),
+        box-shadow var(--yapita-transition),
+        transform var(--yapita-transition);
 
     }
 
@@ -1729,26 +1703,19 @@
 
         margin-left: 2px;
 
-        border-right:
-            2px solid var(--yapita-color-primary);
+        border-right: 2px solid var(--yapita-color-primary);
 
-        border-bottom:
-            2px solid var(--yapita-color-primary);
+        border-bottom: 2px solid var(--yapita-color-primary);
 
-        transform:
-            translateY(-2px)
-            rotate(45deg);
+        transform: translateY(-2px) rotate(45deg);
 
-        transition:
-            transform var(--yapita-transition);
+        transition: transform var(--yapita-transition);
 
     }
 
     .yapita-language[open] .yapita-language__arrow {
 
-        transform:
-            translateY(2px)
-            rotate(225deg);
+        transform: translateY(2px) rotate(225deg);
 
     }
 
@@ -1806,9 +1773,7 @@
     .yapita-language[open]
     .yapita-language__dropdown {
 
-        animation:
-            yapita-language-dropdown-in
-            var(--yapita-transition);
+        animation: yapita-language-dropdown-in var(--yapita-transition);
 
     }
 
@@ -1841,10 +1806,9 @@
 
         text-decoration: none;
 
-        transition:
-            background-color var(--yapita-transition),
-            color var(--yapita-transition),
-            border-color var(--yapita-transition);
+        transition: background-color var(--yapita-transition),
+        color var(--yapita-transition),
+        border-color var(--yapita-transition);
 
     }
 
@@ -1999,9 +1963,7 @@
     ========================================== */
 
     .yapita-header__brand:focus-visible,
-
     .yapita-language__trigger:focus-visible,
-
     .yapita-language__option:focus-visible {
 
         outline: 3px solid var(--yapita-color-primary);
@@ -2021,9 +1983,7 @@
 
             opacity: 0;
 
-            transform:
-                translateY(-6px)
-                scale(.97);
+            transform: translateY(-6px) scale(.97);
 
         }
 
@@ -2031,9 +1991,7 @@
 
             opacity: 1;
 
-            transform:
-                translateY(0)
-                scale(1);
+            transform: translateY(0) scale(1);
 
         }
 

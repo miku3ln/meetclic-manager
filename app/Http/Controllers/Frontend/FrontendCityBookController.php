@@ -1703,7 +1703,7 @@ class FrontendCityBookController extends FrontendBaseController
 
                     'logout' => [
 
-                        'url' => route("homePage") . "/" . app()->getLocale() . "/logout"
+                        'url' => route("logout", app()->getLocale())
 
                     ]
 
@@ -2385,7 +2385,7 @@ class FrontendCityBookController extends FrontendBaseController
 
                     'logout' => [
 
-                        'url' => route("homePage") . "/" . app()->getLocale() . "/logout"
+                        'url' => route("logout", app()->getLocale())
 
                     ]
 

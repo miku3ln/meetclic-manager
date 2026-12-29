@@ -1,4 +1,3 @@
-
 @extends('layouts.yapita')
 @include('cityBook.web.shop-business-v2.partials.data.configuration-page')
 @section('layout-type', 'HEADER_ONLY')
@@ -6,8 +5,14 @@
 @section('body-class', 'yapita-layout--page')
 @section('data-css')
     <style>
-        .search-manager__actions{
+        .search-manager__actions {
             display: none;
+        }
+
+        @media (max-width: 575.98px) {
+            .yapita-status-bar {
+                display: none;
+            }
         }
     </style>
     <style id="yapita-header-static">
@@ -28,24 +33,16 @@
 
             min-width: 0;
 
-            padding:
-
-                calc(
-                    var(--yapita-safe-top)
-                    + var(--yapita-header-offset)
-                )
-
-                calc(
-                    var(--yapita-safe-right)
-                    + var(--yapita-header-offset)
-                )
-
-                var(--yapita-header-offset)
-
-                calc(
-                    var(--yapita-safe-left)
-                    + var(--yapita-header-offset)
-                );
+            padding: calc(
+                var(--yapita-safe-top)
+                + var(--yapita-header-offset)
+            ) calc(
+                var(--yapita-safe-right)
+                + var(--yapita-header-offset)
+            ) var(--yapita-header-offset) calc(
+                var(--yapita-safe-left)
+                + var(--yapita-header-offset)
+            );
 
             background: var(
                 --yapita-header-background,
@@ -77,13 +74,9 @@
         body[data-header-position="fixed"] {
 
             --yapita-header-height: calc(
-
                 var(--yapita-safe-top)
-
                 + var(--yapita-logo-size)
-
                 + (var(--yapita-header-offset) * 2)
-
             );
 
         }
@@ -392,92 +385,93 @@
 @section('data-content')
     @include(  'cityBook.web.partials.profile.actions.dashboards')
     <div id="app-management">
-    <div class="profile-edit-container">
+        <div class="profile-edit-container">
 
 
-        <div class="profile-edit-header fl-wrap" style="margin-top:30px">
-            <h4>  {{__('frontend.greeting.hi')}} , <span>{{$dataManagerPage['profileConfig']['data']['user']->name}}</span>
-            </h4>
-        </div>
-
-        <div class="statistic-container fl-wrap">
-
-            <div class="statistic-item-wrap">
-                <div class="statistic-item gradient-bg fl-wrap">
-                    <i class="fa fa fa fa-star-o"></i>
-                    <span class="statistic-item-title">Saldo Disponible</span>
-                    <div
-                        class="statistic-item-numder">{{$dataManagerPage['profileConfig']['data']['user']['gaming']['bee']}}</div>
-                    <h5>{{env('namePointsOne') }} </h5>
-                </div>
+            <div class="profile-edit-header fl-wrap" style="margin-top:30px">
+                <h4>  {{__('frontend.greeting.hi')}} ,
+                    <span>{{$dataManagerPage['profileConfig']['data']['user']->name}}</span>
+                </h4>
             </div>
 
+            <div class="statistic-container fl-wrap">
 
-            @if(env('allowViewPointsTwo'))
-                <div class="statistic-item-wrap ">
+                <div class="statistic-item-wrap">
                     <div class="statistic-item gradient-bg fl-wrap">
-                        <i class="fa fa fa-trophy"></i>
+                        <i class="fa fa fa fa-star-o"></i>
+                        <span class="statistic-item-title">Saldo Disponible</span>
                         <div
-                            class="statistic-item-numder">{{$dataManagerPage['profileConfig']['data']['user']['gaming']['queen']}}</div>
-                        <h5>{{env('namePointsTwo') }}  </h5>
-
-
+                            class="statistic-item-numder">{{$dataManagerPage['profileConfig']['data']['user']['gaming']['bee']}}</div>
+                        <h5>{{env('namePointsOne') }} </h5>
                     </div>
                 </div>
-            @endif
+
+
+                @if(env('allowViewPointsTwo'))
+                    <div class="statistic-item-wrap ">
+                        <div class="statistic-item gradient-bg fl-wrap">
+                            <i class="fa fa fa-trophy"></i>
+                            <div
+                                class="statistic-item-numder">{{$dataManagerPage['profileConfig']['data']['user']['gaming']['queen']}}</div>
+                            <h5>{{env('namePointsTwo') }}  </h5>
+
+
+                        </div>
+                    </div>
+                @endif
+            </div>
+
+            <div class="statistic-container fl-wrap">
+                @if(env("allowMashisProcess"))
+                    <div class="statistic-item-wrap">
+                        <div class="statistic-item gradient-bg fl-wrap">
+                            <i class="fa fa-map-marker"></i>
+                            <div class="statistic-item-numder">21</div>
+                            <h5> {{__('frontend.account.dashboard.counters.total-listings')}}</h5>
+                        </div>
+                    </div>
+                @endif
+                @if(env("allowMashisBusinessProcess"))
+                    <div class="statistic-item-wrap">
+                        <div class="statistic-item gradient-bg fl-wrap">
+                            <i class="fa fa fa-eye"></i>
+                            <div class="statistic-item-numder">1054</div>
+                            <h5>{{__('frontend.account.dashboard.counters.total-listings-views')}}</h5>
+                        </div>
+                    </div>
+                @endif
+                @if(env("allowReviewsProcess"))
+                    <div class="statistic-item-wrap">
+                        <div class="statistic-item gradient-bg fl-wrap">
+                            <i class="fa fa-comments-o"></i>
+                            <div class="statistic-item-numder">675</div>
+                            <h5>{{__('frontend.account.dashboard.counters.total-reviews')}}</h5>
+                        </div>
+                    </div>
+                @endif
+                @if(env("allowHearthProcess"))
+                    <div class="statistic-item-wrap">
+                        <div class="statistic-item gradient-bg fl-wrap">
+                            <i class="fa fa-heart-o"></i>
+                            <div class="statistic-item-numder">154</div>
+                            <h5>{{__('frontend.account.dashboard.counters.total-times-bookmarked')}}</h5>
+                        </div>
+                    </div>
+                @endif
+
+            </div>
+
         </div>
+        <div class="manager-grid">
+            <grid-manager-component
 
-        <div class="statistic-container fl-wrap">
-            @if(env("allowMashisProcess"))
-                <div class="statistic-item-wrap">
-                    <div class="statistic-item gradient-bg fl-wrap">
-                        <i class="fa fa-map-marker"></i>
-                        <div class="statistic-item-numder">21</div>
-                        <h5> {{__('frontend.account.dashboard.counters.total-listings')}}</h5>
-                    </div>
-                </div>
-            @endif
-            @if(env("allowMashisBusinessProcess"))
-                <div class="statistic-item-wrap">
-                    <div class="statistic-item gradient-bg fl-wrap">
-                        <i class="fa fa fa-eye"></i>
-                        <div class="statistic-item-numder">1054</div>
-                        <h5>{{__('frontend.account.dashboard.counters.total-listings-views')}}</h5>
-                    </div>
-                </div>
-            @endif
-            @if(env("allowReviewsProcess"))
-                <div class="statistic-item-wrap">
-                    <div class="statistic-item gradient-bg fl-wrap">
-                        <i class="fa fa-comments-o"></i>
-                        <div class="statistic-item-numder">675</div>
-                        <h5>{{__('frontend.account.dashboard.counters.total-reviews')}}</h5>
-                    </div>
-                </div>
-            @endif
-            @if(env("allowHearthProcess"))
-                <div class="statistic-item-wrap">
-                    <div class="statistic-item gradient-bg fl-wrap">
-                        <i class="fa fa-heart-o"></i>
-                        <div class="statistic-item-numder">154</div>
-                        <h5>{{__('frontend.account.dashboard.counters.total-times-bookmarked')}}</h5>
-                    </div>
-                </div>
-            @endif
+                ref="refBusiness"
+                :params="configDataBusiness"
+                v-on:_actions-emit="_updateParentByChildren($event)"
+
+            ></grid-manager-component>
 
         </div>
-
-    </div>
-    <div class="manager-grid">
-        <grid-manager-component
-
-            ref="refBusiness"
-            :params="configDataBusiness"
-            v-on:_actions-emit="_updateParentByChildren($event)"
-
-        ></grid-manager-component>
-
-    </div>
     </div>
 
 @endsection
