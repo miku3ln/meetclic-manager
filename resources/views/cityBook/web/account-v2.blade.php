@@ -5,6 +5,11 @@
 @section('header-position', 'FIXED')
 @section('body-class', 'yapita-layout--page')
 @section('data-css')
+    <style>
+        .search-manager__actions{
+            display: none;
+        }
+    </style>
     <style id="yapita-header-static">
 
         /* ======================================
@@ -99,30 +104,9 @@
 
             width: 100%;
 
-            min-height: var(--yapita-header-height);
-
-            padding:
-
-                calc(
-                    var(--yapita-safe-top)
-                    + var(--yapita-header-offset)
-                )
-
-                calc(
-                    var(--yapita-safe-right)
-                    + var(--yapita-header-offset)
-                )
-
-                var(--yapita-header-offset)
-
-                calc(
-                    var(--yapita-safe-left)
-                    + var(--yapita-header-offset)
-                );
-
             background: var(
                 --yapita-header-background,
-                #ffffff
+                #2640f9
             );
 
             box-shadow: 0 3px 14px rgba(23, 37, 84, .08);

@@ -349,7 +349,7 @@ $logoMain= URL::asset(
     $themeColor = $resolve(
         'theme_color',
         'theme-color',
-        '#4354E9'
+        '#2640f9'
     );
 
     $logoUrl =$logoMain;

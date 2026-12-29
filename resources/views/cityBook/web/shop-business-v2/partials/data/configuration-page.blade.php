@@ -5,9 +5,9 @@
 
 @section('site-name', 'Yapita')
 
-@section('theme-color', '#143BCC')
+@section('theme-color', '#2640f9')
 
-@section('status-bar-color', '#143BCC')
+@section('status-bar-color', '#2640f9')
 
 @section('background-color', '#FFFFFF')
 

@@ -1112,7 +1112,7 @@
         );
 
         background-color:
-            var(--yapita-status-bar-color, #4354E9);
+            var(--yapita-status-bar-color, #2640f9);
 
         z-index: 1000;
 
@@ -1974,7 +1974,6 @@
 
             transform: translateY(-2px);
 
-            box-shadow: var(--yapita-shadow-dropdown);
 
         }
 
