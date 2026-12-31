@@ -2935,6 +2935,15 @@
                 return this;
             }
 
+            // Espacio ocupado por el paginado flotante.
+
+            const navigation = this.find('navigation')[0];
+
+            const navigationHeight =
+                navigation && !navigation.hidden
+                    ? navigation.offsetHeight
+                    : 0;
+
             this.map.stop();
 
             this.map.invalidateSize({
@@ -2946,7 +2955,10 @@
 
                 paddingTopLeft: [35, 45],
 
-                paddingBottomRight: [35, 25],
+                paddingBottomRight: [
+                    35,
+                    35 + navigationHeight
+                ],
 
                 maxZoom: this.config.maxFitZoom,
 

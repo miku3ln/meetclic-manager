@@ -275,9 +275,13 @@
 
             <div class="yrda__map-wrapper">
 
+                <!-- MAPA LEAFLET -->
+
                 <div id="yrda-map"
                      class="yrda__map">
                 </div>
+
+                <!-- MOSTRAR RUTA COMPLETA -->
 
                 <button type="button"
                         class="yrda__map-reset"
@@ -288,48 +292,62 @@
 
                 </button>
 
-            </div>
+                <!-- PAGINACIÓN FLOTANTE DE MARCADORES -->
 
-            <!-- POINT NAVIGATION -->
+                <nav class="yrda__navigation"
+                     data-role="navigation"
+                     aria-label="Navegación entre paradas"
+                     hidden>
 
-            <div class="yrda__navigation"
-                 data-role="navigation">
-
-                <div class="yrda__navigation-controls">
-
-                    <button type="button"
-                            class="yrda__icon-button"
-                            data-role="previous"
-                            aria-label="Parada anterior">
-
-                        <i class="bi bi-chevron-left"></i>
-
-                    </button>
+                    <!-- CONTADOR -->
 
                     <div class="yrda__counter">
 
-                        <strong data-role="counter"></strong>
-
-                        <small>Explora a tu ritmo</small>
+                        <strong data-role="counter"
+                                aria-live="polite">
+                        </strong>
 
                     </div>
 
-                    <button type="button"
-                            class="yrda__icon-button"
-                            data-role="next"
-                            aria-label="Siguiente parada">
+                    <!-- CONTROLES DE PAGINACIÓN -->
 
-                        <i class="bi bi-chevron-right"></i>
+                    <div class="yrda__navigation-controls">
 
-                    </button>
+                        <!-- ANTERIOR -->
 
-                </div>
+                        <button type="button"
+                                class="yrda__icon-button"
+                                data-role="previous"
+                                aria-label="Parada anterior">
 
-                <div class="yrda__points"
-                     data-role="points">
-                </div>
+                            <i class="bi bi-chevron-left"></i>
+
+                        </button>
+
+                        <!-- NÚMEROS DINÁMICOS -->
+
+                        <div class="yrda__points"
+                             data-role="points">
+                        </div>
+
+                        <!-- SIGUIENTE -->
+
+                        <button type="button"
+                                class="yrda__icon-button"
+                                data-role="next"
+                                aria-label="Siguiente parada">
+
+                            <i class="bi bi-chevron-right"></i>
+
+                        </button>
+
+                    </div>
+
+                </nav>
 
             </div>
+
+            <!-- POINT NAVIGATION -->
 
             <!-- POINT DETAILS -->
 

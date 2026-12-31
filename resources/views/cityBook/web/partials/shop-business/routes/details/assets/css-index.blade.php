@@ -80,7 +80,7 @@
     }
 
     .yrda__eyebrow {
-        display: block;
+        display: none;
 
         color: var(--yrda-primary);
 
@@ -488,70 +488,235 @@
     /* ==========================================
        NAVIGATION
     ========================================== */
+    /* ==========================================
+       FLOATING MAP MARKER PAGINATION
+    ========================================== */
 
     .yrda__navigation {
-        padding: 4px 14px 12px;
 
-        border-bottom: 1px solid var(--yrda-border);
-    }
+        position: absolute;
 
-    .yrda__navigation-controls {
+        bottom: 0;
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        z-index: 1001;
+
         display: flex;
+        flex-direction: column;
         align-items: center;
-        justify-content: space-between;
 
-        gap: 8px;
-        margin-bottom: 8px;
+        gap: 4px;
+
+        width: max-content;
+        max-width: calc(100% - 16px);
+
+        padding: 0;
+        margin: 0;
+
+        border: none;
+
+        pointer-events: none;
     }
+
+    /* CONTADOR DE PARADAS */
 
     .yrda__counter {
+
+        display: none;
+        align-items: center;
+        justify-content: center;
+
+        padding: 5px 12px;
+
+        border-radius: 30px;
+
+        background: rgba(255, 255, 255, .96);
+
+        color: var(--yrda-text);
+
         text-align: center;
+
+        pointer-events: auto;
     }
 
     .yrda__counter strong {
+
         display: block;
-        font-size: 13px;
-    }
-
-    .yrda__counter small {
-        display: block;
-        margin-top: 3px;
-
-        font-size: 10px;
-        color: var(--yrda-muted);
-    }
-
-    .yrda__points {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-
-        padding: 5px 0;
-
-        overflow-x: auto;
-        scrollbar-width: thin;
-    }
-
-    .yrda__point-button {
-        flex-shrink: 0;
-
-        width: 36px;
-        height: 36px;
-
-        border: 1px solid var(--yrda-border);
-        border-radius: 8px;
-
-        background: #fff;
-        color: var(--yrda-muted);
 
         font-size: 12px;
         font-weight: 700;
+
+        line-height: 1.3;
+
+        white-space: nowrap;
     }
 
-    .yrda__point-button.is-active {
+    /* CONTENEDOR DE PAGINACIÓN */
+
+    .yrda__navigation-controls {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 0;
+
+        width: max-content;
+        max-width: 100%;
+
+        min-width: 0;
+
+        padding: 3px;
+
+        margin: 0;
+
+        background: rgba(255, 255, 255, .97);
+
+        border-radius: 12px;
+
+        box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+
+        box-sizing: border-box;
+
+        pointer-events: auto;
+    }
+
+    /* FLECHAS ANTERIOR Y SIGUIENTE */
+
+    .yrda__navigation .yrda__icon-button {
+
+        display: grid;
+        place-items: center;
+
+        flex: 0 0 36px;
+
+        width: 36px;
+        height: 40px;
+
+        padding: 0;
+
+        border: none;
+        border-radius: 8px;
+
+        background: transparent;
+
+        color: var(--yrda-primary);
+
+        font-size: 16px;
+
+        cursor: pointer;
+    }
+
+    .yrda__navigation .yrda__icon-button:disabled {
+
+        opacity: .30;
+
+        cursor: default;
+    }
+
+    /* CONTENEDOR DESPLAZABLE DE NÚMEROS */
+
+    .yrda__points {
+
+        display: flex;
+        align-items: center;
+
+        flex: 0 1 auto;
+
+        min-width: 0;
+
+        gap: 2px;
+
+        padding: 0;
+        margin: 0;
+
+        overflow-x: auto;
+        overflow-y: hidden;
+
+        overscroll-behavior-x: contain;
+
+        touch-action: pan-x;
+
+        -webkit-overflow-scrolling: touch;
+
+        scrollbar-width: none;
+    }
+
+    .yrda__points::-webkit-scrollbar {
+
+        display: none;
+    }
+
+    /* NÚMERO DE PARADA */
+
+    .yrda__navigation .yrda__point-button {
+
+        display: grid;
+        place-items: center;
+
+        flex: 0 0 32px;
+
+        width: 32px;
+        height: 40px;
+
+        padding: 0;
+
+        border: none;
+        border-radius: 9px;
+
+        background: transparent;
+
+        color: var(--yrda-muted);
+
+        font-size: 13px;
+        font-weight: 600;
+
+        cursor: pointer;
+
+        transition:
+            background-color .2s ease,
+            color .2s ease;
+    }
+
+    /* PARADA SELECCIONADA */
+
+    .yrda__navigation .yrda__point-button.is-active {
+
         background: var(--yrda-primary);
-        border-color: var(--yrda-primary);
+
         color: #fff;
+
+        font-weight: 700;
+    }
+
+    /* ACCESIBILIDAD POR TECLADO */
+
+    .yrda__navigation button:focus-visible {
+
+        outline: 2px solid var(--yrda-primary);
+
+        outline-offset: -2px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 360px) {
+
+        .yrda__navigation .yrda__point-button {
+
+            flex-basis: 30px;
+
+            width: 30px;
+        }
+
+        .yrda__navigation .yrda__icon-button {
+
+            flex-basis: 32px;
+
+            width: 32px;
+        }
     }
 
     /* ==========================================

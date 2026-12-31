@@ -333,7 +333,7 @@ $isTouristGuide = !empty($tourismData['is_tourist_guide']) && data_get($tourismD
                                 <a href="{{route('homePage',app()->getLocale())}}">{{__('frontend.menu.home')}}</a>
                                 <span>{{__('labels.twelve')}}</span></div>
                             <h2 class="section-title__title">
-                                <span>{{__('labels.thirteen')}} :{{$dataManagerPage['authorSingleData']['successProfile']==false?$dataManagerPage['authorSingleData']['data']['user']['name']:($dataManagerPage['authorSingleData']['data']['Profile']->first_name.' '.$dataManagerPage['authorSingleData']['data']['Profile']->last_name)}}</span>
+                                <span>{{$dataManagerPage['authorSingleData']['successProfile']==false?$dataManagerPage['authorSingleData']['data']['user']['name']:($dataManagerPage['authorSingleData']['data']['Profile']->first_name.' '.$dataManagerPage['authorSingleData']['data']['Profile']->last_name)}}</span>
                             </h2>
                             <div class="user-profile-avatar"><img
                                         src="{{ URL::asset($dataManagerPage['authorSingleData']['data']['user']['urlAvatar'])}}"
