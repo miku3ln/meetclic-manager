@@ -1,4 +1,9 @@
 <?php
+$nameRoute = Route::currentRouteName();
+$type = request()->query('type');
+$resourcePathServer = env('APP_IS_SERVER') ? "public/" : '';
+$themePath = $resourcePathServer . 'templates/cityBookHtml/';
+
 $managerHeader = $typeHeader ?? null;
 //CMS-TEMPLATE-MENU
 //MENU ITEMS SEND MISINIT
@@ -212,12 +217,7 @@ $paramsMenu = [
 <html
     <?php echo $pageSectionsConfig['contactTop']['language']['view'] ? ' lang="' . $dataManagerPage['languageHeader']['language'] . '"   xml:lang="' . $dataManagerPage['languageHeader']['language'] . '"' : '' ?>>
 <head id="template__web-head">
-    <?php
-    $nameRoute = Route::currentRouteName();
-    $type = request()->query('type');
-    $resourcePathServer = env('APP_IS_SERVER') ? "public/" : '';
-    $themePath = $resourcePathServer . 'templates/cityBookHtml/';
-    ?>
+
         <!--=============== basic  ===============-->
     @include('layouts.partials.headMeta')
     @include('layouts.cityBook.typeHtml.styles')

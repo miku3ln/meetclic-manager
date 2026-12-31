@@ -5693,6 +5693,10 @@
                 // RENDERIZAR RESULTADOS
                 // ==============================
 
+                // ==========================================
+// RENDERIZAR RESULTADOS
+// ==========================================
+
                 render: function () {
 
                     if (!this.isAsideActive()) {
@@ -5701,32 +5705,53 @@
 
                     }
 
-                    var self = this;
+                    const self = this;
 
                     this.ensureResults();
 
-                    // ==========================
-                    // ACTUALIZAR CONTADOR
-                    // ==========================
+                    // ======================================
+                    // ACTUALIZAR RESUMEN DE RESULTADOS
+                    // ======================================
 
-                    this.$root
+                    YapitaResultsSummary.render(
 
-                        .find('[data-role="total"]')
+                        this.$root.find('[data-role="total"]'),
 
-                        .text(
-                            YapitaExploreI18n.format(
-                                this.state.total === 1 ? config.singular : config.plural,
-                                {count: this.state.total}
-                            )
-                        );
+                        {
 
-                    // ==========================
+                            mode: config.mode,
+
+                            total: this.state.current > 0
+
+                                ? this.state.total
+
+                                : null,
+
+                            loaded: this.rows.size,
+
+                            loading: this.state.loading,
+
+                            hasMore: this.state.hasMore,
+
+                            error: this.state.error,
+
+                            ready: Boolean(this.context)
+
+                        }
+
+                    );
+
+                    // ======================================
                     // AGREGAR NUEVAS CARDS
-                    // ==========================
+                    // ======================================
 
                     this.rows.forEach(function (row, id) {
 
-                        var $card = self.cards.get(id);
+                        let $card = self.cards.get(id);
+
+                        // ==================================
+                        // CREAR ÚNICAMENTE NUEVAS TARJETAS
+                        // ==================================
 
                         if (!$card) {
 
@@ -5738,60 +5763,88 @@
 
                         }
 
+                        // ==================================
+                        // SINCRONIZAR ESTADO DE TARJETA
+                        // ==================================
+
                         $card
 
                             .prop(
+
                                 'disabled',
+
                                 !self.markers.has(id)
+
                             )
 
                             .attr(
+
                                 'aria-pressed',
+
                                 self.selectedId === id
+
                             )
 
                             .toggleClass(
+
                                 'yapita-discovery-card--selected',
 
                                 self.selectedId === id
+
                             );
 
                     });
 
-                    // ==========================
-                    // ESTADOS DEL LISTADO
-                    // ==========================
+                    // ======================================
+                    // ESTADO DEL LISTADO
+                    // ======================================
 
-                    var $status = this.$root
+                    // El contador superior administra:
+                    //
+                    // - Preparando resultados.
+                    // - Buscando resultados.
+                    // - Cargando siguiente página.
+                    // - Cantidad acumulada.
+                    // - Barra de progreso.
+                    // - Resultados vacíos.
+                    // - Finalización del listado.
+                    //
+                    // El footer únicamente administra errores
+                    // y permite reintentar una solicitud.
+
+                    const $status = this.$root
 
                         .find('[data-role="status"]')
 
-                        .empty();
+                        .empty()
 
-                    if (this.state.loading) {
+                        .prop(
 
-                        $('<span>', {
+                            'hidden',
 
-                            class:
-                                'spinner-border spinner-border-sm',
+                            !this.state.error
 
-                            'aria-hidden': 'true'
+                        );
 
-                        }).appendTo($status);
+                    // ======================================
+                    // ERROR DE CARGA
+                    // ======================================
 
-                        $('<span>', {
+                    if (this.state.error) {
 
-                            text: @json(__('frontend.yapita.results.loading'))
-
-                        }).appendTo($status);
-
-                    } else if (this.state.error) {
+                        // ==================================
+                        // ERROR MESSAGE
+                        // ==================================
 
                         $('<span>', {
 
                             text: this.state.error
 
                         }).appendTo($status);
+
+                        // ==================================
+                        // RETRY BUTTON
+                        // ==================================
 
                         $('<button>', {
 
@@ -5801,39 +5854,21 @@
 
                             'data-yapita-discovery-retry': '',
 
-                            'data-yapita-discovery-mode':
-                            config.mode,
+                            'data-yapita-discovery-mode': config.mode,
 
                             text: @json(__('frontend.yapita.results.retry'))
 
                         }).appendTo($status);
 
-                    } else if (!this.context) {
-
-                        $status.text(@json(__('frontend.yapita.results.preparing')));
-
-                    } else if (!this.rows.size) {
-
-                        $status.text(
-                            @json(__('frontend.yapita.results.empty'))
-                        );
-
-                    } else if (!this.state.hasMore) {
-
-                        $status.text(
-                            YapitaExploreI18n.format(@json(__('frontend.yapita.results.viewed')), {loaded: this.rows.size, total: this.state.total})
-                        );
-
-                    } else {
-
-                        $status.text(
-                            YapitaExploreI18n.format(@json(__('frontend.yapita.results.progress')), {loaded: this.rows.size, total: this.state.total})
-                        );
-
                     }
 
-                    // Si aún existe espacio en el aside,
-                    // comprobar si necesitamos otra página.
+                    // ======================================
+                    // VERIFICAR SIGUIENTE PÁGINA
+                    // ======================================
+
+                    // Si todavía existe espacio disponible
+                    // en el aside, comprobar si es necesario
+                    // cargar automáticamente otra página.
 
                     requestAnimationFrame(function () {
 
@@ -6188,4 +6223,797 @@
             window.YapitaExploreConfig
         );
     });
+</script>
+@php
+
+    // ==========================================
+    // YAPITA RESULTS SUMMARY - TRANSLATIONS
+    // ==========================================
+
+    $resultsSummaryPrefix = 'frontend.yapita.results_summary';
+
+    $yapitaResultsSummaryTexts = [
+
+        // ======================================
+        // GENERAL STATUS
+        // ======================================
+
+        'preparing' => __(
+            $resultsSummaryPrefix . '.preparing'
+        ),
+
+        'searching' => __(
+            $resultsSummaryPrefix . '.searching'
+        ),
+
+        'loading_more' => __(
+            $resultsSummaryPrefix . '.loading_more'
+        ),
+
+        'loaded' => __(
+            $resultsSummaryPrefix . '.loaded'
+        ),
+
+        'progress' => __(
+            $resultsSummaryPrefix . '.progress'
+        ),
+
+        'completed' => __(
+            $resultsSummaryPrefix . '.completed'
+        ),
+
+        'empty' => __(
+            $resultsSummaryPrefix . '.empty'
+        ),
+
+        'error' => __(
+            $resultsSummaryPrefix . '.error'
+        ),
+
+        'error_more' => __(
+            $resultsSummaryPrefix . '.error_more'
+        ),
+
+        'end' => __(
+            $resultsSummaryPrefix . '.end'
+        ),
+
+        // ======================================
+        // DISCOVERY MODES
+        // ======================================
+
+        'modes' => [
+
+            // ==================================
+            // SHOPPING
+            // ==================================
+
+            'shopping' => [
+
+                'title_one' => __(
+                    $resultsSummaryPrefix . '.shopping.title_one'
+                ),
+
+                'title_many' => __(
+                    $resultsSummaryPrefix . '.shopping.title_many'
+                ),
+
+                'one' => __(
+                    $resultsSummaryPrefix . '.shopping.one'
+                ),
+
+                'many' => __(
+                    $resultsSummaryPrefix . '.shopping.many'
+                ),
+
+            ],
+
+            // ==================================
+            // EVENTS
+            // ==================================
+
+            'events' => [
+
+                'title_one' => __(
+                    $resultsSummaryPrefix . '.events.title_one'
+                ),
+
+                'title_many' => __(
+                    $resultsSummaryPrefix . '.events.title_many'
+                ),
+
+                'one' => __(
+                    $resultsSummaryPrefix . '.events.one'
+                ),
+
+                'many' => __(
+                    $resultsSummaryPrefix . '.events.many'
+                ),
+
+            ],
+
+            // ==================================
+            // ROUTES
+            // ==================================
+
+            'routes' => [
+
+                'title_one' => __(
+                    $resultsSummaryPrefix . '.routes.title_one'
+                ),
+
+                'title_many' => __(
+                    $resultsSummaryPrefix . '.routes.title_many'
+                ),
+
+                'one' => __(
+                    $resultsSummaryPrefix . '.routes.one'
+                ),
+
+                'many' => __(
+                    $resultsSummaryPrefix . '.routes.many'
+                ),
+
+            ],
+
+            // ==================================
+            // EARN
+            // ==================================
+
+            'earn' => [
+
+                'title_one' => __(
+                    $resultsSummaryPrefix . '.earn.title_one'
+                ),
+
+                'title_many' => __(
+                    $resultsSummaryPrefix . '.earn.title_many'
+                ),
+
+                'one' => __(
+                    $resultsSummaryPrefix . '.earn.one'
+                ),
+
+                'many' => __(
+                    $resultsSummaryPrefix . '.earn.many'
+                ),
+
+            ],
+
+        ],
+
+    ];
+
+@endphp
+
+<script
+    id="yapita-results-summary-js"
+    data-module="home"
+    data-component="results-summary"
+>
+
+    var YapitaResultsSummary = {
+
+        // ==========================================
+        // LOCALIZATION
+        // ==========================================
+
+        texts: @json($yapitaResultsSummaryTexts),
+
+        // ==========================================
+        // FORMAT NUMBER
+        // ==========================================
+
+        formatNumber: function (value) {
+
+            return new Intl.NumberFormat(
+
+                YapitaExploreI18n.locale
+
+            ).format(value);
+
+        },
+
+        // ==========================================
+        // GET MODE CONFIGURATION
+        // ==========================================
+
+        getMode: function (mode) {
+
+            return window.YapitaExploreConfig.modes[mode];
+
+        },
+
+        // ==========================================
+        // CREATE SUMMARY STRUCTURE
+        // ==========================================
+
+        ensure: function ($container) {
+
+            if ($container.hasClass('yapita-results-summary')) {
+
+                return;
+
+            }
+
+            $container
+
+                .empty()
+
+                .addClass('yapita-results-summary');
+
+            // ======================================
+            // HEADER
+            // ======================================
+
+            const $header = $('<div>', {
+
+                class: 'yapita-results-summary__header'
+
+            }).appendTo($container);
+
+            $('<strong>', {
+
+                class: 'yapita-results-summary__total',
+
+                'data-role': 'summary-total'
+
+            }).appendTo($header);
+
+            $('<span>', {
+
+                class: 'yapita-results-summary__title',
+
+                'data-role': 'summary-title'
+
+            }).appendTo($header);
+
+            $('<i>', {
+
+                class: 'yapita-results-summary__icon',
+
+                'data-role': 'summary-icon',
+
+                'aria-hidden': 'true'
+
+            }).appendTo($header);
+
+            // ======================================
+            // PROGRESS
+            // ======================================
+
+            const $progress = $('<div>', {
+
+                class: 'yapita-results-summary__progress',
+
+                'data-role': 'summary-progress',
+
+                role: 'progressbar',
+
+                'aria-valuemin': 0,
+
+                'aria-valuemax': 100
+
+            }).appendTo($container);
+
+            $('<div>', {
+
+                class: 'yapita-results-summary__progress-bar',
+
+                'data-role': 'summary-progress-bar'
+
+            }).appendTo($progress);
+
+            // ======================================
+            // INFORMATION
+            // ======================================
+
+            $('<div>', {
+
+                class: 'yapita-results-summary__information',
+
+                'data-role': 'summary-information'
+
+            }).appendTo($container);
+
+        },
+
+        // ==========================================
+        // GET SUMMARY MESSAGE
+        // ==========================================
+
+        getMessage: function (params) {
+
+            const texts = this.texts;
+
+            const modeTexts = texts.modes[params.mode];
+
+            const count = params.total ?? params.loaded;
+
+            const items = count === 1
+
+                ? modeTexts.one
+
+                : modeTexts.many;
+
+            const values = {
+
+                loaded: this.formatNumber(params.loaded),
+
+                total: params.total === null
+                    ? '—'
+                    : this.formatNumber(params.total),
+
+                items: items
+
+            };
+
+            const format = function (template) {
+
+                return YapitaExploreI18n.format(
+                    template,
+                    values
+                );
+
+            };
+
+            // ======================================
+            // ERROR
+            // ======================================
+
+            if (params.error) {
+
+                return params.loaded > 0
+
+                    ? format(texts.progress)
+                    + ' · '
+                    + format(texts.error_more)
+
+                    : format(texts.error);
+
+            }
+
+            // ======================================
+            // INITIAL LOADING
+            // ======================================
+
+            if (params.loading && params.loaded === 0) {
+
+                return format(texts.searching);
+
+            }
+
+            // ======================================
+            // LOADING NEXT PAGE
+            // ======================================
+
+            if (params.loading) {
+
+                return (
+
+                    params.total !== null
+
+                        ? format(texts.progress)
+
+                        : format(texts.loaded)
+
+                ) + ' · ' + format(texts.loading_more);
+
+            }
+
+            // ======================================
+            // PREPARING
+            // ======================================
+
+            if (!params.ready || params.total === null) {
+
+                return params.loaded > 0
+
+                    ? format(texts.loaded)
+
+                    : format(texts.preparing);
+
+            }
+
+            // ======================================
+            // EMPTY
+            // ======================================
+
+            if (
+
+                params.loaded === 0 &&
+
+                !params.hasMore
+
+            ) {
+
+                return format(texts.empty);
+
+            }
+
+            // ======================================
+            // ALL RESULTS LOADED
+            // ======================================
+
+            if (
+
+                !params.hasMore &&
+
+                params.loaded === params.total
+
+            ) {
+
+                return format(texts.completed);
+
+            }
+
+            // ======================================
+            // END OF LIST WITH PARTIAL RESULTS
+            // ======================================
+
+            if (!params.hasMore) {
+
+                return format(texts.progress)
+
+                    + ' · '
+
+                    + format(texts.end);
+
+            }
+
+            // ======================================
+            // NORMAL PROGRESS
+            // ======================================
+
+            return format(texts.progress);
+
+        },
+
+        // ==========================================
+        // RENDER SUMMARY
+        // ==========================================
+
+        // ==========================================
+// RENDER RESULTS SUMMARY
+// ==========================================
+
+        render: function ($container, params) {
+
+            if (!$container.length) {
+
+                return;
+
+            }
+
+            this.ensure($container);
+
+            // ======================================
+            // GET MODE CONFIGURATION
+            // ======================================
+
+            const mode = this.getMode(params.mode);
+
+            const modeTexts = this.texts.modes[params.mode];
+
+            // ======================================
+            // NORMALIZE DATA
+            // ======================================
+
+            const loaded = Math.max(
+
+                0,
+
+                Number(params.loaded) || 0
+
+            );
+
+            const rawTotal = params.total == null
+
+                ? null
+
+                : Number(params.total);
+
+            const total =
+
+                rawTotal !== null &&
+
+                Number.isFinite(rawTotal) &&
+
+                rawTotal >= 0
+
+                    ? rawTotal
+
+                    : null;
+
+            params = {
+
+                ...params,
+
+                loaded: loaded,
+
+                total: total
+
+            };
+
+            // ======================================
+            // INITIAL LOADING STATE
+            // ======================================
+
+            const initialLoading =
+
+                total === null &&
+
+                loaded === 0 &&
+
+                !params.error &&
+
+                (
+
+                    !params.ready ||
+
+                    params.loading ||
+
+                    params.hasMore
+
+                );
+
+            // ======================================
+            // CALCULATE PROGRESS
+            // ======================================
+
+            const hasTotal =
+
+                total !== null &&
+
+                total > 0;
+
+            const showProgress =
+
+                initialLoading ||
+
+                hasTotal;
+
+            const progress = hasTotal
+
+                ? Math.min(
+
+                    100,
+
+                    (loaded / total) * 100
+
+                )
+
+                : 0;
+
+            // ======================================
+            // MODE COLORS
+            // ======================================
+
+            $container
+
+                .css(
+
+                    '--yapita-summary-color',
+
+                    mode.colors.primary
+
+                )
+
+                .css(
+
+                    '--yapita-summary-soft',
+
+                    mode.colors.soft
+
+                )
+
+                .attr(
+
+                    'data-mode',
+
+                    params.mode
+
+                )
+
+                .attr(
+
+                    'aria-busy',
+
+                    String(initialLoading || params.loading)
+
+                )
+
+                .toggleClass(
+
+                    'yapita-results-summary--initial-loading',
+
+                    initialLoading
+
+                )
+
+                .toggleClass(
+
+                    'yapita-results-summary--loading',
+
+                    params.loading === true
+
+                );
+
+            // ======================================
+            // TOTAL OR INITIAL SPINNER
+            // ======================================
+
+            const $total = $container.find(
+
+                '[data-role="summary-total"]'
+
+            );
+
+            if (initialLoading) {
+
+                if (!$total.find('[data-role="summary-spinner"]').length) {
+
+                    $total.empty();
+
+                    $('<span>', {
+
+                        class: 'spinner-border spinner-border-sm'
+                            + ' yapita-results-summary__spinner',
+
+                        'data-role': 'summary-spinner',
+
+                        'aria-hidden': 'true'
+
+                    }).appendTo($total);
+
+                }
+
+            } else {
+
+                $total.text(
+
+                    total === null
+
+                        ? '—'
+
+                        : this.formatNumber(total)
+
+                );
+
+            }
+
+            // ======================================
+            // UPDATE TITLE
+            // ======================================
+
+            $container
+
+                .find('[data-role="summary-title"]')
+
+                .text(
+
+                    total === 1
+
+                        ? modeTexts.title_one
+
+                        : modeTexts.title_many
+
+                );
+
+            // ======================================
+            // EXISTING MODE ICON
+            // ======================================
+
+            $container
+
+                .find('[data-role="summary-icon"]')
+
+                .attr(
+
+                    'class',
+
+                    'bi '
+
+                    + mode.icon
+
+                    + ' yapita-results-summary__icon'
+
+                );
+
+            // ======================================
+            // UPDATE PROGRESS
+            // ======================================
+
+            const $progress = $container.find(
+
+                '[data-role="summary-progress"]'
+
+            );
+
+            const $progressBar = $container.find(
+
+                '[data-role="summary-progress-bar"]'
+
+            );
+
+            $progress
+
+                .prop(
+
+                    'hidden',
+
+                    !showProgress
+
+                )
+
+                .toggleClass(
+
+                    'yapita-results-summary__progress--indeterminate',
+
+                    initialLoading
+
+                );
+
+            // ======================================
+            // INITIAL ANIMATED PROGRESS
+            // ======================================
+
+            if (initialLoading) {
+
+                $progress.removeAttr('aria-valuenow');
+
+                $progressBar.css(
+
+                    'width',
+
+                    '35%'
+
+                );
+
+            } else {
+
+                // ==================================
+                // REAL PROGRESS
+                // ==================================
+
+                $progress.attr(
+
+                    'aria-valuenow',
+
+                    Math.round(progress)
+
+                );
+
+                $progressBar.css(
+
+                    'width',
+
+                    progress + '%'
+
+                );
+
+            }
+
+            // ======================================
+            // UPDATE INFORMATION
+            // ======================================
+
+            const message = this.getMessage(params);
+
+            const $information = $container.find(
+
+                '[data-role="summary-information"]'
+
+            );
+
+            if ($information.text() !== message) {
+
+                $information.text(message);
+
+            }
+
+        }
+
+    };
+
 </script>

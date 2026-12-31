@@ -153,7 +153,6 @@
 
             openYapitaRegisterModal();
         });
-        initModalYapita();
         initFiltersRoutes();
         BusinessMapHtmlUtil.initDetailInteractions();
         document.addEventListener(

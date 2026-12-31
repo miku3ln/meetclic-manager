@@ -19,7 +19,24 @@ class PeopleGender extends ModelManager
     const GENDER_FEMALE= 1;
     const GENDER_FEMALE_LGBTI= 2;
     const GENDER_FEMALE_OTHERS= 3;
+    const GENDER_NOT_SPECIFIED_VALUE = 'No especificado';
+    public static function getNotSpecifiedId(): ?int
+    {
+        $id = self::query()
+            ->where(
+                'value',
+                self::GENDER_NOT_SPECIFIED_VALUE
+            )
+            ->where(
+                'status',
+                self::STATE_ACTIVE
+            )
+            ->value('id');
 
+        return $id !== null
+            ? (int) $id
+            : null;
+    }
     public static function getAllGenders()
     {
 

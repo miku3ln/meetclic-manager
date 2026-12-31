@@ -141,6 +141,11 @@
             console.log('[Maskana Sheet] Cerrado', detail);
         });
     }
+    function initModalYapita() {
+
+        YapitaRegisterModal.init();
+
+    }
     $(document).ready(function () {
         initFilters();
         initSocialLoginEvents();

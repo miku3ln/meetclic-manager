@@ -1,4 +1,362 @@
-<style id="yapita-reguster-modal">
+<style
+    id="yapita-auth-dynamic-css"
+    data-module="auth"
+    data-component="dynamic-register"
+>
+
+    /* ==========================================
+       AUTHENTICATION MODES
+    ========================================== */
+
+    #yapitaRegisterModal .yapita-auth-modes {
+
+        display: grid;
+
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        gap: 4px;
+
+        width: 100%;
+
+        padding: 5px;
+
+        margin: 10px 0 14px;
+
+        background: #F0F3FA;
+
+        border: 1px solid #E2E7F0;
+
+        border-radius: 13px;
+
+    }
+
+    /* ==========================================
+       MODE BUTTON
+    ========================================== */
+
+    #yapitaRegisterModal .yapita-auth-modes__item {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: center;
+
+        gap: 7px;
+
+        min-width: 0;
+
+        width: 100%;
+
+        min-height: 43px;
+
+        padding: 8px 6px;
+
+        background: transparent;
+
+        color: var(--yr-muted, #778299);
+
+        border: 1px solid transparent;
+
+        border-radius: 10px;
+
+        font-family: inherit;
+
+        font-size: 12px;
+
+        font-weight: 600;
+
+        line-height: 1.3;
+
+        text-align: center;
+
+        cursor: pointer;
+
+        transition:
+            background-color .2s,
+            color .2s,
+            box-shadow .2s;
+
+    }
+
+    #yapitaRegisterModal .yapita-auth-modes__item i {
+
+        flex-shrink: 0;
+
+        font-size: 17px;
+
+        line-height: 1;
+
+    }
+
+    /* ==========================================
+       SELECTED MODE
+    ========================================== */
+
+    #yapitaRegisterModal .yapita-auth-modes__item.is-active {
+
+        background: #FFFFFF;
+
+        color: var(--yr-primary, #163DCC);
+
+        border-color: #DCE4FA;
+
+        box-shadow:
+            0 2px 7px rgba(17, 27, 96, .09);
+
+        font-weight: 700;
+
+    }
+
+    #yapitaRegisterModal
+    .yapita-auth-modes__item[data-yapita-auth-mode="register"].is-active {
+
+        background: #FFF6C9;
+
+        color: var(--yr-primary, #163DCC);
+
+        border-color: #FFD600;
+
+    }
+
+    #yapitaRegisterModal .yapita-auth-modes__item:hover:not(:disabled) {
+
+        color: var(--yr-primary, #163DCC);
+
+    }
+
+    #yapitaRegisterModal .yapita-auth-modes__item:disabled {
+
+        opacity: .55;
+
+        cursor: not-allowed;
+
+    }
+
+    #yapitaRegisterModal .yapita-auth-modes__item:focus-visible {
+
+        outline: 2px solid var(--yr-primary, #163DCC);
+
+        outline-offset: 2px;
+
+    }
+
+
+    /* ==========================================
+       DYNAMIC FIELDS CONTAINER
+    ========================================== */
+
+    #yapitaRegisterModal .yapita-auth-fields {
+
+        display: flex;
+
+        flex-direction: column;
+
+        gap: 10px;
+
+        width: 100%;
+
+        min-width: 0;
+
+    }
+
+    #yapitaRegisterModal .yapita-auth-fields[hidden] {
+
+        display: none !important;
+
+    }
+
+
+    /* ==========================================
+       FIELD DESCRIPTION
+    ========================================== */
+
+    #yapitaRegisterModal .yapita-auth-fields__description {
+
+        display: block;
+
+        width: 100%;
+
+        margin: 4px 0 0;
+
+        padding: 0 4px;
+
+        color: var(--yr-muted, #778299);
+
+        font-size: 11px;
+
+        line-height: 1.4;
+
+        text-align: left;
+
+    }
+
+
+    /* ==========================================
+       TEXTAREA
+    ========================================== */
+
+    #yapitaRegisterModal .yapita-auth-fields__textarea {
+
+        width: 100%;
+
+        min-height: 64px;
+
+        height: auto;
+
+        padding-top: 4px;
+
+        line-height: 1.5;
+
+        resize: vertical;
+
+    }
+
+
+    /* ==========================================
+       CHECKBOX
+    ========================================== */
+
+    #yapitaRegisterModal .yapita-auth-fields__checkbox {
+
+        width: 20px;
+
+        height: 20px;
+
+        margin-top: 6px;
+
+        border-color: var(--yr-border, #DCE1E9);
+
+        cursor: pointer;
+
+    }
+
+    #yapitaRegisterModal .yapita-auth-fields__checkbox:checked {
+
+        background-color: var(--yr-primary, #163DCC);
+
+        border-color: var(--yr-primary, #163DCC);
+
+    }
+
+
+    /* ==========================================
+       SELECT
+    ========================================== */
+
+    #yapitaRegisterModal
+    .yapita-auth-fields select.yapita-register-form__input {
+
+        width: 100%;
+
+        height: 28px;
+
+        padding-right: 8px;
+
+        background-color: transparent;
+
+        cursor: pointer;
+
+    }
+
+
+    /* ==========================================
+       DATE AND TIME
+    ========================================== */
+
+    #yapitaRegisterModal
+    .yapita-auth-fields input[type="date"],
+
+    #yapitaRegisterModal
+    .yapita-auth-fields input[type="time"],
+
+    #yapitaRegisterModal
+    .yapita-auth-fields input[type="datetime-local"] {
+
+        width: 100%;
+
+        min-width: 0;
+
+        min-height: 26px;
+
+        height: auto;
+
+        color: var(--yr-primary, #163DCC);
+
+    }
+
+
+    /* ==========================================
+       FIELD ANIMATION
+    ========================================== */
+
+    #yapitaRegisterModal
+    .yapita-auth-fields:not([hidden]) {
+
+        animation: yapita-auth-fields-enter .25s ease-out;
+
+    }
+
+    @keyframes yapita-auth-fields-enter {
+
+        from {
+
+            opacity: 0;
+
+            transform: translateY(-6px);
+
+        }
+
+        to {
+
+            opacity: 1;
+
+            transform: translateY(0);
+
+        }
+
+    }
+
+
+    /* ==========================================
+       MOBILE RESPONSIVE
+    ========================================== */
+
+    @media (max-width: 359.98px) {
+
+        #yapitaRegisterModal .yapita-auth-modes__item {
+
+            font-size: 11px;
+
+            gap: 4px;
+
+        }
+
+        #yapitaRegisterModal .yapita-auth-modes__item i {
+
+            font-size: 15px;
+
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        #yapitaRegisterModal .yapita-auth-fields,
+
+        #yapitaRegisterModal .yapita-auth-modes__item {
+
+            animation: none;
+
+            transition: none;
+
+        }
+
+    }
+
+</style>
+
+<style id="yapita-register-modal">
     section.yapita-register-hero {
         padding-top: 0px;
         padding-bottom: 0px;
@@ -860,6 +1218,156 @@
         color: #e5a000;
         font-size: 17px;
         flex-shrink: 0;
+    }
+
+</style>
+<style
+    id="yapita-register-validation-css"
+    data-module="auth"
+    data-component="validation"
+>
+
+    #yapitaRegisterForm {
+
+        --yapita-auth-valid: #16A34A;
+
+        --yapita-auth-valid-soft: #F0FDF4;
+
+        --yapita-auth-invalid: #DC2626;
+
+        --yapita-auth-invalid-soft: #FEF2F2;
+
+    }
+
+    /* FIELD */
+
+    #yapitaRegisterForm
+    .yapita-register-form__field {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 10px;
+
+        transition:
+
+            border-color .18s ease,
+
+            background-color .18s ease;
+
+    }
+
+    #yapitaRegisterForm
+    .yapita-register-form__input-wrapper {
+
+        flex: 1;
+
+        min-width: 0;
+
+    }
+
+    #yapitaRegisterForm
+    .yapita-register-form__input {
+
+        width: 100%;
+
+        min-width: 0;
+
+    }
+
+    /* STATUS ICON */
+
+    .yapita-register-form__status-icon {
+
+        flex: 0 0 20px;
+
+        font-size: 19px;
+
+        line-height: 1;
+
+        pointer-events: none;
+
+    }
+
+    .yapita-register-form__status-icon[hidden] {
+
+        display: none !important;
+
+    }
+
+    /* VALID */
+
+    #yapitaRegisterForm
+    [data-yapita-validation="valid"]
+    .yapita-register-form__field {
+
+        border-color: var(--yapita-auth-valid);
+
+        background-color: var(--yapita-auth-valid-soft);
+
+    }
+
+    #yapitaRegisterForm
+    [data-yapita-validation="valid"]
+    .yapita-register-form__status-icon {
+
+        color: var(--yapita-auth-valid);
+
+    }
+
+    /* INVALID */
+
+    #yapitaRegisterForm
+    [data-yapita-validation="invalid"]
+    .yapita-register-form__field {
+
+        border-color: var(--yapita-auth-invalid);
+
+        background-color: var(--yapita-auth-invalid-soft);
+
+    }
+
+    #yapitaRegisterForm
+    [data-yapita-validation="invalid"]
+    .yapita-register-form__status-icon {
+
+        color: var(--yapita-auth-invalid);
+
+    }
+
+    /* ERRORS */
+
+    #yapitaRegisterForm
+    .yapita-register-form__error {
+
+        display: block;
+
+        margin-top: 4px;
+
+        font-size: 12px;
+
+        color: var(--yapita-auth-invalid);
+
+    }
+
+    #yapitaRegisterForm
+    .yapita-register-form__error:empty {
+
+        display: none;
+
+    }
+
+    /* DISABLED BUTTON */
+
+    #yapitaRegisterSubmit:disabled {
+
+        opacity: .45;
+
+        cursor: not-allowed;
+
+        box-shadow: none;
+
     }
 
 </style>

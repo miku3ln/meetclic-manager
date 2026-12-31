@@ -1712,5 +1712,35 @@
 
     "frontend.yapita.menu.languages.es": "Español",
     "frontend.yapita.menu.languages.en": "English",
-    "frontend.yapita.menu.languages.ki": "Kichwa"
+    "frontend.yapita.menu.languages.ki": "Kichwa",
+    "frontend.yapita.results_summary.preparing": "Preparando resultados...",
+    "frontend.yapita.results_summary.searching": "Buscando :items en esta zona...",
+    "frontend.yapita.results_summary.loading_more": "Cargando más...",
+    "frontend.yapita.results_summary.loaded": "Mostrando :loaded :items",
+    "frontend.yapita.results_summary.progress": "Mostrando :loaded de :total :items",
+    "frontend.yapita.results_summary.completed": "Has descubierto :loaded :items.",
+    "frontend.yapita.results_summary.empty": "No encontramos :items en esta zona. Prueba otros filtros.",
+    "frontend.yapita.results_summary.error": "No se pudieron cargar los resultados.",
+    "frontend.yapita.results_summary.error_more": "Error al cargar más.",
+    "frontend.yapita.results_summary.end": "Fin del listado.",
+
+    "frontend.yapita.results_summary.shopping.title_one": "Negocio encontrado",
+    "frontend.yapita.results_summary.shopping.title_many": "Negocios encontrados",
+    "frontend.yapita.results_summary.shopping.one": "negocio",
+    "frontend.yapita.results_summary.shopping.many": "negocios",
+
+    "frontend.yapita.results_summary.events.title_one": "Actividad encontrada",
+    "frontend.yapita.results_summary.events.title_many": "Actividades encontradas",
+    "frontend.yapita.results_summary.events.one": "actividad",
+    "frontend.yapita.results_summary.events.many": "actividades",
+
+    "frontend.yapita.results_summary.routes.title_one": "Ruta encontrada",
+    "frontend.yapita.results_summary.routes.title_many": "Rutas encontradas",
+    "frontend.yapita.results_summary.routes.one": "ruta",
+    "frontend.yapita.results_summary.routes.many": "rutas",
+
+    "frontend.yapita.results_summary.earn.title_one": "Misión disponible",
+    "frontend.yapita.results_summary.earn.title_many": "Misiones disponibles",
+    "frontend.yapita.results_summary.earn.one": "misión",
+    "frontend.yapita.results_summary.earn.many": "misiones"
 }

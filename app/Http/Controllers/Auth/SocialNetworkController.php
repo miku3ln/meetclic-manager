@@ -14,6 +14,7 @@ use App\Models\Events\EventBusinessPrizeWinner;
 use App\Models\Gamification\GamificationByProcessTracking;
 use App\Models\User;
 use App\Utils\TrackingUtil;
+use App\Utils\UtilUserAdditionalFields;
 use Carbon\Carbon;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
@@ -34,7 +35,7 @@ class SocialNetworkController extends Controller
 {
     use AuthenticatesUsers;
 
-    public function handleServerModal(Request $request): JsonResponse
+    public function handleServerLoginModal(Request $request): JsonResponse
     {
         $step = 'VALIDATION';
 
@@ -45,6 +46,707 @@ class SocialNetworkController extends Controller
             // ==========================================
 
             $validator = Validator::make($request->all(), [
+
+                'email' => [
+                    'required',
+                    'string',
+                    'email',
+                    'max:255',
+                ],
+
+                'password' => [
+                    'required',
+                    'string',
+                    'max:128',
+                ],
+
+            ]);
+
+            if ($validator->fails()) {
+
+                return $this->googleModalError(
+
+                    'VALIDATION_FAILED',
+
+                    $step,
+
+                    'Los datos ingresados no son válidos.',
+
+                    422,
+
+                    $validator->errors()->toArray()
+
+                );
+
+            }
+
+            // ==========================================
+            // 2. NORMALIZE DATA
+            // ==========================================
+
+            $step = 'USER_NORMALIZATION';
+
+            $email = strtolower(
+                trim($request->input('email'))
+            );
+
+            $password = $request->input('password');
+
+            // ==========================================
+            // 3. FIND EXISTING USER
+            // ==========================================
+
+            $step = 'USER_EXISTENCE_VALIDATION';
+
+            $userCurrent = User::query()
+                ->where('email', $email)
+                ->first();
+
+            if (!$userCurrent instanceof User) {
+
+                throw new \DomainException(
+                    'INVALID_CREDENTIALS'
+                );
+
+            }
+
+            // ==========================================
+            // 4. VALIDATE AUTHENTICATION PROVIDER
+            // ==========================================
+
+            $step = 'PROVIDER_VALIDATION';
+
+            if (
+
+                $userCurrent->provider
+                !== User::PROVIDER_OWNER_SERVER
+
+            ) {
+
+                throw new \DomainException(
+                    'INVALID_CREDENTIALS'
+                );
+
+            }
+
+            // ==========================================
+            // 5. VERIFY PASSWORD
+            // ==========================================
+
+            $step = 'PASSWORD_VALIDATION';
+
+            if (
+
+                empty($userCurrent->password) ||
+
+                !Hash::check(
+
+                    $password,
+
+                    $userCurrent->password
+
+                )
+
+            ) {
+
+                throw new \DomainException(
+                    'INVALID_CREDENTIALS'
+                );
+
+            }
+
+            // ==========================================
+            // 6. VERIFY ACCOUNT STATUS
+            // ==========================================
+
+            $step = 'ACCOUNT_STATUS';
+
+            if ($userCurrent->status !== User::STATUS_ACTIVE) {
+
+                throw new \DomainException(
+                    'ACCOUNT_INACTIVE'
+                );
+
+            }
+
+            // ==========================================
+            // 7. INITIALIZE SESSION
+            // ==========================================
+
+            $step = 'SESSION_INITIALIZATION';
+
+            $this->initSession(
+
+                $userCurrent,
+
+                $request
+
+            );
+
+            // Regenerar la sesión después de autenticar.
+
+            if ($request->hasSession()) {
+
+                $request->session()->regenerate();
+
+            }
+
+            // ==========================================
+            // 8. GAMIFICATION
+            // ==========================================
+
+            // Este proceso corresponde a un usuario
+            // existente, por lo tanto no se asignan
+            // recompensas de registro.
+
+            $isCreate = false;
+
+            $gamification = null;
+
+            // ==========================================
+            // 9. SUCCESS RESPONSE
+            // ==========================================
+
+            return response()->json([
+
+                'success' => true,
+
+                'msg' => 'Sesión iniciada correctamente.',
+
+                'data' => [
+
+                    'user' => [
+
+                        'id' => $userCurrent->id,
+
+                        'name' => $userCurrent->name,
+
+                        'isCreate' => $isCreate,
+
+                    ],
+
+                    'gamification' => $gamification,
+
+                    'provider' => User::PROVIDER_OWNER_SERVER,
+
+                ],
+
+            ], 200);
+
+        } catch (\DomainException $exception) {
+
+            // ==========================================
+            // DOMAIN ERRORS
+            // ==========================================
+
+            $messages = [
+
+                'INVALID_CREDENTIALS' =>
+                    'El correo electrónico o la contraseña son incorrectos.',
+
+                'ACCOUNT_INACTIVE' =>
+                    'Esta cuenta se encuentra inactiva.',
+
+            ];
+
+            $code = $exception->getMessage();
+
+            $status = match ($code) {
+
+                'INVALID_CREDENTIALS' => 401,
+
+                'ACCOUNT_INACTIVE' => 403,
+
+                default => 422,
+
+            };
+
+            return $this->googleModalError(
+
+                $code,
+
+                $step,
+
+                $messages[$code]
+                ?? 'No se pudo iniciar sesión.',
+
+                $status
+
+            );
+
+        } catch (\Throwable $exception) {
+
+            // ==========================================
+            // INTERNAL ERRORS
+            // ==========================================
+
+            $this->logGoogleModalException(
+
+                $exception,
+
+                $step
+
+            );
+
+            return $this->googleModalError(
+
+                'SERVER_LOGIN_INTERNAL_ERROR',
+
+                $step,
+
+                'No se pudo iniciar sesión.',
+
+                500
+
+            );
+
+        }
+    }
+
+    public function handleServerModal(Request $request): JsonResponse
+    {
+        $step = 'VALIDATION';
+
+        $additionalErrors = [];
+
+        try {
+
+            // ==========================================
+            // 1. VALIDATE REQUEST
+            // ==========================================
+
+            $dataForm = $request->all();
+
+            $rules = [
+
+                'email' => [
+                    'required',
+                    'string',
+                    'email',
+                    'max:255',
+                ],
+
+                'password' => [
+                    'required',
+                    'string',
+                    'min:8',
+                    'max:128',
+                ],
+
+            ];
+
+            // ==========================================
+            // ADDITIONAL FIELDS RULES
+            // ==========================================
+
+            $customRules = UtilUserAdditionalFields::getRules();
+
+            $rules['fields'] = [
+                'sometimes',
+                'nullable',
+                'array:' . implode(',', array_keys($customRules)),
+            ];
+
+            foreach ($customRules as $key => $fieldRules) {
+
+                $rules['fields.' . $key] = $fieldRules;
+
+            }
+
+            // ==========================================
+            // ADDITIONAL FIELDS MESSAGES
+            // ==========================================
+
+            $messages = [];
+
+            foreach (
+                UtilUserAdditionalFields::getMessages()
+                as $key => $message
+            ) {
+
+                $messages['fields.' . $key] = $message;
+
+            }
+
+            $validator = Validator::make(
+                $dataForm,
+                $rules,
+                $messages
+            );
+
+            if ($validator->fails()) {
+
+                return $this->googleModalError(
+                    'VALIDATION_FAILED',
+                    $step,
+                    'Los datos ingresados no son válidos.',
+                    422,
+                    $validator->errors()->toArray()
+                );
+
+            }
+
+            // ==========================================
+            // GET VALIDATED DATA
+            // ==========================================
+
+            $validatedData = $validator->validated();
+
+            $fieldsCustom = $validatedData['fields'] ?? [];
+
+            // ==========================================
+            // 2. NORMALIZE DATA
+            // ==========================================
+
+            $step = 'USER_NORMALIZATION';
+
+            $email = strtolower(
+                trim($validatedData['email'])
+            );
+
+            $password = $validatedData['password'];
+
+            $name = explode('@', $email)[0];
+
+            // ==========================================
+            // 3. VERIFY EXISTING USER
+            // ==========================================
+
+            $step = 'USER_EXISTENCE_VALIDATION';
+
+            $existingUser = User::query()
+                ->where('email', $email)
+                ->exists();
+
+            if ($existingUser) {
+
+                throw new \DomainException(
+                    'EMAIL_ALREADY_REGISTERED'
+                );
+
+            }
+
+            // ==========================================
+            // 4. PREPARE USER
+            // ==========================================
+
+            $step = 'USER_PREPARATION';
+
+            $create = [
+
+                'name' => $name,
+
+                'username' => $email,
+
+                'status' => User::STATUS_ACTIVE,
+
+                'provider' => User::PROVIDER_OWNER_SERVER,
+
+                'provider_id' => null,
+
+                'user_id' => null,
+
+                'email' => $email,
+
+                'avatar' => null,
+
+                'password' => Hash::make($password),
+
+            ];
+
+            // ==========================================
+            // 5. REGISTER USER
+            // ==========================================
+
+            $step = 'USER_REGISTRATION';
+
+            $userManager = DB::transaction(function () use (
+                $create,
+                $fieldsCustom,
+                &$additionalErrors,
+                &$step
+            ) {
+
+                // ======================================
+                // USER PROVIDER MANAGER
+                // ======================================
+
+                $step = 'USER_PROVIDER_MANAGER';
+
+                $managerSave = new UtilUser();
+
+                $result = $managerSave->managerUserProvider([
+
+                    'typeSave' => UtilUser::TYPE_SAVE_NORMAL,
+
+                    'data' => $create,
+
+                ]);
+
+                if (!($result['success'] ?? false)) {
+
+                    $typeError =
+                        $result['data']['errors']['typeError']
+                        ?? null;
+
+                    $errorCode = match ($typeError) {
+
+                        1 => 'USER_REGISTRATION_FAILED',
+
+                        2 => 'ROLE_ASSIGNMENT_FAILED',
+
+                        default => 'USER_PROVIDER_FAILED',
+
+                    };
+
+                    throw new \DomainException($errorCode);
+
+                }
+
+                $user = $result['data']['user'] ?? null;
+
+                $userManager =
+                    $result['data']['userManager'] ?? null;
+
+                if (!$user instanceof User) {
+
+                    throw new \DomainException(
+                        'USER_NOT_RETURNED'
+                    );
+
+                }
+
+                // ======================================
+                // ACCOUNT STATUS
+                // ======================================
+
+                $step = 'ACCOUNT_STATUS';
+
+                if ($user->status !== User::STATUS_ACTIVE) {
+
+                    throw new \DomainException(
+                        'ACCOUNT_INACTIVE'
+                    );
+
+                }
+
+                // ======================================
+                // MANAGE ADDITIONAL FIELDS
+                // ======================================
+
+                $step = 'USER_ADDITIONAL_FIELDS';
+
+                $managerAdditionalFields =
+                    new UtilUserAdditionalFields();
+
+                $resultAdditionalFields =
+                    $managerAdditionalFields->save(
+                        $user->id,
+                        $fieldsCustom
+                    );
+
+                // ======================================
+                // VALIDATE ADDITIONAL FIELDS RESULT
+                // ======================================
+
+                if (!($resultAdditionalFields['success'] ?? false)) {
+
+                    $step =
+                        $resultAdditionalFields['step']
+                        ?? 'USER_ADDITIONAL_FIELDS';
+
+                    $additionalErrors =
+                        $resultAdditionalFields['errors']
+                        ?? [];
+
+                    throw new \DomainException(
+                        'USER_ADDITIONAL_FIELDS_FAILED'
+                    );
+
+                }
+
+                // ======================================
+                // CONSOLIDATE RESPONSE
+                // ======================================
+
+                $userManager['additionalFields'] =
+                    $resultAdditionalFields;
+
+                return $userManager;
+
+            });
+
+            // ==========================================
+            // 6. INITIALIZE SESSION
+            // ==========================================
+
+            $step = 'SESSION_INITIALIZATION';
+
+            $userCurrent = $userManager['user'];
+
+            $isCreate = $userManager['isCreate'];
+
+            $additionalFields =
+                $userManager['additionalFields'] ?? null;
+
+            $this->initSession(
+                $userCurrent,
+                $request
+            );
+
+            // ==========================================
+            // 7. GAMIFICATION
+            // ==========================================
+
+            $step = 'GAMIFICATION';
+
+            $gamification = null;
+
+            if ($isCreate) {
+
+                $gamification = $this->creditRegisterUser(
+                    $userCurrent,
+                    $isCreate,
+                    UtilUser::PROVIDER_OWNER_SERVER
+                );
+
+            }
+
+            // ==========================================
+            // 8. SUCCESS RESPONSE
+            // ==========================================
+
+            return response()->json([
+
+                'success' => true,
+
+                'msg' => 'Usuario registrado correctamente.',
+
+                'step' => 'COMPLETED',
+
+                'data' => [
+
+                    'user' => [
+
+                        'id' => $userCurrent->id,
+
+                        'name' => $userCurrent->name,
+
+                        'isCreate' => $isCreate,
+
+                    ],
+
+                    'additionalFields' => $additionalFields,
+
+                    'gamification' => $gamification,
+
+                    'provider' => User::PROVIDER_OWNER_SERVER,
+
+                ],
+
+            ], 200);
+
+        } catch (\DomainException $exception) {
+
+            // ==========================================
+            // DOMAIN ERRORS
+            // ==========================================
+
+            $messages = [
+
+                'EMAIL_ALREADY_REGISTERED' =>
+                    'Este correo electrónico ya se encuentra registrado.',
+
+                'USER_REGISTRATION_FAILED' =>
+                    'No se pudo registrar el usuario.',
+
+                'ROLE_ASSIGNMENT_FAILED' =>
+                    'No se pudo asignar el rol del usuario.',
+
+                'USER_PROVIDER_FAILED' =>
+                    'No se pudo gestionar la cuenta.',
+
+                'USER_NOT_RETURNED' =>
+                    'No se pudo recuperar la cuenta registrada.',
+
+                'ACCOUNT_INACTIVE' =>
+                    'Esta cuenta se encuentra inactiva.',
+
+                'USER_ADDITIONAL_FIELDS_FAILED' =>
+                    'No se pudo guardar la información adicional del usuario.',
+
+            ];
+
+            $code = $exception->getMessage();
+
+            $status = match ($code) {
+
+                'EMAIL_ALREADY_REGISTERED' => 409,
+
+                'ACCOUNT_INACTIVE' => 403,
+
+                'USER_ADDITIONAL_FIELDS_FAILED' =>
+                isset($additionalErrors['internal'])
+                    ? 500
+                    : 422,
+
+                default => 422,
+
+            };
+
+            return $this->googleModalError(
+
+                $code,
+
+                $step,
+
+                $messages[$code]
+                ?? 'No se pudo completar el registro.',
+
+                $status,
+
+                $additionalErrors
+
+            );
+
+        } catch (\Throwable $exception) {
+
+            // ==========================================
+            // INTERNAL ERRORS
+            // ==========================================
+
+            $this->logGoogleModalException(
+                $exception,
+                $step
+            );
+
+            return $this->googleModalError(
+
+                'SERVER_REGISTRATION_INTERNAL_ERROR',
+
+                $step,
+
+                'No se pudo completar el registro.',
+
+                500
+
+            );
+
+        }
+
+    }
+
+    public function handleServerModalantes(Request $request): JsonResponse
+    {
+        $step = 'VALIDATION';
+
+        try {
+
+            // ==========================================
+            // 1. VALIDATE REQUEST
+            // ==========================================
+            $dataForm = $request->all();
+            $validator = Validator::make($dataForm, [
                 'email' => [
                     'required',
                     'string',
@@ -58,7 +760,10 @@ class SocialNetworkController extends Controller
                     'max:128',
                 ],
             ]);
-
+            $fieldsCustom = null;
+            if (isset($dataForm["fields"])) {
+                $fieldsCustom = $dataForm["fields"];
+            }
             if ($validator->fails()) {
 
                 return $this->googleModalError(
@@ -121,7 +826,9 @@ class SocialNetworkController extends Controller
                 // y almacenada mediante hash.
                 'password' => Hash::make($password),
             ];
-
+            if ($fieldsCustom) {
+                $create["fieldsCustom"] = $fieldsCustom;
+            }
             // ==========================================
             // 5. REGISTER USER
             // ==========================================
@@ -442,7 +1149,7 @@ class SocialNetworkController extends Controller
 
                 'notification_email' => $emailSend,
             ];
-            $sendParamsNotification=array_merge($paramsNotification, [
+            $sendParamsNotification = array_merge($paramsNotification, [
 
                 'notification_status' =>
                     $notificationStatus,
@@ -461,8 +1168,8 @@ class SocialNetworkController extends Controller
                 EventBusinessPrizeWinner::updateNotificationStatus(
                     $sendParamsNotification
                 );
-            $result["resultNotification"]= $resultNotification;
-            $result["resultNotification"]['$sendParamsNotification']= $sendParamsNotification;
+            $result["resultNotification"] = $resultNotification;
+            $result["resultNotification"]['$sendParamsNotification'] = $sendParamsNotification;
 
             if ($result['success'] === true) {
                 return response()->json(

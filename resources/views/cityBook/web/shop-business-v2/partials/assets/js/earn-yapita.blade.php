@@ -1784,14 +1784,15 @@
 
         },
 
-        // ==========================================
-        // RENDER TASKS
-        // ==========================================
+// ==========================================
+// RENDER EARN RESULTS
+// ==========================================
 
         render: function () {
-            // ==========================================
+
+            // ======================================
             // RENDER SELECTED BUSINESS
-            // ==========================================
+            // ======================================
 
             if (this.selectedBusinessKey !== null) {
 
@@ -1800,41 +1801,56 @@
                 return;
 
             }
+
+            // ======================================
+            // VALIDATE ACTIVE ASIDE
+            // ======================================
+
             if (!this.isAsideActive()) {
 
                 return;
 
             }
 
-            var self = this;
+            const self = this;
 
             this.ensureResults();
 
-            var count = this.rows.size;
+            // ======================================
+            // UPDATE RESULTS SUMMARY
+            // ======================================
 
-            var countLabel = count === 1
+            YapitaResultsSummary.render(
 
-                ? ' misión descubierta'
+                this.$root.find('[data-role="total"]'),
 
-                : ' misiones descubiertas';
+                {
 
-            var totalText = this.state.total !== null
+                    mode: 'earn',
 
-                ? count + ' de ' + this.state.total + ' misiones'
+                    total: this.state.total,
 
-                : count + countLabel;
+                    loaded: this.rows.size,
 
-            this.$root
+                    loading: this.state.loading,
 
-                .find('[data-role="total"]')
+                    hasMore: this.state.hasMore,
 
-                .text(totalText);
+                    error: this.state.error,
+
+                    ready: Boolean(this.context)
+
+                }
+
+            );
 
             // ======================================
-            // APPEND CARDS
+            // APPEND NEW TASK CARDS
             // ======================================
 
             this.rows.forEach(function (row, id) {
+
+                // Evitar duplicar tarjetas existentes.
 
                 if (self.cards.has(id)) {
 
@@ -1842,21 +1858,39 @@
 
                 }
 
-                // UTILIZAR TU COMPONENTE EXISTENTE
+                // ==================================
+                // CREATE TASK CARD
+                // ==================================
 
-                var $card = $(
+                const $card = $(
 
                     YapitaTaskCard.render(row)
 
                 );
 
+                // ==================================
+                // APPEND CARD
+                // ==================================
+
                 self.$list.append($card);
+
+                // ==================================
+                // STORE CARD REFERENCE
+                // ==================================
 
                 self.cards.set(id, $card);
 
             });
 
+            // ======================================
+            // RENDER ERROR STATUS
+            // ======================================
+
             this.renderStatus();
+
+            // ======================================
+            // CHECK NEXT PAGE
+            // ======================================
 
             requestAnimationFrame(function () {
 
@@ -1865,7 +1899,6 @@
             });
 
         },
-
         // ==========================================
         // RESULTS STATUS
         // ==========================================

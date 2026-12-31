@@ -1,6 +1,6 @@
 <script src="https://accounts.google.com/gsi/client"
         async defer></script>
-<script>
+<script id="social-network-config">
     // ==========================================
     // YAPITA - SOCIAL NETWORK CONFIGURATION
     // ==========================================
@@ -22,6 +22,13 @@
         server: {
             enabled: true,
             endpoint: @json(url('/auth/server/modal'))
+        },
+        serverLogin: {
+
+            enabled: true,
+
+            endpoint: @json(url('/auth/server/login-modal'))
+
         }
     };
 

@@ -1,4 +1,4 @@
-<script>
+<script id="social-network-login-util">
 
     class SocialNetworkLoginUtil {
 

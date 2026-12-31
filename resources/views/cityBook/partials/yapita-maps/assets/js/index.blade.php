@@ -101,7 +101,6 @@
             this.close();
 
             $(document).trigger(
-
                 this.events.action,
 
                 [
@@ -109,7 +108,6 @@
                         action: action
                     }
                 ]
-
             );
 
         },
@@ -155,13 +153,84 @@
     };
 
 
-    // ==========================================
-    // INICIALIZACIÓN GLOBAL
-    // ==========================================
+    function initViewModalManagerAccount(params = {}) {
+
+        return openYapitaRegisterModal(params);
+
+    }
 
     $(function () {
 
         YapitaAccount.init();
 
+        // ==========================================
+        // REGISTRATION FIELD CONFIGURATION
+        // ==========================================
+
+        const registrationFields = [
+
+            {
+                key: 'phone',
+                title: 'Celular',
+                description: 'Ingresa tu número de contacto.',
+                type: 'tel',
+                required: true,
+                icon: 'bi-phone',
+                placeholder: '0999999999',
+                maxLength: 10,
+                pattern: '^[0-9]{10}$'
+            },
+
+            {
+                key: 'birth_date',
+                title: 'Fecha de nacimiento',
+                type: 'date',
+                required: false,
+                icon: 'bi-calendar'
+            }
+
+        ];
+
+        // ==========================================
+        // ACCOUNT AUTHENTICATION
+        // ==========================================
+
+        $('#yapita-account')
+
+            .off('click.yapitaAccountAuth')
+
+            .on(
+
+                'click.yapitaAccountAuth',
+
+                '[data-yapita-auth-open]',
+
+                function (event) {
+
+                    event.preventDefault();
+
+                    const mode = $(this).attr(
+
+                        'data-yapita-auth-open'
+
+                    );
+
+                    YapitaAccount.close();
+
+                    const params = {
+
+                        mode: mode,
+
+                        fields: registrationFields
+
+                    };
+
+                    initViewModalManagerAccount(params);
+
+                }
+
+            );
+
     });
+
 </script>

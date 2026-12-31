@@ -24,13 +24,15 @@
 
             $active = $item['active'] ?? false;
 
+            $isLink = $url && !$action && !$modal;
+
         @endphp
 
         <li class="yapita-menu-aside__item">
 
-            {{-- ==================================
+            {{-- ======================================
                  GRUPO CON SUBMENÚS
-            =================================== --}}
+            ======================================= --}}
 
             @if($hasChildren)
 
@@ -51,18 +53,28 @@
                     aria-expanded="{{ $expanded ? 'true' : 'false' }}"
                 >
 
+                    {{-- ICONO PRINCIPAL --}}
+
                     @if(!empty($item['icon']))
 
-                        <i class="{{ $item['icon'] }}
+                        <i
+                            class="{{ $item['icon'] }}
                             yapita-menu-aside__icon"
-                           aria-hidden="true">
-                        </i>
+
+                            aria-hidden="true"
+                        ></i>
 
                     @endif
 
+                    {{-- CONTENIDO --}}
+
                     <span class="yapita-menu-aside__item-content">
 
-                        <span>{{ $item['label'] }}</span>
+                        <span>
+
+                            {{ $item['label'] }}
+
+                        </span>
 
                         @if(!empty($item['description']))
 
@@ -76,15 +88,27 @@
 
                     </span>
 
-                    <i class="{{ $yapitaMenu['icons']['expand'] }}
+                    {{-- ==================================
+                         ICONO DE EXPANSIÓN
+                         SOLO CUANDO EXISTEN HIJOS
+                    =================================== --}}
+
+                    <i
+                        class="{{ $yapitaMenu['icons']['expand'] }}
                         yapita-menu-aside__chevron"
-                       aria-hidden="true">
-                    </i>
+
+                        aria-hidden="true"
+                    ></i>
 
                 </button>
 
+                {{-- ==================================
+                     RENDERIZAR SUBMENÚ RECURSIVO
+                =================================== --}}
+
                 <div
                     id="{{ $nodeId }}"
+
                     class="collapse {{ $expanded ? 'show' : '' }}"
                 >
 
@@ -102,11 +126,13 @@
 
             @else
 
-                {{-- ==================================
-                     ENLACE NORMAL
-                =================================== --}}
+                {{-- ======================================
+                     ELEMENTO FINAL SIN SUBMENÚS
+                ======================================= --}}
 
-                @if($url && !$action && !$modal)
+                @if($isLink)
+
+                    {{-- ENLACE NORMAL --}}
 
                     <a
                         href="{{ $url }}"
@@ -126,9 +152,7 @@
 
                         @else
 
-                            {{-- ==================================
-                                 BOTÓN CON EVENTO
-                            =================================== --}}
+                            {{-- BOTÓN CON EVENTO O MODAL --}}
 
                             <button
                                 type="button"
@@ -154,18 +178,28 @@
 
                                 @endif
 
+                                {{-- ICONO PRINCIPAL --}}
+
                                 @if(!empty($item['icon']))
 
-                                    <i class="{{ $item['icon'] }}
+                                    <i
+                                        class="{{ $item['icon'] }}
                             yapita-menu-aside__icon"
-                                       aria-hidden="true">
-                                    </i>
+
+                                        aria-hidden="true"
+                                    ></i>
 
                                 @endif
 
+                                {{-- CONTENIDO DEL ELEMENTO FINAL --}}
+
                                 <span class="yapita-menu-aside__item-content">
 
-                        <span>{{ $item['label'] }}</span>
+                        <span>
+
+                            {{ $item['label'] }}
+
+                        </span>
 
                         @if(!empty($item['description']))
 
@@ -179,12 +213,14 @@
 
                     </span>
 
-                                <i class="{{ $yapitaMenu['icons']['next'] }}
-                        yapita-menu-aside__chevron"
-                                   aria-hidden="true">
-                                </i>
+                            {{--
+                                NO MOSTRAR CHEVRON.
 
-                            @if($url && !$action && !$modal)
+                                Este elemento no tiene hijos,
+                                independientemente de su profundidad.
+                            --}}
+
+                            @if($isLink)
 
                     </a>
 

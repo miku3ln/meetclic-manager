@@ -112,19 +112,48 @@
 
             try {
 
+                // ==========================================
+                // AUTHENTICATION SERVICE
+                // ==========================================
+
                 SocialNetworkLoginUtil.init(
+
                     window.SocialNetworkConfig
+
                 );
 
+                // ==========================================
+                // INITIALIZE YAPITA AUTHENTICATION FORM
+                // ==========================================
+
+                YapitaRegisterModal.init({
+
+                    mode: 'login',
+
+                    fields: window.YapitaRegisterFieldsConfig || []
+
+                });
+
+                // ==========================================
+                // AUTHENTICATION RESPONSE EVENTS
+                // ==========================================
+
                 initSocialLoginEvents();
+
+                // ==========================================
+                // GOOGLE AUTHENTICATION
+                // ==========================================
 
                 await initGoogleLoginButton();
 
             } catch (error) {
 
                 console.error(
-                    '[Social Login] Error de inicialización:',
+
+                    '[Yapita Auth] Error de inicialización:',
+
                     error
+
                 );
 
             }

@@ -127,7 +127,10 @@ Route::post(
     '/auth/server/modal',
     [SocialNetworkController::class, 'handleServerModal']
 )->name('auth.server.modal');
-
+Route::post(
+    '/auth/server/login-modal',
+    [SocialNetworkController::class, 'handleServerLoginModal']
+)->name('auth.server.login-modal');
 Route::post(
     '/auth/google/modal',
     [SocialNetworkController::class, 'handleGoogleModal']

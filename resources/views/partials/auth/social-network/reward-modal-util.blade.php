@@ -1,4 +1,4 @@
-<script>
+<script id='yapita-reward-modal-util'>
 
     class YapitaRewardModalUtil {
 

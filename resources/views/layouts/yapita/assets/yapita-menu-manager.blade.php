@@ -1060,6 +1060,397 @@
 
     }
 </style>
+
+<style
+    id="yapita-account-progress-css"
+    data-module="home"
+    data-component="account"
+>
+
+    /* ==========================================
+       INVITACIÓN VISUAL - USUARIO INVITADO
+    ========================================== */
+
+    .yapita-account__trigger--guest {
+        position: relative;
+        aspect-ratio: 1;
+        padding: 0;
+        width: var(--yapita-control-height, 44px);
+        border-radius: 50%;
+        overflow: visible;
+    }
+
+    .yapita-account__trigger--guest::before {
+        content: '';
+        position: absolute;
+        inset: -3px;
+        border: 2px solid
+        var(--yapita-color-secondary, #FFD600);
+        border-radius: 50%;
+        pointer-events: none;
+        animation: yapita-account-invitation 2s ease-out 3;
+        animation-fill-mode: forwards;
+    }
+
+    .yapita-account__trigger--guest.show::before {
+        animation: none;
+        opacity: 0;
+    }
+
+    .yapita-account__invitation-dot {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 12px;
+        height: 12px;
+        background: var(--yapita-color-secondary, #FFD600);
+        border: 2px solid #FFFFFF;
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    @keyframes yapita-account-invitation {
+
+        0% {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        100% {
+            opacity: 0;
+            transform: scale(1.45);
+        }
+
+    }
+
+
+    /* ==========================================
+       DROPDOWN INVITADO
+    ========================================== */
+
+    .yapita-account__menu--guest {
+        width: 310px;
+        padding: 10px;
+    }
+
+    .yapita-account__welcome {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 12px;
+        background: #FFF7D4;
+        border-radius: var(--yapita-radius-md);
+        text-align: center;
+    }
+
+    .yapita-account__welcome-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        background: var(--yapita-color-secondary, #FFD600);
+        color: var(--yapita-color-primary, #163DCC);
+        border-radius: 50%;
+        font-size: 27px;
+    }
+
+    .yapita-account__welcome-title {
+        margin: 0;
+        color: var(--yapita-color-primary);
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .yapita-account__welcome-description {
+        margin: 0;
+        color: #68604A;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+
+    /* ==========================================
+       BENEFICIOS
+    ========================================== */
+
+    .yapita-account__benefits {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+        padding: 15px 4px;
+    }
+
+    .yapita-account__benefit {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .yapita-account__benefit-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 38px;
+        height: 38px;
+        background: #EDF1FF;
+        color: var(--yapita-color-primary);
+        border-radius: 10px;
+        font-size: 19px;
+    }
+
+    .yapita-account__benefit-content {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        gap: 2px;
+    }
+
+    .yapita-account__benefit-content strong {
+        color: #202B49;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .yapita-account__benefit-content small {
+        color: #73798B;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+
+    /* ==========================================
+       BOTONES
+    ========================================== */
+
+    .yapita-account__guest-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .yapita-account__button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 43px;
+        padding: 10px 12px;
+        border: 1px solid transparent;
+        border-radius: var(--yapita-radius-md);
+        font-size: 13px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .yapita-account__button i {
+        font-size: 17px;
+    }
+
+    .yapita-account__button--primary {
+        background: var(--yapita-color-secondary, #FFD600);
+        color: var(--yapita-color-primary, #163DCC);
+    }
+
+    .yapita-account__button--primary:hover {
+        background: #F4C900;
+        color: var(--yapita-color-primary);
+    }
+
+    .yapita-account__button--secondary {
+        background: #FFFFFF;
+        color: var(--yapita-color-primary);
+        border-color: var(--yapita-color-primary);
+    }
+
+    .yapita-account__button--secondary:hover {
+        background: #EDF1FF;
+        color: var(--yapita-color-primary);
+    }
+
+    .yapita-account__guest-footer {
+        margin: 10px 0 3px;
+        color: #73798B;
+        font-size: 11px;
+        line-height: 1.4;
+        text-align: center;
+    }
+
+
+    /* ==========================================
+       PROGRESO DEL USUARIO
+    ========================================== */
+
+    .yapita-account__progress {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        margin: 8px 0;
+    }
+
+    .yapita-account__stats {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .yapita-account__stat {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        padding: 12px 10px;
+        border-radius: var(--yapita-radius-md);
+    }
+
+    .yapita-account__stat--completed {
+        background: #E8F6EE;
+        color: #238653;
+    }
+
+    .yapita-account__stat--pending {
+        background: #FFF4CC;
+        color: #916500;
+    }
+
+    .yapita-account__stat i {
+        font-size: 20px;
+        line-height: 1;
+    }
+
+    .yapita-account__stat-value {
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+
+    .yapita-account__stat-label {
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 1.3;
+    }
+
+
+    /* ==========================================
+       ÚLTIMAS MISIONES
+    ========================================== */
+
+    .yapita-account__missions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .yapita-account__section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .yapita-account__section-title {
+        margin: 0;
+        color: #202B49;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .yapita-account__section-link {
+        padding: 4px;
+        color: var(--yapita-color-primary);
+        background: transparent;
+        border: 0;
+        font-size: 11px;
+        font-weight: 600;
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+    }
+
+    .yapita-account__mission-list {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .yapita-account__mission {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 4px;
+    }
+
+    .yapita-account__mission-icon {
+        flex-shrink: 0;
+        color: #238653;
+        font-size: 18px;
+    }
+
+    .yapita-account__mission-content {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        gap: 2px;
+    }
+
+    .yapita-account__mission-name {
+        color: #26334B;
+        font-size: 12px;
+        font-weight: 500;
+        overflow-wrap: anywhere;
+    }
+
+    .yapita-account__mission-status {
+        color: #657C6D;
+        font-size: 10px;
+    }
+
+    .yapita-account__mission-points {
+        flex-shrink: 0;
+        color: #238653;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .yapita-account__missions-empty {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px;
+        background: #F5F7FC;
+        border-radius: var(--yapita-radius-md);
+        color: #73798B;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+
+    /* ==========================================
+       ACCESIBILIDAD
+    ========================================== */
+
+    .yapita-account__button:focus-visible,
+    .yapita-account__section-link:focus-visible {
+        outline: 2px solid var(--yapita-color-primary);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .yapita-account__trigger--guest::before {
+            animation: none !important;
+        }
+
+    }
+
+</style>
 <style
     id="yapita-status-bar-css"
     data-module="layout"

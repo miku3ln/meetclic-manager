@@ -4399,3 +4399,246 @@
 
     }
 </style>
+<style
+    id="yapita-results-summary-css"
+    data-module="home"
+    data-component="results-summary"
+>
+
+    /* ==========================================
+       MAIN SUMMARY
+    ========================================== */
+
+    #yapita-explore-aside .yapita-results-summary {
+
+        position: sticky;
+
+        top: 0;
+
+        z-index: 10;
+
+        display: flex;
+
+        flex-direction: column;
+
+        flex-shrink: 0;
+
+        gap: 6px;
+
+        width: 100%;
+
+        min-width: 0;
+
+        padding: 9px 12px;
+
+        border-radius: 12px;
+
+        color: var(--yapita-summary-color, #234BCC);
+
+        background: var(--yapita-summary-soft, #E2EBFC);
+
+        box-shadow:
+            0 0 0 5px var(--yapita-color-white, #FFFFFF);
+
+    }
+
+    /* ==========================================
+       HEADER
+    ========================================== */
+
+    .yapita-results-summary__header {
+
+        display: flex;
+
+        align-items: center;
+
+        gap: 8px;
+
+        min-width: 0;
+
+    }
+
+    .yapita-results-summary__total {
+
+        flex-shrink: 0;
+
+        font-size: 23px;
+
+        font-weight: 700;
+
+        font-variant-numeric: tabular-nums;
+
+        line-height: 1.1;
+
+    }
+
+    .yapita-results-summary__title {
+
+        flex: 1;
+
+        min-width: 0;
+
+        font-size: 12px;
+
+        font-weight: 600;
+
+        line-height: 1.3;
+
+    }
+
+    .yapita-results-summary__icon {
+
+        flex-shrink: 0;
+
+        font-size: 22px;
+
+        line-height: 1;
+
+    }
+
+    /* ==========================================
+       PROGRESS
+    ========================================== */
+
+    .yapita-results-summary__progress {
+
+        position: relative;
+
+        flex-shrink: 0;
+
+        width: 100%;
+
+        height: 4px;
+
+        overflow: hidden;
+
+        border-radius: 20px;
+
+        background-color: rgba(0, 0, 0, .10);
+
+    }
+
+    .yapita-results-summary__progress[hidden] {
+
+        display: none !important;
+
+    }
+
+    .yapita-results-summary__progress-bar {
+
+        width: 0;
+
+        height: 100%;
+
+        border-radius: 20px;
+
+        background: var(--yapita-summary-color);
+
+        transition: width .3s ease;
+
+    }
+
+    /* ==========================================
+       INFORMATION
+    ========================================== */
+
+    .yapita-results-summary__information {
+
+        font-size: 11px;
+
+        font-weight: 500;
+
+        line-height: 1.4;
+
+        overflow-wrap: anywhere;
+
+    }
+
+    /* ==========================================
+       LOADING
+    ========================================== */
+
+    .yapita-results-summary--loading
+    .yapita-results-summary__icon {
+
+        animation: yapita-summary-pulse 1.2s ease infinite;
+
+    }
+
+    @keyframes yapita-summary-pulse {
+
+        0%, 100% {
+
+            opacity: 1;
+
+        }
+
+        50% {
+
+            opacity: .35;
+
+        }
+
+    }
+
+    /* ==========================================
+       HIDE UNUSED STATUS
+    ========================================== */
+
+    .yapita-discovery-results__status[hidden],
+
+    .yapita-earn-results__status[hidden] {
+
+        display: none !important;
+
+    }
+
+    /* ==========================================
+       SMALL DEVICES
+    ========================================== */
+
+    @media (max-width: 359.98px) {
+
+        .yapita-results-summary__total {
+
+            font-size: 21px;
+
+        }
+
+        .yapita-results-summary__title {
+
+            font-size: 11px;
+
+        }
+
+        .yapita-results-summary__icon {
+
+            font-size: 19px;
+
+        }
+
+        .yapita-results-summary__information {
+
+            font-size: 10px;
+
+        }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+        .yapita-results-summary__icon {
+
+            animation: none !important;
+
+        }
+
+        .yapita-results-summary__progress-bar {
+
+            transition: none;
+
+        }
+
+    }
+
+</style>

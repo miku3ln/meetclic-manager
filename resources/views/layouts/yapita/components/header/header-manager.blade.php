@@ -1,4 +1,3 @@
-
 <header
     id="yapita-header"
     class="yapita-header"
@@ -148,34 +147,197 @@
                      USUARIO NO AUTENTICADO
                 =================================== --}}
 
-                <a
-                    href="{{ $rootUrlLogin }}"
+                <button
+                    type="button"
+                    id="yapita-account-trigger"
                     class="yapita-account__trigger
-                   yapita-account__trigger--guest"
+               yapita-account__trigger--guest"
 
-                    id="yapita-account-login"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="true"
 
-                    @if($loginModalId)
-
-                        data-bs-toggle="modal"
-
-                    data-bs-target="#{{ $loginModalId }}"
-
-                    @endif
+                    aria-expanded="false"
+                    aria-label="Mi cuenta"
+                    aria-controls="yapita-account-guest-menu"
                 >
 
-                    <i class="bi bi-person
-                      yapita-account__trigger-icon"
-                       aria-hidden="true">
-                    </i>
+                    <i
+                        class="bi bi-person
+                   yapita-account__trigger-icon"
+                        aria-hidden="true"
+                    ></i>
 
-                    <span class="yapita-account__trigger-text">
+                    <span
+                        class="yapita-account__invitation-dot"
+                        aria-hidden="true"
+                    ></span>
 
-                Ingresar
+                </button>
 
-            </span>
+                {{-- ==================================
+                     DROPDOWN INVITADO
+                =================================== --}}
 
-                </a>
+                <div
+                    id="yapita-account-guest-menu"
+                    class="dropdown-menu
+               dropdown-menu-end
+               yapita-account__menu
+               yapita-account__menu--guest"
+
+                    aria-labelledby="yapita-account-trigger"
+                >
+
+                    {{-- ==================================
+                         INVITACIÓN
+                    =================================== --}}
+
+                    <div class="yapita-account__welcome">
+
+                        <div class="yapita-account__welcome-icon">
+
+                            <i class="bi bi-gift"
+                               aria-hidden="true"></i>
+
+                        </div>
+
+                        <h3 class="yapita-account__welcome-title">
+
+                            ¡Tu aventura comienza aquí!
+
+                        </h3>
+
+                        <p class="yapita-account__welcome-description">
+
+                            Explora tu ciudad, completa misiones
+                            y gana Yapitas.
+
+                        </p>
+
+                    </div>
+
+                    {{-- ==================================
+                         BENEFICIOS
+                    =================================== --}}
+
+                    <div class="yapita-account__benefits">
+
+                        <div class="yapita-account__benefit">
+
+                <span class="yapita-account__benefit-icon">
+
+                    <i class="bi bi-bullseye"
+                       aria-hidden="true"></i>
+
+                </span>
+
+                            <div class="yapita-account__benefit-content">
+
+                                <strong>Completa misiones</strong>
+
+                                <small>Descubre nuevos retos.</small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="yapita-account__benefit">
+
+                <span class="yapita-account__benefit-icon">
+
+                    <i class="bi bi-coin"
+                       aria-hidden="true"></i>
+
+                </span>
+
+                            <div class="yapita-account__benefit-content">
+
+                                <strong>Gana Yapitas</strong>
+
+                                <small>Recibe recompensas al participar.</small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="yapita-account__benefit">
+
+                <span class="yapita-account__benefit-icon">
+
+                    <i class="bi bi-gift"
+                       aria-hidden="true"></i>
+
+                </span>
+
+                            <div class="yapita-account__benefit-content">
+
+                                <strong>Canjea premios</strong>
+
+                                <small>Disfruta beneficios exclusivos.</small>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    {{-- ==================================
+                         ACCIONES
+                    =================================== --}}
+
+                    <div class="yapita-account__guest-actions">
+
+                        {{-- REGISTRARSE --}}
+
+                        @if($accountCanRegister)
+
+                            <a
+                                data-yapita-auth-open="register"
+                                class="yapita-account__button
+                           yapita-account__button--primary"
+                            >
+
+                                <i class="bi bi-person-plus"
+                                   aria-hidden="true"></i>
+
+                                Registrarme gratis
+
+                            </a>
+
+                        @endif
+
+                        {{-- INICIAR SESIÓN --}}
+
+                        <a
+
+                            id="yapita-account-login"
+                            data-yapita-auth-open="login"
+                            class="yapita-account__button yapita-account__button--secondary"
+
+                            @if($loginModalId)
+                                data-bs-toggle="modal"
+                            data-bs-target="#{{ $loginModalId }}"
+                            @endif
+                        >
+
+                            <i class="bi bi-box-arrow-in-right"
+                               aria-hidden="true"></i>
+
+                            Iniciar sesión
+
+                        </a>
+
+                    </div>
+
+                    <p class="yapita-account__guest-footer">
+
+                        También puedes continuar explorando
+                        como visitante.
+
+                    </p>
+
+                </div>
+
 
             @else
 

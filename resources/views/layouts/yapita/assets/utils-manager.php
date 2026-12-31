@@ -43,6 +43,9 @@ if ($isUser) {
 // ID del modal existente, sin el símbolo #.
 
 $loginModalId = $loginModalId ?? null;
+$accountRegisterModalId=false;
+$accountCanRegister=!$isUser;
+$accountRegisterUrl="";
 
 // ==========================================
 // PERMISOS

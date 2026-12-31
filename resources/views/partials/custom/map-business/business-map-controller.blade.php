@@ -2768,9 +2768,6 @@
         $(document).off('.yapitaSearchRadiusFilters');
     }
 
-    function initModalYapita() {
-        YapitaRegisterModal.init();
-    }
 
     function changeDataBrand($selected) {
 
@@ -2802,7 +2799,7 @@
     /**
      * Abre el modal de registro de Yapita.
      */
-    async function openYapitaRegisterModal() {
+    async function openYapitaRegisterModalv2() {
         await initGoogleLoginButton();
         const modalElement = document.getElementById(
             'yapitaRegisterModal'
@@ -2819,7 +2816,11 @@
 
         modal.show();
     }
+    function openYapitaRegisterModal(options = {}) {
+console.log("open register",options)
+        return YapitaRegisterModal.open(options);
 
+    }
 
     function initFiltersRoutes() {
         $(document).on('click', '.routes-container__item', async function () {
