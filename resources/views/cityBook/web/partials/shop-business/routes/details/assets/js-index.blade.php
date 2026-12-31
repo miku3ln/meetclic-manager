@@ -2586,39 +2586,43 @@
         // POINT DETAILS
         // ==========================================
 
+        // ==========================================
+// RENDER POINT
+// ==========================================
+
         renderPoint(point) {
 
             const name = this.getPointName(point);
 
-            const category =
+            const category = this.getPointCategory(point);
 
-                this.getPointCategory(point);
-
-            const subcategory =
-
-                this.getPointSubcategory(point);
+            const subcategory = this.getPointSubcategory(point);
 
             const subtitle = String(
+
                 point.rd_subtitle || ''
+
             ).trim();
 
             const description = String(
+
                 point.rd_description || ''
+
             ).trim();
 
-            const meta = this.getCategoryMeta(
-                category
-            );
+            const meta = this.getCategoryMeta(category);
 
             // ======================================
             // POINT POSITION
             // ======================================
 
             this.text(
+
                 'point-position',
 
                 `PARADA ${String(point.index + 1)
                     .padStart(2, '0')}`
+
             );
 
             // ======================================
@@ -2634,15 +2638,19 @@
             this.show('subcategory', !!subcategory);
 
             this.show(
+
                 'classification',
 
                 !!category || !!subcategory
+
             );
 
             this.find('classification').attr(
+
                 'data-category',
 
                 meta.key
+
             );
 
             // ======================================
@@ -2656,17 +2664,21 @@
             // ======================================
 
             this.text(
+
                 'point-subtitle',
 
                 subtitle
+
             );
 
             this.show(
+
                 'point-subtitle',
 
                 !!subtitle &&
 
                 this.normalizeText(subtitle) !== 'marker'
+
             );
 
             // ======================================
@@ -2674,15 +2686,19 @@
             // ======================================
 
             this.text(
+
                 'point-description',
 
                 description
+
             );
 
             this.show(
+
                 'description-section',
 
                 !!description
+
             );
 
             // ======================================
@@ -2690,6 +2706,12 @@
             // ======================================
 
             this.renderPointImage(point);
+
+            // ======================================
+            // NEW: EXPERIENCE 3D / AR
+            // ======================================
+
+            this.renderPointAR(point);
 
             // ======================================
             // DIRECTIONS
@@ -2704,8 +2726,97 @@
             this.show('point-detail');
 
             return this;
-        },
 
+        },
+// ==========================================
+// POINT EXPERIENCE - 3D / AR
+// ==========================================
+
+        renderPointAR(point = {}) {
+
+            const $button = this.find('view-ar');
+
+            if (!$button.length) {
+
+                return this;
+
+            }
+
+            // ======================================
+            // RESET PREVIOUS RESOURCE
+            // ======================================
+
+            $button
+
+                .prop('hidden', true)
+
+                .removeAttr('data-source-rd_src_glb')
+
+                .removeAttr('data-source-rd_src_usdz');
+
+            // ======================================
+            // GET GLB RESOURCE
+            // ======================================
+
+            const glbUrl = this.getResourceUrl(
+
+                point?.rd_src_glb
+
+            );
+
+            // ======================================
+            // RESOURCE NOT AVAILABLE
+            // ======================================
+
+            if (!glbUrl) {
+
+                return this;
+
+            }
+
+            // ======================================
+            // ASSIGN GLB RESOURCE
+            // ======================================
+
+            $button.attr(
+
+                'data-source-rd_src_glb',
+
+                glbUrl
+
+            );
+
+            // ======================================
+            // OPTIONAL IOS RESOURCE
+            // ======================================
+
+            const usdzUrl = this.getResourceUrl(
+
+                point?.rd_src_usdz
+
+            );
+
+            if (usdzUrl) {
+
+                $button.attr(
+
+                    'data-source-rd_src_usdz',
+
+                    usdzUrl
+
+                );
+
+            }
+
+            // ======================================
+            // SHOW EXPERIENCE BUTTON
+            // ======================================
+
+            $button.prop('hidden', false);
+
+            return this;
+
+        },
         // ==========================================
         // POINT IMAGE
         // ==========================================
@@ -3255,7 +3366,11 @@
             this.find('directions')
 
                 .removeAttr('href');
+// ======================================
+// RESET EXPERIENCE 3D / AR
+// ======================================
 
+            this.renderPointAR();
             // ======================================
             // RESET PANELS
             // ======================================

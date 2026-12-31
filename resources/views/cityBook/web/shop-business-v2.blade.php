@@ -1,12 +1,11 @@
-
 @extends('layouts.yapita')
 @include('cityBook.web.shop-business-v2.partials.data.configuration-page')
 @section('data-css')
     <link
-            rel="stylesheet"
-            href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-            integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
-            crossorigin=""
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
     />
     <link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet"/>
 
@@ -23,11 +22,13 @@
         .business-detail__route-badge {
             display: none;
         }
+
         .leaflet-top.leaflet-left {
             display: none;
         }
     </style>
     @include('cityBook.web.shop-business-v2.asides.yapita-explore-aside.assets.js-yapita-explore-aside')<!----DETAILS-TASKS-BUSINESS--->
+    @include('cityBook.web.shop-business-v2.partials.render-ra.assets.css-manager')<!----AR--->
 
 @endsection
 
@@ -36,19 +37,19 @@
     @include('cityBook.web.partials.shop-business.actions')
 
     <div
-            id="yapita-map-manager"
-            class="yapita-map manager-map"
+        id="yapita-map-manager"
+        class="yapita-map manager-map"
     >
 
         {{-- MAPA PRINCIPAL --}}
 
         <div
 
-                id="business-map"
+            id="business-map"
 
-                class="yapita-map__canvas business-map-layout__map"
+            class="yapita-map__canvas business-map-layout__map"
 
-                aria-label="Mapa de exploración Yapita"
+            aria-label="Mapa de exploración Yapita"
 
         ></div>
 
@@ -56,11 +57,11 @@
 
         <div
 
-                id="business-map-loading"
+            id="business-map-loading"
 
-                class="yapita-map__loading d-none"
+            class="yapita-map__loading d-none"
 
-                role="status"
+            role="status"
 
         >
 
@@ -76,11 +77,11 @@
 
         <div
 
-                id="business-map-message"
+            id="business-map-message"
 
-                class="yapita-map__message alert d-none"
+            class="yapita-map__message alert d-none"
 
-                role="status"
+            role="status"
 
         ></div>
 
@@ -106,6 +107,7 @@
     @include('partials.custom.map-business.maskana-map-location-controller')<!----MAP--->
 
     @include('cityBook.web.shop-business-v2.asides.yapita-explore-aside.assets.js-yapita-explore-aside')<!----DETAILS-TASKS-BUSINESS--->
+    @include('cityBook.web.shop-business-v2.partials.render-ra.assets.js-manager')<!----AR--->
 
     <script>
         $(document).ready(async function () {
@@ -117,9 +119,7 @@
                 // ==========================================
 
                 SocialNetworkLoginUtil.init(
-
                     window.SocialNetworkConfig
-
                 );
 
                 // ==========================================
@@ -149,11 +149,9 @@
             } catch (error) {
 
                 console.error(
-
                     '[Yapita Auth] Error de inicialización:',
 
                     error
-
                 );
 
             }
@@ -173,7 +171,7 @@
                 .off('social:auth:success.maskana')
                 .on('social:auth:success.maskana', function (event, detail) {
 
-                    const { provider, response } = detail || {};
+                    const {provider, response} = detail || {};
 
                     // ==========================================
                     // 1. VALIDAR AUTENTICACIÓN
@@ -275,31 +273,144 @@
                 });
         }
     </script>
+    <script>
+
+        $(function () {
+
+            ViewDataRender.configure({
+
+                title: 'Explora Yapita',
+
+                showTechnicalErrors: false,
+                // MOSTRAR AUNQUE NO SEA COMPATIBLE
+                showARButtonWhenUnsupported: false,
+
+                // EXIGIR CONTEXTO SEGURO
+                normalizeLocalhost: true,
+
+                timeouts: {
+
+                    library: 10000,
+
+                    model: 60000,
+
+                    ar: 20000,
+
+                    diagnostic: 8000
+
+                },
+
+                model: {
+
+                    ar: true,
+
+                    showARButton: true,
+
+                    showARButtonWhenUnsupported: false,
+
+                    requireSecureContext: false,
+
+                    arModes: [
+                        'webxr',
+                        'scene-viewer',
+                        'quick-look'
+                    ],
+
+                    arPlacement: 'floor',
+                    arScale: 'auto',
+
+                    autoRotate: true,
+                    autoplay: true,
+                    cameraControls: true,
+
+                    shadowIntensity: 1,
+                    exposure: 1,
+
+                    arButtonText: 'Ver en mi espacio'
+
+                },
+
+                callbacks: {
+
+                    onClick: function (result) {
+
+                        console.log('CLICK', result);
+
+                        return true;
+
+                    },
+
+                    onOpen: function (result) {
+
+                        console.log('OPEN', result);
+
+                    },
+
+                    onProgress: function (result) {
+
+                        console.log(
+                            'PROGRESS',
+                            result.progress
+                        );
+
+                    },
+
+                    onReady: function (result) {
+
+                        console.log('READY', result);
+
+                    },
+
+                    onARStatus: function (result) {
+
+                        console.log('AR', result);
+
+                    },
+
+                    onError: function (result) {
+
+                        console.log('ERROR', result);
+
+                    },
+
+                    onClose: function (result) {
+
+                        console.log('CLOSE', result);
+
+                    }
+
+                }
+
+            });
+
+        });
+
+    </script>
 @endsection
 
 @section('data-floating')
 
     <div
-            id="yapita-explore"
-            class="yapita-explore"
+        id="yapita-explore"
+        class="yapita-explore"
     >
         <div
 
-                id="yapita-map-search"
+            id="yapita-map-search"
 
-                class="yapita-map-search"
+            class="yapita-map-search"
 
-                hidden
+            hidden
 
         >
 
             <button
 
-                    type="button"
+                type="button"
 
-                    class="yapita-map-search__apply"
+                class="yapita-map-search__apply"
 
-                    data-role="map-search-apply"
+                data-role="map-search-apply"
 
             >
 
@@ -311,13 +422,13 @@
 
             <button
 
-                    type="button"
+                type="button"
 
-                    class="yapita-map-search__dismiss"
+                class="yapita-map-search__dismiss"
 
-                    data-role="map-search-dismiss"
+                data-role="map-search-dismiss"
 
-                    aria-label="Cerrar"
+                aria-label="Cerrar"
 
             >
 
@@ -331,19 +442,19 @@
         =================================== --}}
 
         <form
-                id="yapita-search"
-                class="yapita-search"
-                role="search"
-                autocomplete="off"
+            id="yapita-search"
+            class="yapita-search"
+            role="search"
+            autocomplete="off"
         >
 
             {{-- EJECUTAR BÚSQUEDA --}}
 
             <button
-                    type="submit"
-                    id="yapita-search-submit"
-                    class="yapita-search__submit"
-                    aria-label="Buscar"
+                type="submit"
+                id="yapita-search-submit"
+                class="yapita-search__submit"
+                aria-label="Buscar"
             >
 
                 <i class="bi bi-search"
@@ -355,19 +466,19 @@
 
             <input
 
-                    type="search"
+                type="search"
 
-                    id="yapita-search-input"
+                id="yapita-search-input"
 
-                    class="yapita-search__input"
+                class="yapita-search__input"
 
-                    placeholder="Buscar negocios, productos o servicios"
+                placeholder="Buscar negocios, productos o servicios"
 
-                    aria-label="Buscar negocios, productos o servicios"
+                aria-label="Buscar negocios, productos o servicios"
 
-                    enterkeyhint="search"
+                enterkeyhint="search"
 
-                    autocomplete="off"
+                autocomplete="off"
 
             >
 
@@ -375,15 +486,15 @@
 
             <button
 
-                    type="button"
+                type="button"
 
-                    id="yapita-search-clear"
+                id="yapita-search-clear"
 
-                    class="yapita-search__clear"
+                class="yapita-search__clear"
 
-                    aria-label="Limpiar búsqueda"
+                aria-label="Limpiar búsqueda"
 
-                    hidden
+                hidden
             >
 
                 <i class="bi bi-x-lg"
@@ -396,21 +507,21 @@
             =============================== --}}
 
             <div
-                    id="yapita-filters"
-                    class="yapita-filters"
+                id="yapita-filters"
+                class="yapita-filters"
             >
 
                 <button
 
-                        type="button"
+                    type="button"
 
-                        id="yapita-filters-trigger"
+                    id="yapita-filters-trigger"
 
-                        class="yapita-filters__trigger"
+                    class="yapita-filters__trigger"
 
-                        aria-label="Abrir filtros"
+                    aria-label="Abrir filtros"
 
-                        aria-controls="yapita-explore-aside"
+                    aria-controls="yapita-explore-aside"
 
                 >
 
@@ -419,11 +530,11 @@
 
                     <span
 
-                            id="yapita-filters-count"
+                        id="yapita-filters-count"
 
-                            class="yapita-filters__count"
+                        class="yapita-filters__count"
 
-                            hidden
+                        hidden
 
                     >0</span>
 
@@ -439,11 +550,11 @@
 
         <nav
 
-                id="yapita-navigation"
+            id="yapita-navigation"
 
-                class="yapita-navigation"
+            class="yapita-navigation"
 
-                aria-label="Navegación principal"
+            aria-label="Navegación principal"
 
         >
 
@@ -456,6 +567,11 @@
 @endsection
 
 @push('asides')
+
+    <div
+        class="vdr-viewer__content"
+        data-role="content"
+    ></div>
     @include('cityBook.web.shop-business.partials.filters.business-filter-aside')
     @include('cityBook.web.shop-business-v2.asides.yapita-explore-aside.yapita-explore-aside')<!----DETAILS-TASKS-BUSINESS--->
 
@@ -466,25 +582,25 @@
 
 
     <aside
-            id="businessDetailAside"
-            class="business-map-aside business-map-aside--detail"
-            aria-label=" {{ __('frontend.maskana.business.detail') }}"
-            aria-hidden="true"
-            inert
+        id="businessDetailAside"
+        class="business-map-aside business-map-aside--detail"
+        aria-label=" {{ __('frontend.maskana.business.detail') }}"
+        aria-hidden="true"
+        inert
     >
 
         <button
-                type="button"
-                class="business-map-aside__close"
-                data-business-aside-close
-                aria-label="{{ __('frontend.maskana.business.close_detail') }}"
+            type="button"
+            class="business-map-aside__close"
+            data-business-aside-close
+            aria-label="{{ __('frontend.maskana.business.close_detail') }}"
         >
             &times;
         </button>
 
         <div
-                class="business-map-aside__content"
-                data-business-detail-content
+            class="business-map-aside__content"
+            data-business-detail-content
         ></div>
 
     </aside>
@@ -494,18 +610,18 @@
     ====================================== -->
 
     <aside
-            id="businessGroupAside"
-            class="business-map-aside business-map-aside--group"
-            aria-label="{{ __('frontend.maskana.businesses.at_location') }}"
-            aria-hidden="true"
-            inert
+        id="businessGroupAside"
+        class="business-map-aside business-map-aside--group"
+        aria-label="{{ __('frontend.maskana.businesses.at_location') }}"
+        aria-hidden="true"
+        inert
     >
 
         <button
-                type="button"
-                class="business-map-aside__close"
-                data-business-aside-close
-                aria-label="{{ __('frontend.maskana.businesses.close_list') }}"
+            type="button"
+            class="business-map-aside__close"
+            data-business-aside-close
+            aria-label="{{ __('frontend.maskana.businesses.close_list') }}"
         >
             &times;
         </button>

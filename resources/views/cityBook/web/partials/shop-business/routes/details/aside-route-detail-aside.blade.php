@@ -373,7 +373,29 @@
                     </div>
 
                 </div>
+                <!-- ==========================================
+                     EXPERIENCIA 3D / REALIDAD AUMENTADA
+                =========================================== -->
 
+                <button
+                    type="button"
+                    class="yrda__button yrda__button--ar view-data-render"
+                    data-role="view-ar"
+                    hidden>
+
+                    <i class="bi bi-box yrda__ar-icon"></i>
+
+                    <span class="yrda__ar-content">
+
+        <strong>Ver en AR</strong>
+
+        <small>Descubre este lugar en 3D</small>
+
+    </span>
+
+                    <i class="bi bi-chevron-right"></i>
+
+                </button>
                 <div class="yrda__point-story"
                      data-role="description-section">
 

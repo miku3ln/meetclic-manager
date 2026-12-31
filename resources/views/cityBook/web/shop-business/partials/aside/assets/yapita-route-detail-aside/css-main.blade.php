@@ -1079,5 +1079,121 @@
             animation-duration: 2s;
         }
     }
+    /* ==========================================
+       POINT EXPERIENCE - 3D / AR
+    =========================================== */
 
+    .yrda .yrda__button--ar {
+
+        display: flex;
+
+        align-items: center;
+
+        justify-content: flex-start;
+
+        gap: 12px;
+
+        min-height: 64px;
+
+        padding: 12px;
+
+        margin: 12px 0;
+
+        border: 1px solid var(--yrda-yellow);
+
+        border-radius: 10px;
+
+        background: #fff8dc;
+
+        color: var(--yrda-primary);
+
+        text-align: left;
+
+        transition:
+            background .2s ease,
+            border-color .2s ease;
+
+    }
+
+    .yrda .yrda__button--ar:hover {
+
+        background: #fff0b3;
+
+        border-color: var(--yrda-yellow);
+
+        color: var(--yrda-primary);
+
+    }
+
+    .yrda__ar-icon {
+
+        display: grid;
+
+        place-items: center;
+
+        width: 42px;
+
+        height: 42px;
+
+        flex-shrink: 0;
+
+        border-radius: 9px;
+
+        background: var(--yrda-primary);
+
+        color: #fff;
+
+        font-size: 23px;
+
+    }
+
+    .yrda__ar-content {
+
+        display: flex;
+
+        flex-direction: column;
+
+        flex: 1;
+
+        min-width: 0;
+
+        gap: 4px;
+
+    }
+
+    .yrda__ar-content strong {
+
+        font-size: 14px;
+
+        font-weight: 700;
+
+        color: var(--yrda-primary);
+
+    }
+
+    .yrda__ar-content small {
+
+        font-size: 11px;
+
+        font-weight: 400;
+
+        color: var(--yrda-muted);
+
+        line-height: 1.4;
+
+    }
+
+    .yrda__button--ar > .bi-chevron-right {
+
+        flex-shrink: 0;
+
+        font-size: 15px;
+
+    }
+
+    .yrda .yrda__button--ar[hidden] {
+
+        display: none !important;
+
+    }
 </style>

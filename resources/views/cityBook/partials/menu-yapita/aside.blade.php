@@ -484,7 +484,19 @@
             {{ $menuLabels['return'] }}
 
         </button>
+        <button
 
+            type="button"
+
+            class="view-data-render"
+            data-source-rd_src_glb="http://192.168.0.103:80/meetclic-manager/public/uploads/business/chasquinian/coraza-one.glb"
+
+
+            id="view-data"
+
+        >
+            VER
+        </button>
     </footer>
 
 </aside>
