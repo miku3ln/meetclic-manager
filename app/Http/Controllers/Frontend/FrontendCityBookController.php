@@ -402,7 +402,7 @@ class FrontendCityBookController extends FrontendBaseController
 
     public function search($language = 'es')
     {
-        $dataPost = Request::all();
+        $dataPost = request()->all();
         $search_term = isset($dataPost['keywords']) ? $dataPost['keywords'] : null;
         $category = isset($dataPost['category']) ? $dataPost['category'] : null;
 
@@ -427,7 +427,7 @@ class FrontendCityBookController extends FrontendBaseController
     public function searchBusinessBee($language = 'es')
     {
 
-        $dataPost = Request::all();
+        $dataPost = request()->all();
         $modelPage = $this->modelInit;
         $result = $modelPage->getValuesBusiness($dataPost);
         $result = ['items' => $result];
@@ -502,7 +502,7 @@ class FrontendCityBookController extends FrontendBaseController
     public function categoriesSearchBee($language = 'es')
     {
         $model = new App\Models\BusinessCategories();
-        $dataPost = Request::all();
+        $dataPost = request()->all();
 
         $result = $model->getCategoriesSearchBee($dataPost);
         return Response::json(
@@ -709,7 +709,7 @@ class FrontendCityBookController extends FrontendBaseController
 
     public function ourAllies($language = 'es')
     {
-        $dataPost = Request::all();
+        $dataPost = request()->all();
         $search_term = isset($dataPost['keywords']) ? $dataPost['keywords'] : null;
         $category = isset($dataPost['category']) ? $dataPost['category'] : null;
 
@@ -737,7 +737,7 @@ class FrontendCityBookController extends FrontendBaseController
         $renderView = self::LAYOUT_MAIN . '.web.dictionaryType';
         $languageManager = $this->modelInitLanguage->managerLanguagePage($language);
         $language = $languageManager['language'];
-        $dataPost = Request::all();
+        $dataPost = request()->all();
 
         $paramsRequest = $dataPost;
         $paramsRequest['type'] = $type;
@@ -757,7 +757,7 @@ class FrontendCityBookController extends FrontendBaseController
     public function getDictionaryKichwaToCastilianAdmin()//CMS-TEMPLATE-MENU-CONTROLLER---KICHWA-CASTILIAN
     {
 
-        $dataPost = Request::all();
+        $dataPost = request()->all();
         $model = new App\Models\Dictionary\DictionaryByWords();
         $result = $model->getDictionaryData($dataPost);
 
@@ -769,7 +769,7 @@ class FrontendCityBookController extends FrontendBaseController
     public function getListS2DictionaryKichwaToCastilianAdmin()//CMS-TEMPLATE-MENU-CONTROLLER---KICHWA-CASTILIAN
     {
 
-        $dataPost = Request::all();
+        $dataPost = request()->all();
         $model = new App\Models\Dictionary\DictionaryByWords();
         $result = $model->getListS2DictionaryData($dataPost);
 
@@ -781,7 +781,7 @@ class FrontendCityBookController extends FrontendBaseController
     public function getApuntesAdmin($language = 'es')//CMS-TEMPLATE-MENU-CONTROLLER---KICHWA-CASTILIAN
     {
 
-        $dataPost = Request::all();
+        $dataPost = request()->all();
         $model = new App\Models\LanguageCourses\LanguageCourseBySection();
         $result = $model->getApuntesChaskishimiData($dataPost);
 
